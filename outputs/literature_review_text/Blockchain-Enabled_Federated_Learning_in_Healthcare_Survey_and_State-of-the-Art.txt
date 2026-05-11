@@ -1,0 +1,1520 @@
+Received 17 June 2025, accepted 1 July 2025, date of publication 10 July 2025, date of current version 16 July 2025.
+Digital Object Identifier 10.1109/ACCESS.2025.3587345
+
+
+
+
+Blockchain-Enabled Federated Learning in
+Healthcare: Survey and State-of-the-Art
+NASIM NEZHADSISTANI 1,2 , (Graduate Student Member, IEEE),
+NAGHMEH S. MOAYEDIAN 1 , (Member, IEEE), AND BURKHARD STILLER                                                                2 , (Member, IEEE)
+1 Department of Electrical and Computer Engineering, Isfahan University of Technology, Isfahan 8415683111, Iran
+2 Communication Systems Group (CSG), Department of Informatics (IfI), University of Zürich (UZH), 8050 Zürich, Switzerland
+
+Corresponding author: Nasim Nezhadsistani (nezhadsistani@ifi.uzh.ch)
+This work was supported partially by (a) the University of Zürich (UZH), Switzerland, and (b) the Horizon Europe Framework Program’s
+project Net-Zero self-adaptive activation of distributed self-resilient augmented services (NATWORK), Grant Agreement No. 101139285,
+funded by the Swiss State Secretariat for Education, Research, and Innovation SERI, under Contract No. 23.00642.
+
+
+
+
+  ABSTRACT Advances in Internet of Medical Things technology, information and communication
+  technologies, and machine learning have initiated the shift in healthcare towards smart healthcare.
+  Centralization of health data to train ML models does pose privacy, ownership, and regulatory problems.
+  Federated learning solves such problems by distributing the learning process to several devices, but it
+  also encounters problems like encouraging participants and model aggregation correctness. Combining
+  blockchain and FL can solve such problems through a decentralized approach that provides greater security
+  and privacy for intelligent healthcare. This survey provides a systematic review of blockchain-based
+  federated learning (BCFL) systems in healthcare. Key design features of BCFLs are analyzed, such as
+  consensus protocols, crypto protocols, storage topology, and integration processes relevant to healthcare use
+  cases. Characteristics such as convergence delay, computation overhead, accuracy loss when privacy is an
+  issue, and ledger scalability for different implementations are compared among common implementations.
+  The works of recent FL-based healthcare frameworks have been discussed, along with determining the
+  challenges and research directions for healthcare use cases.
+
+
+  INDEX TERMS Blockchain, data sharing, EHR, federated learning, IoMT, privacy.
+
+
+
+I. INTRODUCTION                                                                                 reducing latency and providing personalized recommenda-
+In the landscape of healthcare technology, an array of sensors                                  tions. However, challenges, such as potential server failures
+and wearable devices perpetually collect data, forming a                                        and malicious interventions, persist. FL enables hospitals and
+vast reservoir of medical information [1]. Traditionally,                                       healthcare providers to store sensitive patient information
+these data have been consolidated in centralized storage                                        locally while still contributing to a shared global model. This
+systems, but concerns regarding security vulnerabilities and                                    preserves data privacy and complies with regulations such
+privacy breaches have spurred the exploration of alternative                                    as the Health Insurance Portability HIPAA and the General
+approaches. Federated learning (FL) has emerged as a                                            Data Protection Regulation (GDPR) [4], [5]. The global
+promising solution, enabling machine learning algorithms                                        model is updated by aggregating the model parameters rather
+to be trained on decentralized data stored across various                                       than raw data, thereby reducing the security risks associated
+devices, thus preserving data privacy while still facilitating                                  with centralized data storage [6]. IoT medical devices and
+model training [2], [3]. FL not only addresses concerns about                                   wearable sensors are increasingly used to collect real-time
+data security but also enhances operational efficiency by                                       patient health data. FL allows this data to be utilized for
+                                                                                                training AI models without compromising privacy [7], [8].
+   The associate editor coordinating the review of this manuscript and                          This is particularly valuable given the sensitive nature of
+approving it for publication was Sedat Akleylek             .                                   medical data and the legal restrictions on sharing it between
+                                                  2025 The Authors. This work is licensed under a Creative Commons Attribution 4.0 License.
+119922                                                   For more information, see https://creativecommons.org/licenses/by/4.0/                   VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+TABLE 1. Summary of existing surveys.
+
+
+
+
+institutions [9]. However, challenges remain in implementing                         could unlock new research and economic opportunities in the
+FL in healthcare. Medical data are often non-identically                             field while improving patient care globally [11], [12]. Table 1
+distributed across institutions because of the differences in                        summarizes a comparison of existing surveys on blockchain
+patient populations. This can reduce the accuracy of global                          and FL integration in healthcare applications [13], [14], [15],
+models [10]. Additionally, there are concerns regarding                              [16], [17].
+potential vulnerabilities in the central server aggregating
+model updates. With the increasing volume of medical data                            A. MOTIVATION AND OBJECTIVE
+integral to patient care, it is crucial to safeguard against                         The rapid advancement of healthcare technologies, par-
+cyberattacks. Although external threats can be mitigated                             ticularly through the proliferation of Internet of Medical
+through authentication and encryption, internal threats, such                        Things (IoMT) devices and AI-driven diagnostic tools, has
+as privacy breaches and denial-of-service attacks, pose                              transformed the way medical data is generated and utilized.
+significant risks. To address these issues, researchers have                         However, centralized machine learning models commonly
+explored the integration of blockchain technology with FL.                           used in clinical environments raise serious concerns related to
+This can further decentralize the process and enhance secu-                          patient privacy, data ownership, and regulatory compliance.
+rity. Integration of blockchain technology with FL offers a                          These issues have prompted growing interest in FL, which
+potential solution by decentralizing data storage and ensuring                       enables decentralized model training without the need to
+data integrity through immutable ledgers [11]. This fusion                           share raw data. While FL improves privacy, it still depends
+presents a transformative opportunity in healthcare, maxi-                           on a central aggregator and lacks inherent mechanisms for
+mizing the utilization of medical data while safeguarding                            auditability, integrity, and trust. Integrating blockchain tech-
+patient privacy, thereby fostering advancements in research                          nology with FL presents a promising solution: blockchain’s
+and enhancing Patient Care on a Global Scale. This approach                          decentralized and tamper-resistant architecture complements
+
+VOLUME 13, 2025                                                                                                                               119923
+                                                             N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+FL by enhancing data provenance, trust, and system                     TABLE 2. Database search strings and PRISMA screening summary.
+robustness.
+   Despite increasing interest in this integration, prior studies
+have often focused on either FL or blockchain in isolation,
+lacking a holistic analysis of their combined potential.
+Notably, critical aspects such as implementation-level trade-
+offs (e.g., gas consumption, confirmation latency), advanced
+cryptographic mechanisms (e.g., Secure Multi-Party Com-
+putation (SMPC), zero-knowledge proofs (ZKPs), post-
+quantum signatures), and regulatory compliance frameworks
+(HIPAA, GDPR, EU AI Act) remain underexplored in the
+literature.
+   This study is motivated by the urgent need to address these
+research gaps and systematically evaluate Blockchain-enabled
+Federated Learning (BCFL) as a foundation for secure,
+privacy-preserving, and regulation-aware healthcare systems.
+The objective is to assess how BCFL can support trustworthy
+data sharing, resilient model training, and decentralized
+decision-making in real-world healthcare environments.                    • Analysis of Technical Challenges and Solutions: This
+In doing so, this work also aims to identify the practical                  study examines challenges such as data heterogeneity,
+challenges of BCFL deployment and propose research                          communication overhead, and scalability in BCFL
+directions to guide its future development.                                 systems. It discusses existing solutions, such as SMPC,
+                                                                            and proposes methods to address interoperability and
+                                                                            aggregation issues.
+B. CONTRIBUTION                                                           • Identification of Future Research Directions: This
+This study makes substantial contributions to the convergence               study highlights key areas for future research on BCFL,
+of healthcare, blockchain technology, and FL, highlighting                  focusing on challenges such as scalability, enhanced
+the transformative potential of this integration for enhanc-                privacy techniques, interoperability, and regulatory
+ing data privacy, security, and efficiency in healthcare                    compliance. These approaches aim to improve the
+applications. The key contributions of this study are as                    performance, security, and practical deployment of these
+follows.                                                                    technologies for large-scale healthcare applications.
+  • Comprehensive Survey of Blockchain FL in Health-
+    care: This study provides a detailed review of the                 C. SURVEY METHODOLOGY
+    integration of blockchain and FL in healthcare, critically         This review was created and reported according to the
+    evaluating the benefits and challenges of these technolo-          PRISMA 2020 guideline [18]. The process includes
+    gies. It explores how blockchain enhances the security             five steps: (i) database selection, (ii) query formulation,
+    and privacy of FL by addressing issues such as central             (iii) title/abstract screening, (iv) full-text eligibility evalua-
+    server failures and unauthorized data manipulation,                tion, and (v) qualitative and quantitative synthesis.
+    particularly in sensitive applications such as electronic
+    health record (EHR) management and IoMT. This study                1) LITERATURE SEARCH STRATEGY
+    highlights how blockchain can improve the reliability              A systematic search took place in six academic databases:
+    and resilience of decentralized healthcare systems.                IEEE Xplore, Springer Link, ScienceDirect, ACM Digital
+  • Discussion of BCFL frameworks: This study discusses                Library, PubMed, and Scopus. Boolean query terms were
+    existing conceptual frameworks and approaches for                  tailored for each database to find instances of ‘‘federated
+    BCFL in healthcare. It reviews how these frameworks                learning’’ and ‘‘blockchain’’ in healthcare contexts (e.g.,
+    address the challenges related to secure and scalable              TITLE-ABS-KEY(“federated learning”) AND
+    data sharing, model validation, and maintaining patient            ALL(“blockchain”) AND (health OR medical)
+    confidentiality, emphasizing their potential to enhance            for Scopus). Table 2 summarizes the searched exact strings
+    collaboration across healthcare institutions.                      and the number of records returned.
+  • Identification of Key Applications: This study cat-
+    egorizes the practical applications of BCFL, includ-               2) ELIGIBILITY, SCREENING, AND DATA EXTRACTION
+    ing medical diagnostics, precision medicine, disease               Full-length articles, conference proceedings, and book
+    outbreak prediction, drug discovery, and healthcare                chapters from peer-reviewed journals in English, published
+    resource allocation. Case studies have demonstrated                between 2018 and 2025, were included if they clearly
+    how these technologies enhance the accuracy, reliability,          integrated federated learning (or its closest decentralized
+    and personalization of healthcare models.                          variant) with blockchain at any step in healthcare data
+
+119924                                                                                                                               VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+collection, storage, analysis, or governance. Preprints, the-
+ses, tutorials, editorials, manuscripts in a language other
+than English, and investigations without an implemented
+or experimentally tested BCFL system were excluded.
+Database searching yielded 1090 records; 220 duplicates
+were removed, and the remaining 870 were original titles and
+abstracts. Blinded assessors screened the records separately
+with a pilot, achieving a Cohen’s kappa of 0.89, and
+discarded 600 items as non-relevant. Full-text screening
+of the remaining 270 articles against the inclusion criteria
+and another 120 articles, producing a final synthetic set
+of 150 studies. For each paper from the considered ones,
+twelve analytical variables were harvested: clinical domain;
+FL paradigm (cross-device, cross-silo or vertical); learning
+architecture; blockchain platform and consensus protocol;
+privacy or fairness mechanisms; adversarial model accounted
+for; data modality; heterogeneity mitigation technique; scala-
+bility of properties; performance metrics reported; regulatory
+conformity and reproducibility; artifact availability (code or
+datasets). Each article was assigned a tailor-made Gap-Score                         FIGURE 1. Blockchain in decentralized healthcare.
+(0–3) capturing the depth of implementation, cryptographic
+embedding, and regulatory awareness.
+                                                                                     ledger. It consists of interconnected blocks that store trans-
+D. PAPER STRUCTURE                                                                   actional data in chronological order, ensuring data integrity
+The rest of this paper is structured as follows. Section II                          and immutability [19]. As shown in Figure 1, each block
+provides a brief overview of blockchain and FL technologies,                         contains a unique identifier called a hash, which is generated
+along with their respective characteristics. It also discusses                       based on its content, making it tamper-proof. The chain
+how they can be combined to enhance healthcare data                                  structure of the blocks ensures that any alteration in one block
+security and privacy. This section presents the conceptual                           is immediately detected by subsequent blocks, maintaining
+building blocks to pursue the following analyses. Section III                        the integrity of the entire chain [20]. A key advantage of
+provides a detailed description of the integration of FL and                         blockchain is its decentralized nature, which eliminates the
+blockchain, focusing on their privacy and security features                          need for intermediaries in transactions. This peer-to-peer
+for applications in smart healthcare. The technical aspects of                       network enables direct and secure data exchange between
+blockchain, for instance, through the use of cryptographic                           participants, thereby reducing costs and enhancing efficiency.
+mechanisms and consensus algorithms, are discussed in                                In addition, blockchain enhances transparency by providing
+detail in this section. Section IV discusses some of the                             a shared view of data across all network participants, thereby
+possible applications of BCFL in healthcare, for instance,                           promoting trust and accountability. The distributed consensus
+medical condition diagnosis, precision medicine, disease                             mechanism ensures that all network nodes agree on the valid-
+outbreak prediction, and resource allocation. Section IV                             ity of transactions, enhances security, and prevents fraud [21],
+documents actual applications and considers the extent                               [22]. Blockchain technology has applications across various
+to which these technologies improve healthcare outcomes.                             industries, including finance, healthcare, and supply chains.
+Section V examines the challenges and potential future                               In healthcare, blockchain ensures secure and interoperable
+directions for applying BCFL to healthcare, including regula-                        exchange of EHR, improving patient care coordination and
+tory considerations, scalability, and technological limitations.                     data accuracy. Supply chain management benefits from
+Section VI summarizes the research results and emphasizes                            blockchain’s ability to track and authenticate products
+the importance of additional research in this field.                                 throughout the supply chain, reducing counterfeiting and
+II. BACKGROUND                                                                       enhancing transparency [23], [24]. Financial institutions are
+This section provides a comprehensive overview of                                    leveraging blockchain technology for secure and efficient
+blockchain and federated learning technologies, highlighting                         cross-border transactions, thereby eliminating intermediaries
+their benefits, limitations, and applications. In addition,                          and reducing transaction costs. The integration of blockchain
+it examines the integration of blockchain and federated                              with other technologies, such as artificial intelligence and
+learning.                                                                            IoT, opens up new possibilities for innovation. Blockchain-
+                                                                                     powered smart contracts automate and secure digital agree-
+A. BLOCKCHAIN                                                                        ments, reducing the need for manual intervention and
+Blockchain is a decentralized system that revolutionizes data                        streamlining processes [25]. The combination of blockchain
+management by creating a secure and transparent digital                              and AI enables data-driven insights and predictive analytics,
+
+VOLUME 13, 2025                                                                                                                               119925
+                                                            N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+enhancing decision-making and business intelligence. IoT
+devices connected to blockchain networks can securely
+exchange data and execute transactions autonomously, cre-
+ating a seamless and secure ecosystem [26].
+
+B. FEDERATED LEARNING
+Federated learning is a machine learning approach that
+enables training models across decentralized devices or
+servers while keeping data localized. This privacy-preserving
+technique allows collaborative model training without shar-
+ing raw data, thereby addressing privacy concerns associated
+with centralized data storage. Each device or server computes
+model updates based on local data and shares updates only
+with a central server or aggregator, thereby ensuring data
+privacy and security [27]. A key advantage of federated
+learning is its ability to leverage data from multiple sources
+without compromising individual privacy. By training models
+locally on user devices or servers, federated learning enables
+personalized model updates while preserving data confi-
+dentiality. This distributed learning approach is particularly
+beneficial in scenarios where data cannot be easily central-
+ized, owing to privacy regulations, data sensitivity, or network
+constraints [28]. Federated learning finds applications in
+various domains, including healthcare, finance, and IoT.              FIGURE 2. Architecture of federated learning in decentralized healthcare.
+
+In healthcare, federated learning enables collaborative model
+training on patient data from different healthcare providers
+without sharing sensitive information, thereby improving the          a few epochs of stochastic gradient descent (SGD) on local
+accuracy of medical AI models [29].                                   data:
+                                                                                            (t+1)
+   In the financial sector, federated learning enables banks                             θk         = θ (t) − η ∇ℓk (θ (t) ; Bk ),                 (2)
+to collaborate on fraud detection models without sharing
+customer transaction data, thereby enhancing security and             where Bk ⊆ Dk is a local mini-batch and η is the learning rate.
+                                                                                                            (t+1)
+compliance [30]. The decentralized nature of federated                It results in an updated local model θk     , which is uploaded
+learning also contributes to the scalability and efficiency of        to the server for aggregation. Note: Some FL variants, such as
+large-scale machine learning tasks. By distributing model             FedProx [34], modify this update rule by adding a proximal
+training across multiple devices or servers, federated learning       term µ∥θ − θ (t) ∥2 to address heterogeneity in the data. The
+reduces the computational burden on the central server and            term is absent in the conventional FL formulation.
+accelerates the learning process. This distributed approach
+enables real-time model updates and continuous learning               2) BLOCKCHAIN LOGGING AND VALIDATION
+without the need for extensive data transfers, making it              Following local training, clients upload their updates on
+                                                                         (t+1)
+suitable for dynamic and resource-constrained environ-                (θk      , nk ) to a permissioned blockchain network. A Prac-
+ments [31], [32], [33]. The objective is to minimize the              tical Byzantine Fault Tolerance (PBFT) consensus mecha-
+following global objective:                                           nism [35] is used to verify the authenticity of updates and
+                                                                      append them to the distributed ledger. The model parameters
+                                  K
+                        1         X                                   can be stored off-chain (for example, using IPFS) with the
+               L(θ) = PK                nk ℓk (θ ),         (1)
+                                                                      hashes recorded on-chain to ensure their integrity.
+                           k=1 nk k=1
+
+   K represents the number of clients, nk represents the              3) GLOBAL AGGREGATION
+number of samples at each client, and /ellk (/theta) represents       After collecting enough updates, the aggregator calculates a
+its empirical loss on its local dataset Dk . Weighting by             weighted average:
+nk ensures that clients contribute proportionally to the
+                                                                                                                  K
+dataset size, which is particularly significant in healthcare                                              1      X         (t+1)
+                                                                                        θ   (t+1)
+                                                                                                    = PK               nk θk        ,              (3)
+applications with imbalanced data distributions.
+                                                                                                          k=1 nk k=1
+
+1) LOCAL TRAINING                                                     known as Federated Averaging (FedAvg) [36]. It makes
+For every communication round t, the global model θ (t) is            institutions with larger datasets more impactful on the global
+propagated to all the participating clients. Every client runs        model, thereby enhancing generalizability and equity.
+
+119926                                                                                                                                  VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+4) DISSEMINATION                                                                     data, thereby preserving patient privacy [42]. An illustrative
+The new global model θ (t+1) is published on the blockchain.                         application of HFL in healthcare is speech disorder detection,
+Clients obtain the model and initiate the subsequent iteration,                      where users record a specific sentence on their smartphones,
+continuing the cycle until convergence or reaching the                               representing the shared feature space. At the same time,
+communication budget.                                                                their diverse voices constitute a varied sample space. Each
+                                                                                     device trains a local model, and the central server combines
+                                                                                     these updates to refine the global speech recognition model.
+5) BLOCKCHAIN INTEGRATION
+                                                                                     This collaborative approach fosters model development while
+Blockchain constitutes the foundation of this architecture
+                                                                                     upholding stringent privacy and security standards across
+because it (i) provides auditability and immutability of
+                                                                                     healthcare institutions [42].
+updates to training, (ii) supports decentralized aggregation
+                                                                                        VFL in healthcare involves collaborative training on
+with BFT consensus, and (iii) provides transparent incentive
+                                                                                     datasets that share sample spaces but feature distinct data
+mechanisms to incentivize participation by size of contribu-
+                                                                                     attributes. Key aspects of VFL include participants working
+tion or quality of model.
+                                                                                     with a shared sample space, such as data from the same
+   The architecture of federated learning in decentralized
+                                                                                     patient or case, while contributing different feature spaces
+healthcare comprises multiple participating institutions (e.g.,
+                                                                                     that encompass unique attributes or information. Techniques
+hospitals) connected to a central server, as illustrated in
+                                                                                     for entity alignment were employed to manage overlapping
+Figure 2. This server orchestrates the communication and
+                                                                                     data samples across participants, and encryption methods
+aggregation of local models trained on institution-specific
+                                                                                     were integrated into local training processes to bolster
+data silos, which typically contain EHR and other patient-
+                                                                                     data privacy. This decentralized collaboration framework
+related information [37]. The federated learning process
+                                                                                     is particularly well-suited to sensitive domains, such as
+operates in iterative rounds: the central server broadcasts a
+                                                                                     oncology, cardiology, or mental health, where data is
+global model to all institutions, each institution trains its local
+                                                                                     often fragmented across multiple providers. The partnership
+model using the global model as a starting point, and then
+                                                                                     between a hospital and an insurance company exemplifies
+sends the updated parameters back to the server [38], [39].
+                                                                                     a practical application of VFL in healthcare. Here, shared
+The server aggregates these updates to create a new global
+                                                                                     patients constitute the common sample space, with the
+model, which is then disseminated to initiate the next training
+                                                                                     hospital providing medical records (one feature space) and
+round. This decentralized approach offers several advan-
+                                                                                     the insurance company contributing healthcare cost data
+tages for healthcare applications, including enhanced patient
+                                                                                     (another feature space). Collaboratively, they trained an AI
+privacy through on-site data retention, distributed training
+                                                                                     model designed to enhance healthcare decision-making by
+workload across the network, and fostered inter-institutional
+                                                                                     leveraging complementary data while upholding stringent
+collaboration without direct data sharing [40].
+                                                                                     privacy and security measures [43]. This approach fosters
+                                                                                     the potential for more comprehensive and accurate healthcare
+C. TYPES OF FL FOR HEALTHCARE                                                        insights derived from diverse yet compatible datasets. Math-
+In healthcare, different types of FL addresses unique                                ematically, VFL can be represented as:
+data distribution challenges across medical institutions and
+                                                                                                                     N
+devices. These variations in FL models ensure that sensitive                                                      1 X
+                                                                                                     LVFL (θ) =       wi L(θ ; Di )             (4)
+healthcare data can be utilized for advanced model training                                                       N
+                                                                                                                    i=1
+while maintaining privacy and compliance with regulatory
+standards. The primary types of FL used in healthcare include                        where: θ indicates the shared model parameters, Di represents
+Horizontal Federated Learning (HFL), Vertical Federated                              the local dataset held by participant i, L(θ; Di ) reflects the
+Learning (VFL), and Federated Transfer Learning (FTL),                               local loss computed on Di , wi is a weighting factor reflecting
+as shown in Figure 3, each of which caters to specific                               the relative weight of each participant’s data. As a result of
+scenarios, depending on how the data are distributed among                           this method, heterogeneous data distributions and multiple
+the participants, making them vital in different healthcare                          domains in the data are leveraged between collaborating
+settings.                                                                            entities to facilitate knowledge transfer across domains and
+   In HFL for healthcare, multiple clients collaborate to train a                    enhance learning outcomes [44].
+shared global model while maintaining their data locally. This                          In contrast, FTL is designed for settings where neither
+approach is ideal when datasets share the same features but                          the sample nor feature spaces has any overlap. This is
+differ in the samples. The key aspects of HFL in healthcare                          common when healthcare institutions from different regions,
+include ensuring a shared feature space across client datasets,                      specialties, or populations aim to train a model collabo-
+each containing unique patient data in its sample space.                             ratively despite substantial heterogeneity in their data. For
+Clients independently trained the same type of AI model,                             instance, in healthcare, multiple hospitals from different
+such as a neural network, on their respective datasets [41].                         areas may collaborate to use FTL to create a predictive
+   A central server then aggregates these local updates to                           model for disease outbreaks. Each hospital contributes unique
+generate a global model without requiring direct access to raw                       patient demographics and data structures, necessitating the
+
+VOLUME 13, 2025                                                                                                                              119927
+                                                               N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+use of transfer learning techniques to share knowledge
+effectively. The resulting model benefits from the diversity
+of data sources, resulting in enhanced predictive accuracy
+across different population groups [45]. FTL is particularly
+suited for modeling rare diseases, where limited samples
+at each site necessitate the generalization of cross-domain
+knowledge. Unlike VFL or HFL, FTL requires sophisticated
+domain adaptation techniques to bridge semantic gaps across
+datasets.
+   This approach empowers healthcare institutions to harness
+collective data insights while safeguarding data privacy
+and addressing the complexities of heterogeneous datasets.
+Mathematically, FTL can be represented as:
+                                                       
+                   N
+               1  X
+                      L(θ ; Di ) + λ
+                                      X
+   LFTL (θ) =                            T (θ; Di , Dj ) (5)
+               N
+                   i=1                  j̸=i
+
+where: L(θ; Di ) represents the standard local loss applied to
+dataset Di , T (θ; Di , Dj ) represents the transfer loss function,
+which records the divergence between the knowledge learned
+from datasets Di and Dj . The Degree of Regularization
+can be determined via distance metrics such as Maximum
+Mean Discrepancy (MMD), Kullback-Leibler divergence,
+or feature alignment penalties, where λ is the hyperparameter
+that controls the degree of regularization. Additionally, meta-
+learning and adversarial alignment techniques may also be
+applied to enhance FTL robustness in non-IID healthcare
+data.
+
+D. INTEGRATION OF BLOCKCHAIN AND FL
+In the healthcare sector, the integration of blockchain and
+FL can revolutionize medical research and patient care
+by enabling secure and privacy-preserving data sharing.
+Healthcare providers can collaborate in training AI models
+for disease diagnosis, treatment planning, and personalized
+medicine without exposing patient data to unauthorized
+parties [46]. This approach enhances the accuracy and
+efficiency of medical AI applications while maintaining
+patient confidentiality and regulatory compliance. Financial
+institutions can also benefit from integrating blockchain
+and FL to enhance fraud detection, risk assessment, and
+customer profiling. By securely sharing model updates across
+decentralized servers, banks can improve the accuracy of AI
+models for fraud prevention without compromising customer
+data privacy [47], [48]. This collaborative approach enables
+financial organizations to leverage collective intelligence
+while safeguarding sensitive financial information. The
+integration of blockchain and FL presents challenges, such
+as communication overhead, data heterogeneity, and model
+aggregation complexities. Efficient communication protocols
+are essential for minimizing the overhead associated with                FIGURE 3. Three categories of FL in decentralized healthcare.
+exchanging model updates between devices or servers.
+Addressing data distribution variations and ensuring model
+consistency across diverse data sources requires robust                  challenges is crucial for realizing the full potential of BCFL
+algorithms and aggregation techniques. Overcoming these                  for various applications [49].
+
+119928                                                                                                                                 VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+   The BCFL system integrates blockchain technology with                             making them even more attack-resistant and immune to data
+federated learning to create a secure, decentralized, and effi-                      tampering. By facilitating an auditable and secure record
+cient machine learning framework. This innovative approach                           book for model updates and data exchanges, blockchain
+involves multiple steps, starting with initialization, where                         technology guarantees the traceability and integrity of the
+clients set up their environments based on the pre-negotiated                        complete FL process, and thus improves accountability and
+parameters stored on the blockchain. Local model training                            adherence to data privacy law. In healthcare, BCFL can
+follows with each client using their private dataset to                              transform data exchange and collaborative research on EHR
+train the assigned model. Upon completion, clients upload                            while protecting patient privacy [54].
+their trained local models to the blockchain system, often                              Medical professionals can safely develop AI models
+using reference links because of the large size of these                             using secret healthcare information without revealing a
+models. The blockchain then broadcasts these transactions                            patient’s personal information, enabling proper diagnostics
+for cross-validation across the network [50]. A designated                           and tailored treatment advice. Blockchain and FL in the
+node, selected through a consensus protocol, aggregates the                          healthcare sector provide guarantees that data privacy
+local models to update the global model and generates a                              and security are assured, hence enabling innovation and
+new block. This updated global model is then shared with                             breakthroughs in medical research and patient care. BCFL
+all clients through a block broadcast. Clients download the                          can also be beneficial to banks for privacy and security
+latest worldwide model and begin a new iteration of training,                        protection while conducting fraud detection, risk assessment,
+repeating the process until the predefined end conditions are                        and customer profiling. Banks are able to collaborate and
+met. This workflow ensures data privacy, model integrity,                            train AI models to prevent fraud without breaching customer
+and collaborative learning across distributed participants                           data privacy through the utilization of the decentralized
+by leveraging the strengths of both federated learning and                           and tamper-resistant nature of blockchains. This method
+blockchain technology [51].                                                          makes financial AI products more accurate and efficient, and
+   The high-level workflow of BCFL is illustrated in Figure 4.                       confidential sensitive financial information, with a lower risk
+This workflow begins with a task publisher initiating a service                      of fraud and data breaches [55]. Scalability, interoperability,
+request and deploying a smart contract to govern a federated                         and compliance are challenges of BCFL for security and
+learning task. Participants then enroll in the smart contract,                       privacy protection. Scalability problems are created by the
+download the global model, and train it using their local                            great quantity of transactions and updates within blockchain
+datasets. The smart contract facilitates interactions among                          networks and may have an effect on the performance
+the blockchain network, FL participants, and miners, with                            of FL systems. Interoperability problems are created by
+participants uploading their local model updates to miners                           the requirement to ensure data exchange between various
+for validation. Miners engage in a consensus algorithm to                            blockchain platforms and FL frameworks is seamless and
+generate a new block containing the updated global model,                            efficient, and that can be ensured by standardized protocols
+which is then disseminated across the network [52]. This                             and data formats. Regulatory compliance is most important
+process is iterated until the model converges or reaches the                         in addressing legal and privacy issues while releasing data
+designated federation round, ensuring a secure, decentralized,                       and training models, especially in strictly regulated sectors
+and efficient approach to collaborative machine learning.                            like finance and healthcare. FL and blockchain technology
+As shown in Figure 5, multiple hospitals collaborate through                         provide a strong combination to improve the security, privacy,
+the blockchain to run DL algorithms using local EHR data.                            and coordination of healthcare data [53]. The decentralized
+                                                                                     and privacy-focused nature of FL renders it most suitable for
+III. BLOCKCHAIN ENABLED FL FOR SECURITY AND                                          application within the healthcare setting, where data privacy
+PRIVACY PROTECTION                                                                   is crucial. Integration of blockchain technology with FL
+Blockchain-FL provides a viable solution to guarantee                                further increases security and transparency in sharing and
+security and privacy protection in federated machine learning                        training healthcare data and models [55].
+frameworks. By utilizing blockchain’s open and distributed                              The combination of FL and blockchain technology has
+property, FL systems can guarantee data integrity, confiden-                         been the main concern in improving the security and privacy
+tiality, and accountability during model training. Blockchain                        of healthcare data management. Recent research by [56]
+incorporation into FL diminishes the risk caused by central-                         proposed the BCFL framework to boost the security and
+ized storage and processing of data and therefore the risk of                        privacy of EHR further. The suggested BFL framework is
+data breach and illicit access to sensitive information. Such                        efficient in integrating blockchain technology with FL so
+integration facilitates secure and privacy-preserving collab-                        that hospitals can enjoy local control of data as well as
+oration among machine learning processes among scattered                             participate in a cooperative model training process. The
+devices or servers, building trust and openness in sharing                           suggested framework achieved improved accuracy 92.5% on
+data [53]. Decentralized BCFL supports evading single points                         the Chronic Kidney Disease (CKD) dataset compared to
+of failure and maliciousness by spreading data processing                            baseline techniques in terms of accuracy and loss measures.
+and model updating among network nodes. Such architecture                            Moreover, the research gave high value to off-chain storage
+increases the resilience and security of FL frameworks,                              systems for data, like the Interplanetary File System (IPFS),
+
+VOLUME 13, 2025                                                                                                                              119929
+                                                         N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+FIGURE 4. High-level workflow of BCFL.
+
+
+
+
+where EHR data is stored securely. Another work by [57]            diagnosis at the edge. This study highlights the importance of
+also suggested a comparable framework that unifies FL and          privacy-aware collaborative learning frameworks in health-
+blockchain to secure medical records, specifically medical         care. The proposed system employs federated averaging with
+imaging for disease diagnosis, e.g., COVID-19. The frame-          a weighting factor to update model weights and integrates
+work is a decentralized training model that is exchanged with      hardware optimization techniques for edge deployment.
+a federated server and implements token-based authentication       Adversarial robustness and privacy are crucial aspects
+to ensure secure data sharing.                                     discussed in this context, highlighting the need for secure and
+   In [58], a secure healthcare system combining blockchain,       efficient machine learning deployment in healthcare settings.
+FL, and cloud computing was proposed. This system                  Reference [60] introduced a blockchain-based federated
+uses proxy re-encryption and the Elliptic Curve Digital            learning framework specifically designed to secure the
+Signature Algorithm (ECDSA) to ensure secure data sharing          global model used for disease classification. The framework
+and prediction. The integration of blockchain facilitates          incorporates SMPC for encrypted inference and model veri-
+a verification system for FL model aggregation, thereby            fication, ensuring the privacy and integrity of local models.
+enhancing data integrity and authenticity. The performance         This decentralized approach mitigates the risks associated
+analysis demonstrated the efficiency of FL training and model      with malicious attacks on local models, enhancing the overall
+evaluation, addressing key security concerns in healthcare         security and robustness of the federated learning system.
+data management. The work in [59] focused on collabora-            In [61], a blockchain-based personalized FL system was
+tive federated learning (CFL) for multi-modal COVID-19             proposed for the IoMT devices, aiming to address the privacy
+
+119930                                                                                                                           VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+FIGURE 5. Decentralized healthcare data analysis through federated learning and blockchain integration.
+
+
+
+
+and security concerns of medical data. By incorporating base                         preservation of electronic health record privacy preservation
+and personalization layers, the system demonstrated superior                         and the identification of abnormal users, the model effectively
+performance in non-IID scenarios, offering better results                            safeguarded sensitive patient information, showcasing the
+on heterogeneous medical datasets compared to traditional                            potential of combining CNNs with blockchain for enhanced
+approaches. The study emphasized the significance of                                 security in healthcare systems. In [64], a novel framework
+decentralized architectures and showcased the potential of                           combining BCFL and capsule networks was proposed for
+combining FL with blockchain to enhance privacy protection                           the detection of COVID-19 patients. The framework utilizes
+and mitigate risks of single points of failure. Reference [62]                       data normalization techniques to handle heterogeneous data
+explored the use of FL in a fog-cloud environment for fraud                          from various hospitals, ensuring privacy and accuracy in
+detection in healthcare applications. The proposed FL-BETS                           diagnosis. This study introduced a new dataset, CC-19, and
+system leveraged blockchain technology to enable secure                              demonstrated the effectiveness of the framework in process-
+data sharing and privacy preservation. Through dynamic                               ing big data, securing data sharing, and training collaborative
+machine learning methods, the study addressed critical                               models. The results indicate high accuracy and efficiency
+issues, including fraud detection, resource leakage, and                             in detecting COVID-19 patterns, highlighting the benefits
+energy efficiency. The results highlighted the effectiveness of                      of integrating blockchain with FL for secure and accurate
+the proposed system in maintaining privacy and preventing                            medical diagnoses. Reference [65] focused on enhancing the
+fraud, demonstrating its potential to optimize resource                              security and privacy of EHR stored in the cloud using a
+utilization in IoMT networks. The work in [63] introduced                            BCFL approach. By combining lightweight encryption with
+a security model integrating Convolutional Neural Networks                           FL, the proposed model ensures secure access to patient data
+(CNN) with BCFL to protect patient data privacy and detect                           while preventing unauthorized access. This study evaluated
+malicious users. The proposed CNN_BC_Cryp_FL model                                   the encryption and decryption times for various key sizes and
+achieved significant improvements in accuracy, precision,                            compared the proposed technique with existing algorithms.
+recall, scalability, and data privacy. By focusing on the                            The results demonstrated an improved security performance,
+
+
+VOLUME 13, 2025                                                                                                                              119931
+                                                            N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+emphasizing the importance of innovative security measures            (LSTM), and multi-layer perceptron (MLP) models [74].
+in cloud-based healthcare environments. Several studies               Another study [75] introduces the FIDChain (Federated
+have investigated the combination of FL and blockchain                Intrusion Detection System for Blockchain) algorithm, which
+to enhance the trustworthiness, security, and efficiency of           integrates federated learning and blockchain technology to
+healthcare systems.                                                   enhance intrusion detection in IoT healthcare systems. The
+   References [66], [67], [68], and [69] discuss the integration      proposed system demonstrated a high accuracy 99.9% and
+of blockchain in federated learning frameworks to address             a low false alarm rate, demonstrating its effectiveness in
+centralization and security issues, emphasizing the potential         detecting botnets in IoT applications. By combining machine
+for these technologies to transform evidence-based medicine           learning models with blockchain, the study addresses security
+and improve patient outcomes through enhanced data prove-             challenges, ensuring transparency and protection against
+nance and incentivization mechanisms. This study highlights           poisoning attacks in healthcare data. The architecture of
+the application of machine learning algorithms, including             the FIDChain system significantly improves the detection
+deep learning, support vector machines, and decision trees,           response time and data privacy, highlighting its potential for
+in healthcare domains such as genomics, mental health, and            securing healthcare systems [75].
+medical imaging, while also noting the challenges related                To address data sparsity and efficiency issues in healthcare
+to data privacy and model biases. Similarly, [70] introduces          applications, Cross-Cluster Federated Learning (CFL) has
+the HealthFed framework, which combines Secure SMPC                   been proposed to connect Blockchain-Based Federated
+with FL and blockchain for privacy-preserving collaborative           Learning clusters, thereby improving data exchange and
+learning among healthcare providers. The framework was                system efficiency. The CFL framework leverages blockchain
+shown to outperform centralized approaches in breast cancer           technology to secure data exchange and model aggrega-
+detection, achieving high precision, accuracy, and F1 scores          tion across clusters, thereby enhancing the privacy and
+while ensuring the privacy of sensitive medical data. The             effectiveness of machine learning models in IoMT. The
+use of SMPC for local model aggregation and blockchain                proposed system demonstrated significant improvements in
+for secure data sharing underscores the potential of these            model accuracy and convergence rates, paving the way
+technologies to revolutionize healthcare applications.                for robust and privacy-preserving healthcare applications.
+   Reference [71] extends the application of blockchain and           The proposed framework emphasizes the secure sharing
+FL to wearable IoT devices for predictive healthcare services.        of patient health records through blockchain, addressing
+By leveraging machine learning algorithms and private                 challenges such as the processing requirements for small
+blockchain technology, this study aimed to secure healthcare          devices. The study highlights the potential of combining these
+IoT networks and enhance the accuracy of real-time patient            technologies to improve healthcare delivery and predictive
+monitoring. The results demonstrate the effectiveness of this         modeling [76]. A comprehensive solution for COVID-19
+approach in achieving high testing accuracy and maintaining           monitoring was developed using deep learning algorithms
+the integrity of the healthcare data. Reference [72] proposes         integrated with blockchain technology. The proposed sys-
+the FLED-Block (Federated Learning Ensembled Deep                     tem architecture includes QR code-based health profiles,
+Learning Blockchain) framework, which integrates FL, deep             blockchain transactions, and off-chain data storage to ensure
+learning models, and blockchain for COVID-19 diagnosis                data provenance, privacy, and security. The study addresses
+using CT image datasets. This study demonstrates the                  challenges in federated learning, such as non-iid data and
+superior performance of the proposed model in terms of                communication delays, and introduces novel contributions,
+accuracy, precision, recall, and F1-score and emphasizes              including blockchain-based trust and Intel SGX TEE security.
+the importance of secure data retrieval and sharing in                The system demonstrated promising outcomes in COVID-
+federated learning environments. The need for improvements            19 monitoring and highlighted the potential for broader
+in handling real-time clinical databases was also highlighted,        adoption of IoHT-based health systems [77]. Table 3
+indicating areas for future research. The emergence of FL             provides a comprehensive summary of recent studies on
+in healthcare informatics has been thoroughly discussed in            blockchain-integrated federated learning, focusing on meth-
+a study that highlights the benefits of decentralized learning        ods, datasets, the role of blockchain, and the strengths and
+models over traditional centralized models. This study exam-          limitations.
+ines the applications of FL in IoT-assisted healthcare, with a
+focus on data privacy, security, and integration with advanced
+communication networks [73]. Key frameworks, such as                  A. QUANTITATIVE EVALUATION OF BCFL FRAMEWORKS
+TensorFlow Federated (TFF) and LEAF, are examined,                    BCFL architectures provide new robustness and decentral-
+emphasizing the importance of decentralized learning to               ization properties for model training. They come at the cost
+ensure data integrity and privacy. The study also proposed            of performance, scalability, and implementation complexity,
+a blockchain-envisioned signcryption scheme for secure                though. The following section provides a systematic review
+data transmission in healthcare IoT ecosystems, achieving             of BCFL systems across four dimensions: model perfor-
+a computing accuracy of 95% through multiple rounds of                mance, robustness and privacy, efficiency and scalability, and
+federated averaging using CNN, Long Short-Term Memory                 methodological consistency.
+
+119932                                                                                                                              VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+TABLE 3. Taxonomy of blockchain-based federated-learning studies in healthcare.
+
+
+
+
+1) MODEL PERFORMANCE AND CONVERGENCE BEHAVIOR                                        AI methods, lowering false positives by 22% compared to
+Model performance is the main indicator of BCFL perfor-                              non-blockchain alternatives [86].
+mance. Models like BPFL have 92% to 98% classification                                  Privacy-enhancing techniques particularly differential pri-
+accuracy on datasets like MNIST and CIFAR-10 [79], [80].                             vacy (DP) provide a trade-off between utility and privacy.
+The use of blockchain consensus protocols can, however,                              DP methods in BCFL minimize data loss by 50% but
+add 10–15% to convergence time because of block validation                           8–12% [84], [87] lower model accuracy. TEEs-based multi-
+delay mostly. In Byzantine environments, Byzantine-resilient                         component designs like VeryFL optimize training effi-
+protocols such as BRFL are effective with 85.3% accuracy on                          ciency by 18% with 99% data integrity by secure enclave
+CIFAR-10 in 30% malicious clients, compared to a high of                             execution [81].
+18% [81] in non-blockchain FL. Hierarchical configurations,
+such as T-FedHA, are also advantaged by reduced commu-                               3) EFFICIENCY AND SCALABILITY CONSIDERATIONS
+nication overhead. These schemes reduce communication                                Consensus algorithms play a significant role in BC-FL energy
+rounds by as much as 40% and have similar accuracy                                   and time efficiency. Proof-of-Work consensus adds an addi-
+(89.7%) on high-dimensional data, i.e., medical imaging [82].                        tional 30–45% of energy use over less burdensome protocols
+In contrast, fully decentralized FL systems suffer 15–20%                            such as Practical Byzantine Fault Tolerance (PBFT) [88].
+performance loss due to the absence of updated model                                 Sharded blockchain structures enhance scalability through
+updates and staleness in asynchronous structures [83], [84].                         decreasing aggregation time by 55% in big systems, but
+                                                                                     cause about 6-9% loss of accuracy through partial gradient
+2) ROBUSTNESS, SECURITY, AND PRIVACY TRADE-OFFS                                      sharing [89].
+Blockchain-enabled federated learning improves adversarial                              A comparison of BCFL frameworks in real-world sce-
+robustness via reputation-based verifiability and tamper-                            narios is presented in Table 4 with a focus on healthcare
+proof logging. For example, BRFL uses blockchain-referenced                          use cases. FLED-Block and PQS-BFL are notable as
+reputation scoring to identify over 95% of gradient-poisoning                        they surpass the 95% accuracy rate necessary for clini-
+attacks with accuracy decline limited to under 5% even under                         cal adoption in decentralized environments. DP-BIoT-FL
+high malicious participation [85]. Defendroid achieves 94.5%                         attains sub-minute latency in private Ethereum deployments,
+accuracy in Android app adversarial detection via explainable                        while PQS-BFL provides cryptographic scalability with
+
+VOLUME 13, 2025                                                                                                                             119933
+                                                                  N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+TABLE 4. Performance summary of blockchain-FL frameworks for healthcare applications. Abbreviations: HFL = Horizontal Federated Learning; PQC =
+Post-Quantum Cryptography; n/r = not reported.
+
+
+
+
+post-quantum signatures at the cost of increased gas expense.               b: DIFFERENTIAL PRIVACY (DP)
+Both of these incur overheads of less than 0.02% of overall                 Local Gaussian noise calibration mitigates inference risk
+training time, so they are practically feasible.                            without compromising clinical utility. A new breast-cancer
+                                                                            example had 96% accuracy at privacy budget ε=1.9 [97].
+B. SECURITY THREATS AND DEFENCE MECHANISMS
+FL allows for privacy-preserving model training; however,                   c: END-TO-END HOMOMORPHIC ENCRYPTION (HE)
+its decentralized update pipeline enlarges the adversarial sur-             Ciphertext-only aggregation on-chain, as shown in a Pattern-
+face. When FL is combined with blockchain, the immutability                 based prototype, incurs less than 2% performance loss but
+of the ledger and the economic incentives associated with                   eliminates server-side plaintext exposure [98].
+it reduce, but do not eliminate, security risks. The purpose
+of this section is to provide an overview of the significant                d: SECURE MULTI-PARTY COMPUTATION (MPC)
+threats and to synthesize contemporary countermeasures with                 Secret-sharing schemes perform aggregation operations with-
+a focus on healthcare deployments, where confidentiality and                out ever reconstructing a full key, eliminating a prime
+integrity are of utmost importance.                                         compromise target [99].
+
+                                                                            e: FEDERATED DISTILLATION
+1) ATTACK LANDSCAPE
+                                                                            Sharing class logs instead of full weights reduces the attack
+  • Model- and data-poisoning. Clients with malicious
+                                                                            surface and conserves bandwidth. Selective-FD further cleans
+    intentions can introduce backdoors or craft gradients
+                                                                            noisy knowledge and outperforms vanilla FL under highly
+    that degrade overall accuracy or result in targeted mis-
+                                                                            non-IID data [100].
+    classification. Temporal analysis of client trajectories,
+    as implemented in FLDetector, exposes such behavior                     f: BLOCKCHAIN-NATIVE INCENTIVES
+    with high precision [78].
+                                                                            Peer-to-peer voting and reward-slash smart contracts redirect
+  • Inference attacks. Membership and property inference
+                                                                            staked tokens away from adverse behavior or Sybil nodes,
+    techniques seek to identify the presence of specific
+                                                                            matching economic incentives to honest behavior [94].
+    records or sensitive attributes in the training set.
+                                                                            Together, these defenses indicate that high privacy guarantees
+    A recent survey indicates that there are more than forty
+                                                                            and Byzantine resistance are achievable at non-prohibitive
+    gradient-based extraction methods [93].
+                                                                            accuracy or latency costs, paving the way for safe, scalable
+  • Sybil and free-rider attacks. The creation of
+                                                                            BCFL deployments in healthcare.
+    pseudo-identities benefits adversaries by giving them
+    disproportionate voting power, corrupting consensus,                    C. FAIRNESS IN FEDERATED HEALTHCARE SYSTEMS
+    and reaping rewards without actually contributing to the
+                                                                            Non-identically distributed data across healthcare institutions
+    standard [94].
+                                                                            poses significant challenges to the accuracy and fairness
+  • Denial-of-Service and staleness flooding. It is possible
+                                                                            of FL models. Heterogeneities in data, such as class
+    for attackers to overwhelm aggregators or miners with
+                                                                            imbalance, demographic disparities, and non-uniform feature
+    outdated or malformed updates, slowing convergence or
+                                                                            distributions, have the potential to cause biased local updates
+    even halting training altogether.
+                                                                            and degrade global performance. Experiments show accuracy
+  • Blockchain-layer threats. It is possible for blockchain-
+                                                                            drops of up to 15% in non-IID environments. To mitigate such
+    specific issues, such as 51% attacks or smart con-
+                                                                            challenges, new solutions like EquiFL [95] and FairGrad [96]
+    tract re-entrance, to compromise reward logic and
+                                                                            present fairness-aware optimization, whereas techniques like
+    auditability.
+                                                                            clustered FL and knowledge distillation enhance model
+                                                                            personalization and help reduce inter-site inconsistencies.
+2) PRIVACY- AND INTEGRITY-ENHANCING MECHANISMS                                 Although progress has been made, significant challenges
+a: ROBUST AGGREGATION AND ANOMALY DETECTION                                 remain. Optimizations to enhance fairness tend to be less
+Forecasting of benign gradient paths over time in combi-                    accurate, and privacy solutions such as differential privacy
+nation with trimmed-mean or coordinate-median rules flags                   inadvertently increase bias. Personalized DP, secure aggrega-
+poisoned updates before on-chain commitment, cutting attack                 tion, and adversarial debiasing have high potential but require
+success rates by up to 92% [78].                                            clinical trials to validate their effectiveness. Additionally,
+
+119934                                                                                                                                    VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+there is no unified standard measure for fairness, making                            B. PRECISION MEDICINE
+it more challenging to evaluate. Scalable, ethically sound                           Blockchain-enabled FL has emerged as a powerful tool
+FL protocols that adjust for institutional heterogeneity while                       for advancing precision medicine by unlocking valuable
+providing privacy and fairness guarantees are needed in                              insights from EMR while maintaining patient privacy and
+upcoming studies [95], [96].                                                         data security. This innovative approach enables health-
+                                                                                     care providers to collaborate in developing personalized
+IV. APPLICATIONS                                                                     treatment plans while maintaining the confidentiality of
+This section discusses the various applications of BCFL in                           sensitive patient information. By leveraging blockchain
+healthcare. These applications include Medical Diagnostics,                          technology, the system ensures that patient data remains
+Precision Medicine, Disease Outbreak Prediction, Drug Dis-                           confidential, tamper-proof, and traceable, thereby addressing
+covery and Development, Healthcare Resource Allocation,                              critical concerns in healthcare data sharing. Simultaneously,
+and Personalized Treatment Plans. The effectiveness of                               FL allows for the collaborative training of sophisticated
+BC-enabled FL in healthcare applications can be evaluated                            machine learning models that can predict patient-specific
+based on Data Privacy, Collaboration Scale, Real-time                                treatment outcomes with high accuracy. This combination
+Capability, Patient Impact, and Implementation Complexity.                           of technologies has shown promise in various areas of
+Table 5 lists different applications and their corresponding                         precision medicine, including cancer treatment optimization,
+evaluation criteria.                                                                 rare disease diagnosis, and pharmacogenomics [102].
+                                                                                        The application of BCFL in precision medicine extends
+                                                                                     beyond the individual treatment plans. It has the potential to
+A. MEDICAL DIAGNOSTICS                                                               revolutionize clinical trial design and execution by enabling
+Medical diagnosis involves the identification of diseases                            the identification of suitable patient cohorts across multiple
+based on the patient’s symptoms. Traditionally, this process                         institutions, without centralizing sensitive data. Furthermore,
+takes place at health centers or hospitals, where doctors                            this approach facilitates the integration of diverse data types,
+physically examine patients. However, in emergencies, this                           including genomic, proteomic, and metabolomic data, along
+method can delay treatment and potentially lead to loss of life.                     with traditional clinical data, leading to more comprehensive
+Telemedicine was introduced to address this issue, allowing                          and nuanced patient profiles [103]. By allowing healthcare
+remote patient monitoring. Additionally, advancements in                             institutions to contribute to shared models while retaining
+AI have significantly impacted healthcare, with machine                              control over their data, BCFL promotes a more equitable and
+learning models enhancing disease diagnosis by utilizing                             collaborative research environment. Democratization of data
+training data from various healthcare centers [33]. Despite                          access and analysis capabilities has the potential to accelerate
+its benefits, telemedicine has a notable drawback: patients                          the pace of discovery in precision medicine, ultimately
+may struggle to accurately convey their symptoms or the                              leading to more effective and personalized treatments for a
+severity of their condition without in-person interactions with                      wide range of medical conditions [102], [103].
+healthcare professionals.
+   In [101], researchers developed a framework that utilized
+BCFL to identify 15 distinct lung diseases with high accu-                           C. DISEASE OUTBREAK PREDICTION
+racy. This system enables multiple healthcare providers to                           FTL, a variant of Federated Learning, is particularly effective
+contribute to a shared diagnostic model without exchanging                           in predicting disease outbreaks across diverse populations.
+sensitive patient data directly. The blockchain component                            This approach allows multiple hospitals in different regions
+ensures a tamper-proof and transparent record of all model                           to collaborate in building robust predictive models for disease
+updates and transactions, fostering trust among participating                        outbreaks, such as COVID-19. Each hospital contributes
+institutions. The application of BCFL in medical diagnostics                         unique patient demographics and medical records, and trans-
+extends beyond lung disease. Studies have shown its effec-                           fer learning techniques are employed to enhance the model’s
+tiveness in various areas, including breast cancer detection,                        performance across these diverse datasets. By leveraging
+cardiovascular disease prediction, and neurological disorder                         blockchain technology, the data-sharing process is secure
+diagnosis [101]. These systems can help develop more                                 and transparent, thereby fostering trust among participating
+robust and generalizable diagnostic models by leveraging                             institutions. Blockchain ensures that all data transactions are
+diverse datasets from multiple institutions. Furthermore, the                        recorded in a decentralized and immutable ledger, which is
+decentralized nature of BCFL addresses concerns related to                           crucial for maintaining data integrity and preventing tamper-
+data ownership and control, allowing healthcare providers to                         ing [104]. During the COVID-19 pandemic, the application
+maintain custody of their patient data while still contributing                      of blockchain-enabled FTL proved invaluable. Hospitals
+to collaborative research efforts. This approach not only                            and research institutions worldwide can share insights and
+enhances the accuracy and reliability of medical diagnostics                         data without compromising patient privacy. For instance,
+but also promotes a more equitable and inclusive healthcare                          blockchain-enabled FTL has facilitated the development of
+ecosystem by enabling smaller institutions to participate in                         predictive models that could forecast COVID-19 surges,
+cutting-edge research and model development.                                         enabling healthcare systems to prepare and allocate resources
+
+VOLUME 13, 2025                                                                                                                               119935
+                                                           N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+more effectively [105]. This collaborative approach also             advantages. By leveraging blockchain technology, the system
+enabled the rapid identification of potential hotspots and           ensures that all data transactions are secure, transparent,
+the implementation of targeted interventions. Blockchain             and immutable, fostering trust among participating insti-
+integration ensured that all contributions were transparent and      tutions and enhancing the overall efficiency of resource
+verifiable, which was essential for maintaining public trust         management.
+and ensuring the accuracy of predictive models. Studies have            A key benefit of BCFL in healthcare resource allocation is
+shown that such a decentralized and secure framework can             its ability to predict patient influx across multiple hospitals.
+significantly enhance the responsiveness and effectiveness of        By analyzing historical patient data and current trends, the
+public health strategies during pandemics [106].                     system can forecast the number of patients expected to visit
+                                                                     each hospital. This predictive capability allows hospitals to
+D. TELEMEDICINE                                                      prepare adequately, ensuring that they have sufficient staff,
+In telemedicine, BCFL provides a secure and                          equipment, and supplies to meet anticipated demand [111].
+privacy-preserving framework for remote patient monitoring           For instance, during the COVID-19 pandemic, such predic-
+and diagnosis. This approach allows healthcare providers to          tive models could have been invaluable in managing the
+collaboratively train models on patient data collected through       surge in patient numbers, helping hospitals allocate resources
+telemedicine platforms without compromising data privacy.            more effectively and avoid overwhelming their facilities.
+Blockchain ensures that all data transactions are recorded in        In addition to predicting patient influx, BCFL can forecast
+a decentralized and immutable ledger, thereby enhancing the          the equipment and supply requirements with high accuracy.
+security and reliability of telemedicine services [107].             By integrating data from various sources, including patient
+                                                                     records, inventory levels, and usage patterns, the system can
+                                                                     predict the future requirements for medical equipment and
+E. DRUG DISCOVERY AND DEVELOPMENT
+                                                                     supplies [112], [113].
+Blockchain-enabled FL has emerged as a transformative
+approach in drug discovery and development, addressing
+key challenges in the pharmaceutical industry. This inno-            G. PERSONALIZED TREATMENT PLANS
+vative methodology enables pharmaceutical companies and              Blockchain-enabled FL has revolutionized the development
+research institutions to collaborate in training sophisticated       of personalized treatment plans by enabling healthcare
+AI models for drug discovery without directly sharing                providers to create more accurate and individualized care
+sensitive data. The integration of blockchain technology             strategies. This approach leverages diverse patient data from
+ensures a secure, transparent, and immutable record of               multiple institutions, thereby allowing the models to learn
+all contributions, fostering trust among participants while          from a wide range of patient populations. By integrating
+preserving intellectual property rights. This approach has           blockchain technology, the system ensures that individual
+demonstrated significant potential for accelerating the iden-        patient data remains protected at its source, thereby address-
+tification of promising drug candidates and reducing the             ing critical privacy concerns [114]. The decentralized nature
+overall costs of drug development pipelines [108].                   of blockchain also ensures the integrity and provenance
+   One of the primary advantages of BCFL in drug discovery           of the data used in decision-making, which is crucial
+is its ability to leverage diverse datasets from multiple            for maintaining trust and transparency in the healthcare
+organizations while maintaining data privacy and security.           ecosystem. A significant advantage of blockchain-enabled
+For instance, [109] demonstrated how this approach could             FL in personalized treatment plans is its ability to predict
+be used to develop more accurate predictive models for               treatment efficacy based on similar cases from multiple
+drug-target interactions by combining data from multiple             sources. In [115], the authors demonstrated how this approach
+pharmaceutical companies without compromising propri-                could be used to develop personalized cancer treatment
+etary information. The decentralized nature of the blockchain        plans by analyzing data from various oncology centers.
+ensures that each participant retains control over their data        The federated learning model could identify patterns and
+while contributing to the collective knowledge base. This            treatment responses across different patient demographics,
+has led to more robust and generalizable models capable              leading to more tailored and effective treatment strategies.
+of identifying novel drug candidates that might have been            Blockchain technology plays a crucial role in ensuring that
+overlooked in siloed research environments [109], [110].             all data transactions are secure and transparent, fostering
+                                                                     collaboration among institutions while maintaining patient
+F. HEALTHCARE RESOURCE ALLOCATION                                    confidentiality [116].
+BCFL offers a transformative approach to optimizing                     Moreover, BCFL addresses the issue of bias in predictive
+healthcare resource allocation by predicting patient influx,         models, which is particularly important in personalized
+forecasting equipment and supply needs, and optimizing staff         medicine. Bias in healthcare data can lead to unfair and
+scheduling based on the expected demand. This innovative             inaccurate predictions that disproportionately affect certain
+system allows hospitals to collaborate in training predictive        patient groups. By integrating blockchain, the system can
+models without compromising patient privacy or competitive           implement a bias-mitigation process, ensuring that the
+
+119936                                                                                                                             VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+TABLE 5. Technical aspects of BC enabled FL for healthcare applications.
+
+
+
+
+TABLE 6. Production-level BC-FL deployments in healthcare.                           the open-source pipeline now ships with an optional Fabric
+                                                                                     ledger for on-chain gradient digest logging [121].
+
+                                                                                     4) RETINA-BCFL (OPHTHALMOLOGY)
+                                                                                     A Fabric-based federation of eight clinics in Singapore,
+                                                                                     China, and Taiwan trained on 27145 fundus/OCT images,
+                                                                                     attaining AUC = 0.970 and resisting label-flipping attacks
+models are fair and equitable. Reference [117] highlighted                           while adding only 5s blockchain overhead per round [122].
+how BCFL can improve the fairness of predictive models
+in healthcare by providing an accountable and transparent                            5) ARCHITECTURAL INSIGHTS
+bias-mitigation process. This approach not only enhances
+                                                                                     Quorum’s private-transaction infrastructure protects IP-
+the accuracy of personalized treatment plans but also
+                                                                                     sensitive drug-discovery information, and the MELLODDY
+promotes health equity by ensuring that all patient groups are
+                                                                                     and RAFT consensus minimizes latency. Hyperledger Fabric
+represented fairly in the predictive models [118].
+                                                                                     has enjoyed superiority in medical-imaging applications,
+                                                                                     thanks to its modular access control on top of channels and
+H. REAL-WORLD DEPLOYMENTS                                                            modular consensus. FedAvg, while still dominant, was out-
+BCFL has progressed beyond proof-of-concept demonstra-                               performed by domain-specific aggregators like FedRMD’s
+tions and now supports production-grade solutions in drug                            radiomics-aware metadata distillation and Retina-BCFL’s
+discovery, infectious disease triage, precision oncology, and                        attention-weighted scheme in improving performance under
+ophthalmology. Table 6 summarises four flagship initia-                              heterogeneous data quality.
+tives, illustrating that BC-FL can scale from single-GPU                                Globally, out-of-order Extreme FL rounds were the main
+workstations to continent-wide hospital networks while                               bottleneck for heavy upstream calculations (e.g., MEL-
+satisfying HIPAA/GDPR audits, operating on non-IID data,                             LODDY docking simulations). Bloat in the ledger was
+and withstanding adversarial clients.                                                reduced by offloading to IPFS (Retina-BCFL), and incentive
+                                                                                     misalignment was solved by smart-contract-based Shapley
+1) MELLODDY (DRUG DISCOVERY)                                                         assignments (TNBC-FL). All four systems delivered near-
+Ten pharmaceutical companies pooled bioactivity data on                              real-time performance within typical clinical service-level
+68 proprietary compounds via a Quorum side-chain. Graph-                             agreements, even in these challenging environments.
+neural QSAR models yielded a 26% improvement in external
+hit-rate over the best solo participant, with only 0.9 s                             V. CHALLENGES AND FUTURE DIRECTIONS
+additional latency per aggregation round [119].                                      Efficient and safe delivery of home care services, as well
+                                                                                     as intelligent health monitoring systems, pose a significant
+2) FedRMD–COVID-CXR (DIAGNOSTICS)                                                    challenge to the healthcare industry. The challenges are due
+In 40 simulated hospitals, Hyperledger Fabric using the                              to a variety of factors, such as patient logistics, privacy, data
+FedRMD protocol improved chest-X-ray triage AUROC                                    handling, and compatibility with cutting-edge technologies,
+from 0.84 to 0.92, maintained 282 tps, and maintained                                such as blockchain and FL. This section outlines the key
+block confirmation under 0.6 s during a 12,000-block stress                          challenges and proposes future research directions to address
+test [120].                                                                          them.
+
+3) TNBC-FL (ONCOLOGY)                                                                A. ROBUSTNESS CHALLENGES OF FedAvg AND FedSGD
+Six European oncology centres jointly analysed whole-slide                           FedAvg and FedSGD are the primitives of federated learning
+images to predict response to neoadjuvant chemotherapy in                            but lack a sufficient amount of adversarial and Byzan-
+triple-negative breast cancer. Collaborative training increased                      tine robustness. In particular, FedAvg’s naive averaging
+the prognostic C-index by 0.05 compared to local models;                             across clients’ updates renders it extremely vulnerable to
+
+VOLUME 13, 2025                                                                                                                                119937
+                                                          N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+gradient poisoning and label-flipping attacks. Empirical            open and responsible data protection method. However,
+evidence [123], [124] shows that under a worst-case 90%             optimization is still required to balance the privacy, security,
+malicious clients, FedAvg’s test accuracy can deteriorate           and operational efficiency [128].
+as low as 0% on common benchmarks like MNIST and
+FMNIST. Likewise, FedSGD, though providing updates of               C. COMPUTATIONAL OVERHEADS
+higher rates, suffers from noise amplification, especially in       Implementing blockchain-enabled FL systems incurs sub-
+Gaussian attacks, and results in accelerated loss of accuracy       stantial computational costs, particularly owing to encryption
+compared to more robust variants such as R-FedM.                    methods that enhance privacy but increase the processing
+                                                                    overhead. Although techniques such as gradient compression
+1) BLOCKCHAIN-ENHANCED BYZANTINE ROBUSTNESS                         can reduce these costs, they may compromise the quality of
+To address these vulnerabilities, recent research has inte-         the global model. Efficient management of these trade-offs is
+grated blockchain-based technologies into FL systems.               crucial for the practical deployment of such systems [129].
+Blockchain provides decentralized trust, tamper-proofing,
+and reward-compatible mechanisms, which are necessary               D. GAS CONSUMPTION IN HOMOMORPHIC ENCRYPTION
+in withstanding adversarial behavior. For example, Block-           (HE)-BASED SYSTEMS
+BRFL [125] substitutes the central aggregator with smart            Homomorphic encryption maintains gradient privacy through
+contracts, thus removing single points of failure. With             the allowance of computation on ciphertexts, but at the
+30% Byzantine clients and non-IID data, it maintains                expense of extremely high gas overhead at the level of
+over 80% accuracy. In addition, token-based incentive               smart-contracts. Each ciphertext is tens of kilobytes in size
+mechanisms [123] prevent aberrant behavior through the pun-         and consists of tens of high-gas SSTORE, CALLDATA, and
+ishment of deviant contributions, while privacy-preserving          modular-arithmetic big-integer opcodes. Therefore, end-to-
+incentives like homomorphic encryption [126] protect the            end training iterations can be uneconomical on public chains
+integrity of FedSGD’s updates without violating data privacy.       that pay gas dynamically [130].
+
+2) DEFENSIVE STRATEGIES AGAINST ADVERSARIAL ATTACKS                 1) COST DETERMINANTS
+Several algorithmic methods have also been proposed to              Gas consumption increases with (i) ciphertext bit-size,
+enhance FedAvg and FedSGD robustness. Robust aggre-                 (ii) multiplicative circuit depth, and (iii) frequency of aggre-
+gation methods like trimmed mean and coordinate-wise                gation calls on-chain. Use even of a single 2,048-bit BFV
+median perform much better than naive averaging under               ciphertext 5 kB may exceed 100,000 gas, e.g., with ensuing
+Gaussian noise and poisoning attacks [124]. Dynamic                 on-chain modular-multiplication of two such ciphertexts,
+filtering methods like Grubbs test-based outlier rejection          even doubling the same. Unpredictable base-fees only add
+enhance performance in non-IID distributions by rejecting           to the cost unpredictability, rendering predictable funding of
+hateful updates strategically. Attention-guided feature-based       longitudinal clinical studies difficult [130].
+defenses, e.g., the Federated Defense with Biased Attention
+(FDBA) approach [127], utilize attention mechanisms to              E. SMART CONTRACT VULNERABILITIES
+separate and reduce priority to adversarial gradients, and          The faulty implementation of smart contracts can lead
+detection rates of up to 92% in federated LLM training setups.      to security and privacy vulnerabilities, compromising the
+                                                                    integrity of BCFL models. Addressing these vulnerabilities
+3) BLOCKCHAIN-AUGMENTED DEFENSE MECHANISMS                          requires thorough security audits and robust design practices
+Beyond algorithmic methods, blockchain offers other                 to ensure reliable execution and data management within
+resilience in the form of immutable logging and consensus-          smart contracts [131].
+verified validation. Methods such as BRFL [81] hash model
+updates and commit them on-chain to prevent tampering               F. HETEROGENEOUS DEVICE CAPABILITIES
+with them, and consensus algorithms such as PBFT discard            Devices in federated networks often have varied storage,
+suspicious updates prior to aggregation [81]. These measures        computing, and communication capacities, which leads to
+enhance federated trust and auditability, especially if there       inconsistencies in data processing and transmission. Ensuring
+are malicious participants.                                         fault tolerance and resilience in diverse environments is criti-
+                                                                    cal for the successful implementation of BCFL systems [132].
+B. PATIENT TRANSFER AND DATA PRIVACY
+Transferring patients from their homes to hospitals for             G. COMMUNICATION BOTTLENECKS
+routine checkups often causes stress and increases the risk         Effective communication is a critical bottleneck in federated
+of exposure to illnesses. Although home healthcare services         networks, especially when integrating various healthcare sys-
+aim to mitigate these issues, they face significant hurdles in      tems with non-standardized protocols. Efficient communica-
+ensuring the privacy and security of patient data. Blockchain       tion algorithms are necessary to minimize the communication
+technology offers a potential solution by providing an              load and enhance overall system performance [133].
+
+119938                                                                                                                            VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+H. SCALABILITY AND EFFICIENCY                                                        2) GDPR (EUROPE)
+1) THROUGHPUT AND LATENCY                                                            GDPR allows processing of personal data for scientific
+Public blockchains (Layer 1), like Ethereum, sequentially                            purposes by Articles 6(1)(f) and 9(2)(j). But the authorization
+process O(10)–O(102 ) tps. In contrast, a single FL round                            is incompatible with Article 17, which creates the ‘‘right to
+with 100 hospitals can yield approximately 104 gradient-                             erasure,’’ a right to which the immutability of blockchain sys-
+commit transactions. Even high-performance permissioned                              tems is inherently anathema. These three principal technical
+blockchains, like Hyperledger Fabric v2.5, reach a maximum                           solutions to this problem have arisen. The former involves the
+of about 3,200 tps in a 16-peer deployment, with confirmation                        use of chameleon hashes or mutable pointers, where allowed
+time increasing beyond 4 second [134], [135]. Its improved                           data controllers can modify block headers without incurring
+variant, ACHealthChain, provides 19.7% more throughput                               any cost on collision resistance and data integrity to other
+and 87% less latency using hierarchical ordering and gRPC                            clients [141], [142].
+batching. It slows down, though, because there are more than
+32 peers online [136].                                                               3) EU AI ACT AND GLOBAL AI GOVERNANCE
+                                                                                     Since August 2024, the EU AI Act regards most clinical
+2) STATE GROWTH AND STORAGE                                                          blockchain-FL systems as high-risk. Such systems will
+The blockchain ledger increases linearly per FL round                                be subject to strict regulations, such as risk management
+because each model update contributes approximately 1–4                              plans, human intervention, and clear declaration of data
+kilo byte of metadata. Unpruned, a weekly-round deployment                           use [143]. Blockchain-based ‘‘AI passports,’’ pilot-tested in
+of 2 years with 512 nodes would take up to 6.1 tera byte of                          the EuCanImage project, enable compliance, and DP budget
+SSD storage space. To prevent loss of this, model tensors are                        tracking can be evidence for risk mitigation. Beyond the
+offloaded (e.g., on IPFS or S3) and retained on-chain only as                        EU, the NIST AI Risk Management Framework (RMF)
+a 256-bit SHA-2 digest. Storage needs decrease by more than                          v1.0 provides a voluntary but well-matched guideline for
+99%, but mechanisms to ensure data availability increase.                            responsible AI [144].
+
+3) CONSENSUS IN HETEROGENEOUS ENVIRONMENTS                                           J. FUTURE RESEARCH DIRECTIONS
+Byzantine fault-tolerant (BFT) protocols are very secure                             As BCFL grows into maturity, future research needs to shift
+but poorly scalable. Proof-of-authority (PoA) works better                           away from abstract architectures and towards deployable,
+under regular loads. However, it may fail under denial-of-                           secure, and scalable systems designed for actual healthcare
+service (DoS) attacks. More recent designs, such as directed                         settings. Under this subsection, seven key research directions
+acyclic graphs (DAGs) and shard-fusion systems, achieve                              are presented that need to be approached with caution:
+over 10,000 tps but may cause consistency errors across                              privacy-preserving verification using zero-knowledge proofs,
+shards, which in turn may corrupt the global FL model [137].                         cryptographic performance and gas efficiency, adaptive
+Personalized FL on DAGs (PFL-DAG) reduces error by                                   orchestration for device diversity, differential privacy trade-
+10–80% for non-IID setups but still does not have a formal                           off modeling, blockchain sharding for scaling, post-quantum
+mechanism to avoid double-spending [138].                                            security incorporation, and verifiable model aggregation.
+
+4) LAYER-2 AND ROLL-UP SOLUTIONS                                                     1) PRIVACY-PRESERVING TECHNIQUES WITH ZKPs
+Layer-2 roll-ups combine numerous gradient commits and                               The integration of ZKPs into BCFL architectures can
+submit a single compressed proof on Layer 1, cutting down                            significantly enhance data confidentiality by enabling ver-
+the fees of transactions by approximately 90% without                                ification of local model updates without exposing raw
+compromising the security of Layer 1 [139]. Problems are                             gradients or patient information. This paradigm reduces
+bundling proofs from various FL optimizers and conflict                              the need for trusted third-party validators and lowers
+resolution in time for clinical use cases that need real-time                        the verification burden on-chain. Future research should
+response and feedback.                                                               explore lightweight ZKP frameworks that can operate under
+                                                                                     constrained resources and support aggregation proofs across
+I. REGULATORY COMPLIANCE ACROSS JURISDICTIONS                                        heterogeneous federated optimizers [145].
+1) HIPAA (UNITED STATES)
+HIPAA Privacy Rule (45 CFR §164.502) allows disclosure of                            2) EFFICIENT CRYPTOGRAPHY AND GAS OPTIMIZATION
+protected health information (PHI) for health care operations,                       Homomorphic encryption and SMPC are good options to
+as long as the integrity and auditability requirements from                          protect model training, but their extension towards smart con-
+the Security Rule are met. Immutable blockchain records                              tracts is still computationally costly and gas-intensive. The
+and smart contracts maintaining records of differential                              high gas price is a limiting factor for real-world deployments
+privacy (DP) budgets can meet §164.312(b) (audit controls)                           of HE-based BCFL on public chains. Therefore, there is
+and §164.312(c) (data integrity), while facilitating forensic                        a need to design cost-effective cryptographic protocols and
+analysis [134], [140].                                                               push on-chain encryption operations to make it cost-effective
+
+VOLUME 13, 2025                                                                                                                              119939
+                                                          N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+and ensure economic scalability [72]. Systematic security           lattice-based threshold signature schemes allowing secure
+audits of smart contracts are also necessary to remove              global model approval in blockchain shards.
+vulnerabilities and uphold system integrity.
+                                                                    7) ZKPS FOR VERIFIABLE MODEL AGGREGATION
+3) ADAPTIVE STRATEGIES FOR DEVICE HETEROGENEITY                     Zero-knowledge–based aggregation protocols like zkDFL
+Federated learning systems running between various health-          have been demonstrated to be capable of certifying client
+care providers need to deal with heterogeneous device               updates with their existence without exposing sensitive
+capabilities and connection statuses. Future research needs         information. This not only enhances transparency but also
+to develop adaptive orchestration techniques that adapt             minimizes up to 40% of gas usage compared to naive
+training loads, privacy budgets, and update rates according to      on-chain storage [150]. Merging ZKPs with post-quantum
+device capacities. These solutions will enhance the system’s        signature schemes has the potential to facilitate both con-
+robustness and promote fair contribution from edge devices          fidentiality and cryptographic resistance in future BCFL
+like wearables and mobile sensors [58].                             implementations.
+
+4) FINE-GRAINED DIFFERENTIAL PRIVACY (DP) TRADE-OFFS                VI. CONCLUSION
+Although differential privacy (DP) is pivotal in HIPAA and          FL has emerged as a promising technology in the field
+GDPR regulation compliance, strict DP parameters come at            of smart healthcare because it offers privacy-enhancing
+a cost of model performance. For example, ε < 2 on cancer           solutions and scalable networks for managing sensitive
+data can decrease diagnostic accuracy by as much as 3%.             medical data. This study presents a comprehensive survey
+Upcoming work should parameterize privacy–utility trade-            of FL applications in healthcare and discusses its foun-
+offs for clinical data types (e.g., radiology, ICU, genomics),      dational concepts, motivations, and technical requirements.
+create adaptive noise schedulers that discretely adjust ε for       By addressing the growing demand for data privacy, partic-
+under-represented classes, and quantify the energy cost of DP       ularly in areas such as EHR management and remote health
+mechanisms on edge hardware [146], [147].                           monitoring, FL provides an innovative approach to balancing
+                                                                    patient confidentiality with the need for collaborative data
+5) BLOCKCHAIN SHARDING FOR SCALABILITY                              analysis. Looking ahead, FL in smart healthcare is poised to
+Monolithic blockchain ledgers suffer from throughput bot-           mature rapidly, driving a shift from centralized to distributed
+tlenecks as the number of participating hospitals increases.        healthcare data analytics. As healthcare technology continues
+Sharding, a technique that partitions the ledger into parallel      to evolve, the integration of blockchain-enabled FL is
+chains, offers a scalable alternative. A recent prototype           expected to significantly enhance not only data privacy but
+on Hyperledger Fabric for EHR-FL reduced validation                 also the operational efficiency and predictive accuracy of
+latency by 58%. However, open challenges remain, includ-            medical models. This advancement holds the potential to
+ing the design of efficient shard-handoff protocols during          facilitate more personalized, timely, and effective patient
+patient transfers and ensuring verifiability of model updates       care. Ongoing research into blockchain-enabled FL will
+across shards [148]. The permissioned vs. permissionless            likely open new avenues for secure, large-scale collaboration
+blockchain distinction impacts FL performance greatly,              in precision medicine, enabling healthcare providers to
+particularly in healthcare. Permissioned blockchains enable         jointly analyze distributed datasets without compromising
+high-speed consensus, reduced power usage, and access               sensitive patient information. The ability to decentralize con-
+control by role, enabling support for GDPR-compliant, real-         trol over healthcare data while maintaining robust security,
+time FL aggregation. However, if trust is centralized, their        privacy, and regulatory compliance will be a cornerstone in
+reduced decentralization may pose a problem. Conversely,            realizing the full potential of these emerging technologies.
+permissioned blockchains such as Ethereum are more                  Furthermore, this survey highlighted critical future research
+transparent and auditable but plagued by poor throughput,           directions for advancing BCFL, such as enhancing system
+wasteful energy consumption, and latency problems that              scalability, privacy-preserving techniques, and interoperable
+compromise convergence in models and present privacy                frameworks for diverse healthcare data. Addressing these
+threats unless corrected through cryptography.                      areas will help researchers and practitioners optimize these
+                                                                    technologies to meet real-world healthcare needs.
+6) POST-QUANTUM SECURITY FOR LONG-TERM INTEGRITY
+                                                                    REFERENCES
+Post-quantum cryptography becomes a focal topic for any
+conventional cryptographic schemes like ECDSA due to                  [1] Y. Zhao, Y. Qu, Y. Xiang, F. Chen, and L. Gao, ‘‘Context-aware
+                                                                          consensus algorithm for blockchain-empowered federated learning,’’
+quantum computing. BCFL systems must be pre-emptively                     IEEE Trans. Cloud Comput., vol. 12, no. 2, pp. 491–503, Apr. 2024, doi:
+advancing with post-quantum cryptography in order to ensure               10.1109/TCC.2024.3372814.
+long-term reliability. The PQS-BFL protocol demonstrates              [2] K. M. Sameera, S. Nicolazzo, M. Arazzi, A. Nocera, R. K. A. Rafidha,
+                                                                          P. Vinod, and M. Conti, ‘‘Privacy-preserving in blockchain-based
+the application of ML-DSA-65 in model signing with                        federated learning systems,’’ Comput. Commun., vol. 222, pp. 38–67,
+zero latency [149]. Directions towards the future involve                 Jun. 2024, doi: 10.1016/j.comcom.2024.04.024.
+
+119940                                                                                                                            VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+  [3] W. Issa, N. Moustafa, B. Turnbull, N. Sohrabi, and Z. Tari, ‘‘Blockchain-       [23] E. Goh, D.-Y. Kim, K. Lee, S. Oh, J.-E. Chae, and D.-Y.
+      based federated learning for securing Internet of Things: A comprehen-               Kim, ‘‘Blockchain-enabled federated learning: A reference
+      sive survey,’’ ACM Comput. Surv., vol. 55, no. 9, p. 191, Sep. 2023, doi:            architecture design, implementation, and verification,’’ IEEE Access,
+      10.1145/3560816.                                                                     vol. 11, pp. 145747–145762, 2023, doi: 10.1109/ACCESS.2023.3
+  [4] M. M. Salim, L. T. Yang, and J. H. Park, ‘‘Privacy-preserving                        345360.
+      and scalable federated blockchain scheme for healthcare 4.0,’’                  [24] B. Annappa, S. Hegde, C. S. Abhijit, and S. Ambesange, ‘‘FedCure:
+      Comput. Netw., vol. 247, Jun. 2024, Art. no. 110472, doi:                            A heterogeneity-aware personalized federated learning framework for
+      10.1016/j.comnet.2024.110472.                                                        intelligent healthcare applications in IoMT environments,’’ IEEE Access,
+  [5] R. Fotohi, F. Shams Aliee, and B. Farahani, ‘‘Decentralized and                      vol. 12, pp. 15867–15883, 2024, doi: 10.1109/ACCESS.2024.3357514.
+      robust privacy-preserving model using blockchain-enabled federated              [25] M. Al Asqah and T. Moulahi, ‘‘Federated learning and blockchain
+      deep learning in intelligent enterprises,’’ Appl. Soft Comput., vol. 161,            integration for privacy protection in the Internet of Things: Challenges
+      Aug. 2024, Art. no. 111764, doi: 10.1016/j.asoc.2024.111764.                         and solutions,’’ Future Internet, vol. 15, no. 6, p. 203, May 2023, doi:
+  [6] A. Afaq, Z. Ahmed, N. Haider, and M. Imran, ‘‘Blockchain-based                       10.3390/fi15060203.
+      collaborated federated learning for improved security, privacy and              [26] D. C. Nguyen, Q.-V. Pham, P. N. Pathirana, M. Ding, A. Seneviratne,
+      reliability,’’ 2022, arXiv:2201.08551.                                               Z. Lin, O. Dobre, and W.-J. Hwang, ‘‘Federated learning for smart
+  [7] J. Zhu, J. Cao, D. Saxena, S. Jiang, and H. Ferradi, ‘‘Blockchain-                   healthcare: A survey,’’ ACM Comput. Surv., vol. 55, no. 3, pp. 1–37,
+      empowered federated learning: Challenges, solutions, and future direc-               Mar. 2023, doi: 10.1145/3501296.
+      tions,’’ ACM Comput. Surv., vol. 55, no. 11, pp. 1–31, Feb. 2023.               [27] J. Qiu, L. Li, J. Sun, J. Peng, P. Shi, R. Zhang, Y. Dong, K. Lam,
+  [8] Y. Shahsavari, O. A. Dambri, Y. Baseri, A. Senhaji Hafid, and                        F. P.-W. Lo, B. Xiao, W. Yuan, N. Wang, D. Xu, and B. Lo, ‘‘Large AI
+      D. Makrakis, ‘‘Integration of federated learning and blockchain in                   models in health informatics: Applications, challenges, and the future,’’
+      healthcare: A tutorial,’’ 2024, arXiv:2404.10092.                                    IEEE J. Biomed. Health Informat., vol. 27, no. 12, pp. 6074–6087,
+  [9] H. Zhu, H. Zhang, and Y. Jin, ‘‘From federated learning to federated                 Dec. 2023, doi: 10.1109/JBHI.2023.3316750.
+      neural architecture search: A survey,’’ Complex Intell. Syst., vol. 7, no. 2,   [28] M. Wang, T. Zhu, X. Zuo, D. Ye, S. Yu, and W. Zhou, ‘‘Public and
+      pp. 639–657, Jan. 2021, doi: 10.1007/s40747-020-00247-z.                             private blockchain infusion: A novel approach to federated learning,’’
+ [10] L. Cui, Y. Li, Y. Zhou, Y. Qu, and J. Liu, ‘‘Accelerating blockchain-                IEEE Internet Things J., vol. 11, no. 10, pp. 17525–17537, May 2024,
+      enabled federated learning with clustered clients,’’ IEEE Trans. Big Data,           doi: 10.1109/JIOT.2024.3360129.
+      pp. 1–14, May 2024, doi: 10.1109/TBDATA.2024.3403390.                           [29] Y. Shanmugarasa, H.-Y. Paik, S. S. Kanhere, and L. Zhu, ‘‘A systematic
+ [11] R. Jin, J. Hu, G. Min, and J. Mills, ‘‘Lightweight blockchain-                       review of federated learning from clients’ perspective: Challenges and
+      empowered secure and efficient federated edge learning,’’ IEEE                       solutions,’’ Artif. Intell. Rev., vol. 56, no. S2, pp. 1773–1827, Nov. 2023,
+      Trans. Comput., vol. 72, no. 11, pp. 3314–3325, Nov. 2023, doi:                      doi: 10.1007/s10462-023-10563-8.
+      10.1109/TC.2023.3293731.                                                        [30] L. Liu, K. Fan, and M. Yang, ‘‘Federated learning: A deep learning model
+ [12] C. Jain and P. Chaudhari, ‘‘Blockchain-aided privacy preserving                      based on resnet18 dual path for lung nodule detection,’’ Multimedia Tools
+      framework for federated learning,’’ in Proc. Int. Conf. Intell. Innov.               Appl., vol. 82, no. 11, pp. 17437–17450, May 2023, doi: 10.1007/s11042-
+      Technol. Comput., Electr. Electron. (IITCEE), Jan. 2024, pp. 1–6, doi:               022-14107-0.
+      10.1109/iitcee59897.2024.10467294.                                              [31] J. Wen, Z. Zhang, Y. Lan, Z. Cui, J. Cai, and W. Zhang, ‘‘A survey on
+ [13] M. Ali, F. Naeem, M. Tariq, and G. Kaddoum, ‘‘Federated learning                     federated learning: Challenges and applications,’’ Int. J. Mach. Learn.
+      for privacy preservation in smart healthcare systems: A comprehensive                Cybern., vol. 14, no. 2, pp. 513–535, Feb. 2023, doi: 10.1007/s13042-
+      survey,’’ IEEE J. Biomed. Health Informat., vol. 27, no. 2, pp. 778–789,             022-01647-y.
+      Feb. 2023.                                                                      [32] J. Liu, C. Chen, Y. Li, L. Sun, Y. Song, J. Zhou, B. Jing, and D. Dou,
+ [14] U. Zukaib, X. Cui, M. Hassan, S. Harris, H. J. Hadi, and                             ‘‘Enhancing trust and privacy in distributed networks: A comprehensive
+      C. Zheng, ‘‘Blockchain and machine learning in EHR security: A                       survey on blockchain-based federated learning,’’ Knowl. Inf. Syst., vol. 66,
+      systematic review,’’ IEEE Access, vol. 11, pp. 130230–130256, 2023,                  no. 8, pp. 4377–4403, Aug. 2024, doi: 10.1007/s10115-024-02117-3.
+      doi: 10.1109/ACCESS.2023.3333229.                                               [33] R. Myrzashova, S. H. Alsamhi, A. Hawbani, E. Curry, M. Guizani, and
+ [15] H. Li, C. Li, J. Wang, A. Yang, Z. Ma, Z. Zhang, and D. Hua, ‘‘Review                X. Wei, ‘‘Safeguarding patient data-sharing: Blockchain-
+      on security of federated learning and its application in healthcare,’’               enabled federated learning in medical diagnostics,’’ IEEE Trans.
+      Future Gener. Comput. Syst., vol. 144, pp. 271–290, Jul. 2023, doi:                  Sustain. Comput., vol. 10, no. 1, pp. 176–189, Jan. 2025, doi:
+      10.1016/j.future.2023.02.021.                                                        10.1109/TSUSC.2024.3409329.
+ [16] R. Myrzashova, S. H. Alsamhi, A. V. Shvetsov, A. Hawbani, and X. Wei,           [34] T. Li, A. K. Sahu, M. Zaheer, M. Sanjabi, A. Talwalkar, and V. Smith,
+      ‘‘Blockchain meets federated learning in healthcare: A systematic review             ‘‘Federated optimization in heterogeneous networks,’’ in Proc. Mach.
+      with challenges and opportunities,’’ IEEE Internet Things J., vol. 10,               Learn. Syst., vol. 2, 2020, pp. 429–450.
+      no. 16, pp. 14418–14437, Aug. 2023, doi: 10.1109/JIOT.2023.3263598.             [35] M. Castro and B. Liskov, ‘‘Practical Byzantine fault tolerance,’’ in Proc.
+ [17] M. Hiwale, R. Walambe, V. Potdar, and K. Kotecha, ‘‘A systematic review              Symp. Operating Syst. Design Implement. (OSDI), vol. 99, no. 1999,
+      of privacy-preserving methods deployed with blockchain and federated                 pp. 173–186, 1999.
+      learning for the telemedicine,’’ Healthcare Anal., vol. 3, Nov. 2023,           [36] B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. Aguera y Arcas,
+      Art. no. 100192, doi: 10.1016/j.health.2023.100192.                                  ‘‘Communication-efficient learning of deep networks from decentralized
+ [18] M. J. Page et al., ‘‘The PRISMA 2020 statement: An updated guideline                 data,’’ in Proc. Int. Conf. Artif. Intell. Stat. (AISTATS), Fort Lauderdale,
+      for reporting systematic reviews,’’ PLOS Med., vol. 18, no. 3, Mar. 2021,            FL, USA, Apr. 2017, pp. 1273–1282.
+      Art. no. e1003583, doi: 10.1371/journal.pmed.1003583.                           [37] A. Ali, B. A. S. Al-Rimy, T. T. Tin, S. N. Altamimi, S. N. Qasem,
+ [19] Y. Jia, L. Xiong, Y. Fan, W. Liang, N. Xiong, and F. Xiao, ‘‘Blockchain-             and F. Saeed, ‘‘Empowering precision medicine: Unlocking revolutionary
+      based privacy-preserving multi-tasks federated learning framework,’’                 insights through blockchain-enabled federated learning and electronic
+      Connection Sci., vol. 36, no. 1, pp. 2299103–2299112, Jan. 2024, doi:                medical records,’’ Sensors, vol. 23, no. 17, p. 7476, Aug. 2023.
+      10.1080/09540091.2023.2299103.                                                  [38] X. Cheng, W. Tian, F. Shi, M. Zhao, S. Chen, and H. Wang,
+ [20] R. Yang, T. Zhao, F. R. Yu, M. Li, D. Zhang, and X. Zhao, ‘‘Blockchain-              ‘‘A blockchain-empowered cluster-based federated learning model for
+      based federated learning with enhanced privacy and security using homo-              blade icing estimation on IoT-enabled wind turbine,’’ IEEE Trans.
+      morphic encryption and reputation,’’ IEEE Internet Things J., vol. 11,               Ind. Informat., vol. 18, no. 12, pp. 9184–9195, Dec. 2022, doi:
+      no. 12, pp. 21674–21688, Jun. 2024, doi: 10.1109/JIOT.2024.3379395.                  10.1109/TII.2022.3159684.
+ [21] R. Cheng, Y. Sun, Y. Liu, L. Xia, D. Feng, and M. A. Imran,                     [39] Y. Lu, X. Huang, Y. Dai, S. Maharjan, and Y. Zhang, ‘‘Blockchain and
+      ‘‘Blockchain-empowered federated learning approach for an intelligent                federated learning for privacy-preserved data sharing in industrial IoT,’’
+      and reliable D2D caching scheme,’’ IEEE Internet Things J., vol. 9,                  IEEE Trans. Ind. Informat., vol. 16, no. 6, pp. 4177–4186, Jun. 2020, doi:
+      no. 11, pp. 7879–7890, Jun. 2022, doi: 10.1109/JIOT.2021.3103107.                    10.1109/TII.2019.2942190.
+ [22] Z. Abou El Houda, H. Moudoud, B. Brik, and L. Khoukhi, ‘‘Blockchain-            [40] T. Li, A. K. Sahu, A. Talwalkar, and V. Smith, ‘‘Federated learning:
+      enabled federated learning for enhanced collaborative intrusion detection            Challenges, methods, and future directions,’’ IEEE Signal Process.
+      in vehicular edge computing,’’ IEEE Trans. Intell. Transp. Syst., vol. 25,           Mag., vol. 37, no. 3, pp. 50–60, May 2020, doi: 10.1109/MSP.2020.29
+      no. 7, pp. 7661–7672, Jul. 2024, doi: 10.1109/TITS.2024.3351699.                     75749.
+
+
+VOLUME 13, 2025                                                                                                                                               119941
+                                                                            N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+[41] L. Lyu, H. Yu, X. Ma, C. Chen, L. Sun, J. Zhao, Q. Yang, and                      [57] S. Aich, N. K. Sinai, S. Kumar, M. Ali, Y. R. Choi,
+     P. S. Yu, ‘‘Privacy and robustness in federated learning: Attacks                      M.-I. Joo, and H.-C. Kim, ‘‘Protecting personal healthcare record
+     and defenses,’’ IEEE Trans. Neural Netw. Learn. Syst., vol. 35,                        using blockchain & federated learning technologies,’’ in Proc. 23rd Int.
+     no. 7, pp. 8726–8746, Jul. 2024, doi: 10.1109/TNNLS.2022.3                             Conf. Adv. Commun. Technol. (ICACT), Feb. 2021, pp. 109–112, doi:
+     216981.                                                                                10.23919/ICACT51234.2021.9370566.
+[42] M. Chen, Y. Hao, K. Hwang, L. Wang, and L. Wang, ‘‘Dis-                           [58] S. Roy and D. Bera, ‘‘A blockchain-based verifiable aggregation for
+     ease prediction by machine learning over big data from health-                         federated learning and secure sharing in healthcare,’’ in Proc. IEEE Int.
+     care communities,’’ IEEE Access, vol. 5, pp. 8869–8879, 2017, doi:                     Conf. Adv. Netw. Telecommun. Syst. (ANTS), Jaipur, India, Dec. 2023,
+     10.1109/ACCESS.2017.2694446.                                                           pp. 165–170, doi: 10.1109/ants59832.2023.10469165.
+[43] Z. Tang, H.-S. Wong, and Z. Yu, ‘‘Privacy-preserving federated learning           [59] A. Qayyum, K. Ahmad, M. A. Ahsan, A. Al-Fuqaha, and J. Qadir,
+     with domain adaptation for multi-disease ocular disease recognition,’’                 ‘‘Collaborative federated learning for healthcare: Multi-modal
+     IEEE J. Biomed. Health Informat., vol. 28, no. 6, pp. 3219–3227,                       COVID-19 diagnosis at the edge,’’ IEEE Open J. Comput. Soc.,
+     Jun. 2024, doi: 10.1109/JBHI.2023.3305685.                                             vol. 3, pp. 172–184, 2022, doi: 10.1109/OJCS.2022.3206407.
+[44] D. Das, P. Chatterjee, S. Banerjee, U. Ghosh, and M. S. Al-Numay,                 [60] A. P. Kalapaaking, I. Khalil, and X. Yi, ‘‘Blockchain-based federated
+     ‘‘Blockchain-enabled federated learning for security and privacy in                    learning with SMPC model verification against poisoning attack for
+     consumer electronics devices,’’ IEEE Trans. Consum. Electron., vol. 71,                healthcare systems,’’ IEEE Trans. Emerg. Topics Comput., vol. 12, no. 1,
+     no. 1, pp. 2262–2270, Feb. 2025, doi: 10.1109/TCE.2025.3528934.                        pp. 269–280, Jan./Mar. 2024, doi: 10.1109/TETC.2023.3268186.
+[45] B. Jia, X. Zhang, J. Liu, Y. Zhang, K. Huang, and Y. Liang, ‘‘Blockchain-         [61] Z. Lian, W. Wang, Z. Han, and C. Su, ‘‘Blockchain-based personalized
+     enabled federated learning data protection aggregation scheme with                     federated learning for Internet of Medical Things,’’ IEEE Trans.
+     differential privacy and homomorphic encryption in IIoT,’’ IEEE                        Sustain. Comput., vol. 8, no. 4, pp. 694–702, Oct./Dec. 2023, doi:
+     Trans. Ind. Informat., vol. 18, no. 6, pp. 4049–4058, Jun. 2022, doi:                  10.1109/TSUSC.2023.3279111.
+     10.1109/TII.2021.3085960.                                                         [62] A. Lakhan, M. A. Mohammed, J. Nedoma, R. Martinek, P. Tiwari,
+[46] J. Klein Brinke, M. van der Linden, and P. Havinga, ‘‘Using                            A. Vidyarthi, A. Alkhayyat, and W. Wang, ‘‘Federated-learning based
+     federated learning and channel state information-based sensing for                     privacy preservation and fraud-enabled blockchain IoMT system for
+     scalable and realistic at-home healthcare,’’ in Proc. Eur. Interdiscipl.               healthcare,’’ IEEE J. Biomed. Health Informat., vol. 27, no. 2,
+     Cybersecurity Conf., Xanthi, Greece, Jun. 2024, pp. 186–193, doi:                      pp. 664–672, Feb. 2023, doi: 10.1109/JBHI.2022.3165945.
+     10.1145/3655693.3660254.                                                          [63] J. A. Alzubi, O. A. Alzubi, A. Singh, and M. Ramachandran, ‘‘Cloud-
+[47] S. M. Rajagopal, M. Supriya, and R. Buyya, ‘‘Blockchain integrated                     IIoT-based electronic health record privacy-preserving by CNN and
+     federated learning in edge/fog/cloud systems for IoT-based healthcare                  blockchain-enabled federated learning,’’ IEEE Trans. Ind. Informat.,
+     applications: A survey,’’ in Federated Learning: Principles, Paradigms,                vol. 19, no. 1, pp. 1080–1087, Jan. 2023, doi: 10.1109/TII.2022.3189170.
+     and Applications, 1st ed. New York, NY, USA: Academic, 2024, p. 33.               [64] R. Kumar, A. A. Khan, J. Kumar, N. A. Golilarz, S. Zhang,
+[48] W. Ni, H. Ao, H. Tian, Y. C. Eldar, and D. Niyato, ‘‘FedSL: Federated split            Y. Ting, C. Zheng, and W. Wang, ‘‘Blockchain-federated-learning and
+     learning for collaborative healthcare analytics on resource-constrained                deep learning models for COVID-19 detection using CT imaging,’’
+     wearable IoMT devices,’’ IEEE Internet Things J., vol. 11, no. 10,                     IEEE Sensors J., vol. 21, no. 14, pp. 16301–16314, Jul. 2021, doi:
+     pp. 18934–18935, May 2024, doi: 10.1109/JIOT.2024.3370985.                             10.1109/JSEN.2021.3076767.
+[49] M. Jafari and F. Adibnia, ‘‘Securing IoMT healthcare systems with                 [65] M. Guduri, C. Chakraborty, U. Maheswari, and M. Margala,
+     federated learning and BigchainDB,’’ Future Gener. Comput. Syst.,                      ‘‘Blockchain-based federated learning technique for privacy preservation
+     vol. 165, Apr. 2025, Art. no. 107609, doi: 10.1016/j.future.2024.1                     and security of smart electronic health records,’’ IEEE Trans.
+     07609.                                                                                 Consum. Electron., vol. 70, no. 1, pp. 2608–2617, Feb. 2024, doi:
+[50] S. H. Alsamhi, R. Myrzashova, A. Hawbani, S. Kumar, S. Srivastava,                     10.1109/TCE.2023.3315415.
+     L. Zhao, X. Wei, M. Guizan, and E. Curry, ‘‘Federated learning meets              [66] J. Passerat-Palmbach, T. Farnan, M. McCoy, J. D. Harris, S. T. Manion,
+     blockchain in decentralized data sharing: Healthcare use case,’’ IEEE                  H. L. Flannery, and B. Gleim, ‘‘Blockchain-orchestrated machine
+     Internet Things J., vol. 11, no. 11, pp. 19602–19615, Jun. 2024, doi:                  learning for privacy preserving federated learning in electronic health
+     10.1109/JIOT.2024.3367249.                                                             data,’’ in Proc. IEEE Int. Conf. Blockchain (Blockchain), Nov. 2020,
+[51] B. Akoramurthy, B. Surendiran, K. Dhivya, S. Chowdhury,                                pp. 550–555, doi: 10.1109/Blockchain50366.2020.00080.
+     R. Govindaraj, A. Mehbodniya, and J. L. Webber, ‘‘Blockchain-based                [67] Z. Abou El Houda, A. S. Hafid, L. Khoukhi, and B. Brik, ‘‘When
+     federated learning in Internet of Health Things,’’ in Federated Learning               collaborative federated learning meets blockchain to preserve privacy in
+     for Digital Healthcare Systems, A. L. Imoize, M. S. Obaidat, and                       healthcare,’’ IEEE Trans. Netw. Sci. Eng., vol. 10, no. 5, pp. 2455–2465,
+     H. H. Song, Eds., New York, NY, USA: Academic, 2024, pp. 175–201,                      Sep./Oct. 2023, doi: 10.1109/TNSE.2022.3211192.
+     doi: 10.1016/B978-0-443-13897-3.00010-2.                                          [68] H. Elayan, M. Aloqaily, and M. Guizani, ‘‘Deep federated learning
+[52] N. Waheed, A. Ur Rehman, A. Nehra, M. Farooq, N. Tariq, M. A. Jan,                     for IoT-based decentralized healthcare systems,’’ in Proc. Int. Wireless
+     F. Khan, A. Z. Alalmaie, and P. Nanda, ‘‘FedBlockHealth: A synergistic                 Commun. Mobile Comput. (IWCMC), Jun. 2021, pp. 105–109, doi:
+     approach to privacy and security in IoT-enabled healthcare through                     10.1109/IWCMC51323.2021.9498820.
+     federated learning and blockchain,’’ in Proc. IEEE Global Commun.                 [69] M. J. Baucas, P. Spachos, and K. N. Plataniotis, ‘‘Federated learning
+     Conf. (GLOBECOM), Dec. 2023, pp. 3855–3860, doi: 10.1109/globe-                        and blockchain-enabled fog-IoT platform for wearables in predictive
+     com54140.2023.10437356.                                                                healthcare,’’ IEEE Trans. Computat. Social Syst., vol. 10, no. 4,
+[53] A. Fu, X. Zhang, N. Xiong, Y. Gao, H. Wang, and J. Zhang, ‘‘VFL:                       pp. 1732–1741, Aug. 2023, doi: 10.1109/TCSS.2023.3235950.
+     A verifiable federated learning with privacy-preserving for big data in           [70] R. Durga and E. Poovammal, ‘‘FLED-block: Federated learning
+     industrial IoT,’’ IEEE Trans. Ind. Informat., vol. 18, no. 5, pp. 3316–3326,           ensembled deep learning blockchain model for COVID-19 prediction,’’
+     May 2022, doi: 10.1109/TII.2020.3036166.                                               Frontiers Public Health, vol. 10, Jun. 17, 2022, Art. no. 892499, doi:
+[54] S. Singh, S. Rathore, O. Alfarraj, A. Tolba, and B. Yoon, ‘‘A                          10.3389/fpubh.2022.892499.
+     framework for privacy-preservation of IoT healthcare data using fed-              [71] V. A. Patel, P. Bhattacharya, S. Tanwar, R. Gupta, G. Sharma,
+     erated learning and blockchain technology,’’ Future Gener. Comput.                     P. N. Bokoro, and R. Sharma, ‘‘Adoption of federated learning
+     Syst., vol. 129, pp. 380–388, Apr. 2022, doi: 10.1016/j.future.2021.                   for healthcare informatics: Emerging applications and future
+     11.028.                                                                                directions,’’ IEEE Access, vol. 10, pp. 90792–90826, 2022, doi:
+[55] C. Shiranthika, P. Saeedi, and I. V. Bajic, ‘‘Decentralized learning                   10.1109/ACCESS.2022.3201876.
+     in healthcare: A review of emerging techniques,’’ IEEE Access,                    [72] E. Ashraf, N. F. F. Areed, H. Salem, E. H. Abdelhay, and A. Farouk,
+     vol. 11, pp. 54188–54209, 2023, doi: 10.1109/ACCESS.2023.32                            ‘‘FIDChain: Federated intrusion detection system for blockchain-enabled
+     81832.                                                                                 IoT healthcare applications,’’ Healthcare, vol. 10, no. 6, p. 1110,
+[56] G. Hegde, S. Bekal, P. D. Shenoy, and K. R. Venugopal, ‘‘Pre-                          Jun. 2022, doi: 10.3390/healthcare10061110.
+     serving privacy and security of electronic health records using                   [73] Y. Liu, W. Yu, Z. Ai, G. Xu, L. Zhao, and Z. Tian, ‘‘A blockchain-
+     blockchain-based federated learning (BFL) framework,’’ in Proc. IEEE                   empowered federated learning in healthcare-based cyber physical
+     11th Region 10 Humanitarian Technol. Conf. (R10-HTC), Rajkot, India,                   systems,’’ IEEE Trans. Netw. Sci. Eng., vol. 10, no. 5, pp. 2685–2696,
+     Oct. 2023, pp. 853–859, doi: 10.1109/r10-htc57504.2023.10461823.                       Sep./Oct. 2022, doi: 10.1109/TNSE.2022.3168025.
+
+
+119942                                                                                                                                              VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+ [74] H. Jin, X. Dai, J. Xiao, B. Li, H. Li, and Y. Zhang, ‘‘Cross-cluster            [93] L. Bai, H. Hu, Q. Ye, H. Li, L. Wang, and J. Xu, ‘‘Membership
+      federated learning and blockchain for Internet of Medical Things,’’ IEEE             inference attacks and defenses in federated learning: A survey,’’ 2024,
+      Internet Things J., vol. 8, no. 21, pp. 15776–15784, Nov. 2021, doi:                 arXiv:2412.06157.
+      10.1109/JIOT.2021.3081578.                                                      [94] N. Dong, Z. Wang, J. Sun, M. Kampffmeyer, W. Knottenbelt, and
+ [75] W. Moulahi, I. Jdey, T. Moulahi, M. Alawida, and A. Alabdulatif,                     E. Xing, ‘‘Defending against poisoning attacks in federated learn-
+      ‘‘A blockchain-based federated learning mechanism for privacy preser-                ing with blockchain,’’ IEEE Trans. Artif. Intell., vol. 5, no. 7,
+      vation of healthcare IoT data,’’ Comput. Biol. Med., vol. 167, Dec. 2023,            pp. 3743–3756, Jul. 2024. [Online]. Available: https://www.computer.
+      Art. no. 107630, doi: 10.1016/j.compbiomed.2023.107630.                              org/csdl/journal/ai/2024/07/10471193/1VpY6lFFWko
+ [76] A. Rehman, S. Abbas, M. A. Khan, T. M. Ghazal, K. M. Adnan,                     [95] D. Makhija, X. Han, J. Ghosh, and Y. Kim, ‘‘Achieving fairness across
+      and A. Mosavi, ‘‘A secure healthcare 5.0 system based on                             local and global models in federated learning,’’ 2024, arXiv:2406.17102.
+      blockchain technology entangled with federated learning technique,’’            [96] X. Wang and C. C. Yang, ‘‘Balancing fairness and performance
+      Comput. Biol. Med., vol. 150, Nov. 2022, Art. no. 106019, doi:                       in healthcare AI: A gradient reconciliation approach,’’ 2025,
+      10.1016/j.compbiomed.2022.106019.                                                    arXiv:2504.14388.
+ [77] M. A. Rahman, M. S. Hossain, M. S. Islam, N. A. Alrajeh, and                    [97] S. Shukla, A. Taneja, R. Bhushan, S. Shukla, and A. Arjaria, ‘‘Federated
+      G. Muhammad, ‘‘Secure and provenance enhanced Internet of                            learning with differential privacy for breast cancer diagnosis enabling
+      Health Things framework: A blockchain managed federated learning                     secure data sharing and model integrity,’’ Sci. Rep., vol. 15, p. 13061,
+      approach,’’ IEEE Access, vol. 8, pp. 205071–205087, 2020, doi:                       Apr. 2025. [Online]. Available: https://www.nature.com/articles/s41598-
+      10.1109/ACCESS.2020.3037474.                                                         025-95858-2
+ [78] Z. Zhang, X. Cao, J. Jia, and N. Z. Gong, ‘‘FLDetector: Defending fed-          [98] M. Firdaus, H. T. Larasati, and K. Hyune-Rhee, ‘‘Blockchain-based
+      erated learning against model poisoning attacks via detecting malicious              federated learning with homomorphic encryption for privacy-preserving
+      clients,’’ in Proc. KDD, 2022, pp. 2545–2555.                                        healthcare data sharing,’’ Internet Things, vol. 31, Mar. 2025, Art. no.
+                                                                                           101579, doi: 10.1016/j.iot.2025.101579.
+ [79] Y. Ren, M. Hu, Z. Yang, G. Feng, and X. Zhang, ‘‘BPFL:
+                                                                                      [99] H. Kaminaga, M. AbdelBaky, C. Fritz, J. Sonnekalb, and
+      Blockchain-based privacy-preserving federated learning against
+                                                                                           K. D. Bowers, ‘‘MPCFL: Towards multi-party computation for secure
+      poisoning attack,’’ Inf. Sci., vol. 665, Apr. 2024, Art. no. 120377,
+                                                                                           federated learning aggregation,’’ in Proc. UCC, 2023, pp. 1–10, doi:
+      doi: 10.1016/j.ins.2024.120377.
+                                                                                           10.1145/3603166.3632144.
+ [80] Y. Qu, M. P. Uddin, C. Gan, Y. Xiang, L. Gao, and J. Yearwood,                 [100] J. Shao, F. Wu, and J. Zhang, ‘‘Selective knowledge sharing for
+      ‘‘Blockchain-enabled federated learning: A survey,’’ ACM Comput. Surv.,              privacy-preserving federated distillation without a good teacher,’’ Nature
+      vol. 55, no. 4, pp. 1–35, Nov. 2022, doi: 10.1145/3524104.                           Commun., vol. 15, no. 1, p. 349, Jan. 2024. [Online]. Available:
+ [81] Y. Li, C. Xia, C. Li, and T. Wang, ‘‘BRFL: A blockchain-based Byzantine-             https://www.nature.com/articles/s41467-023-44383-9
+      robust federated learning model,’’ J. Parallel Distrib. Comput., vol. 196,     [101] M. Gupta, M. Kumar, and Y. Gupta, ‘‘A blockchain-empowered federated
+      Feb. 2025, Art. no. 104995, doi: 10.1016/j.jpdc.2024.104995.                         learning-based framework for data privacy in lung disease detection
+ [82] Y. Cao, D. Liu, S. Zhang, T. Wu, F. Xue, and H. Tang, ‘‘T-FedHA:                     system,’’ Comput. Hum. Behav., vol. 158, Sep. 2024, Art. no. 108302, doi:
+      A trusted hierarchical asynchronous federated learning framework                     10.1016/j.chb.2024.108302.
+      for Internet of Things,’’ Expert Syst. Appl., vol. 245, Jul. 2024,             [102] J. Fu, N. Wang, and Y. Cai, ‘‘Privacy-preserving in healthcare blockchain
+      Art. no. 123006, doi: 10.1016/j.eswa.2023.123006.                                    systems based on lightweight message sharing,’’ Sensors, vol. 20, no. 7,
+ [83] F. Wilhelmi, N. Afraz, E. Guerra, and P. Dini, ‘‘The implications                    p. 1898, Mar. 2020, doi: 10.3390/s20071898.
+      of decentralization in blockchained federated learning: Evaluating the         [103] C. Gan, X. Xiao, Y. Zhang, Q. Zhu, J. Bi, D. K. Jain, and A. Saini,
+      impact of model staleness and inconsistencies,’’ Comput. Netw., vol. 245,            ‘‘An asynchronous federated learning-assisted data sharing method for
+      May 2024, Art. no. 110361, doi: 10.1016/j.comnet.2024.110361.                        medical blockchain,’’ Appl. Intell., vol. 55, p. 208, Dec. 2025, doi:
+ [84] H. Zhang, S. Jiang, and S. Xuan, ‘‘Decentralized federated learning                  10.1007/s10489-024-06172-9.
+      based on blockchain: Concepts, framework, and challenges,’’                    [104] P. Qi, D. Chiaro, F. Giampaolo, and F. Piccialli, ‘‘A blockchain-based
+      Comput. Commun., vol. 216, pp. 140–150, Feb. 2024, doi:                              secure Internet of Medical Things framework for stress detection,’’
+      10.1016/j.comcom.2023.12.042.                                                        Inf. Sci., vol. 628, pp. 377–390, May 2023, doi: 10.1016/j.ins.2023.
+ [85] H. Cai, L. Gao, J. Wang, and F. Li, ‘‘Reliable incentive mechanism in                01.123.
+      hierarchical federated learning based on two-way reputation and contract       [105] O. Aouedi, A. Sacco, K. Piamrat, and G. Marchetto, ‘‘Handling
+      theory,’’ Future Gener. Comput. Syst., vol. 159, pp. 533–544, Oct. 2024,             privacy-sensitive medical data with federated learning: Challenges and
+      doi: 10.1016/j.future.2024.05.045.                                                   future directions,’’ IEEE J. Biomed. Health Informat., vol. 27, no. 2,
+ [86] J. Senanayake, H. Kalutarage, A. Petrovski, L. Piras, and                            pp. 790–803, Feb. 2023, doi: 10.1109/JBHI.2022.3185673.
+      M. O. Al-Kadri, ‘‘Defendroid: Real-time Android code vulnerability             [106] S. O. Hwang and A. Majeed, ‘‘Analysis of federated learning paradigm
+      detection via blockchain federated neural network with XAI,’’                        in medical domain: Taking COVID-19 as an application use case,’’
+      J. Inf. Secur. Appl., vol. 82, May 2024, Art. no. 103741, doi:                       Appl. Sci., vol. 14, no. 10, p. 4100, May 2024, doi: 10.3390/app14
+      10.1016/j.jisa.2024.103741.                                                          104100.
+                                                                                     [107] Z. Abbas, S. F. Ahmad, M. H. Syed, A. Anjum, and S. Rehman,
+ [87] B. Chhetri, S. Gopali, R. Olapojoye, S. Dehbashi, and A. S. Namin,
+                                                                                           ‘‘Exploring deep federated learning for the Internet of Things: A GDPR-
+      ‘‘A survey on blockchain-based federated learning and data privacy,’’
+                                                                                           compliant architecture,’’ IEEE Access, vol. 12, pp. 10548–10574, 2024,
+      in Proc. IEEE 47th Annu. Comput., Softw., Appl. Conf. (COMPSAC),
+                                                                                           doi: 10.1109/ACCESS.2023.3344029.
+      Jun. 2023, pp. 1311–1318, doi: 10.1109/COMPSAC57700.2023.00199.
+                                                                                     [108] A. Heidari, D. Javaheri, S. Toumaj, N. J. Navimipour, M. Rezaei, and
+ [88] R. Lin, F. Wang, S. Luo, X. Wang, and M. Zukerman, ‘‘Time-efficient
+                                                                                           M. Unal, ‘‘A new lung cancer detection method based on the
+      blockchain-based federated learning,’’ IEEE/ACM Trans. Netw., vol. 32,
+                                                                                           chest CT images using federated learning and blockchain sys-
+      no. 6, pp. 4885–4900, Dec. 2024, doi: 10.1109/TNET.2024.3436862.
+                                                                                           tems,’’ Artif. Intell. Med., vol. 141, Jul. 2023, Art. no. 102572, doi:
+ [89] Y. Tian, Z. Guo, J. Zhang, and Z. Al-Ars, ‘‘DFL: High-performance                    10.1016/j.artmed.2023.102572.
+      blockchain-based federated learning,’’ 2021, arXiv:2110.15457.                 [109] K. Abbas, M. Afaq, T. Ahmed Khan, and W.-C. Song, ‘‘A blockchain
+ [90] D. Commey, S. Hounsinou, and G. V. Crosby, ‘‘Securing health data on                 and machine learning-based drug supply chain management and recom-
+      the blockchain: A differential privacy and federated learning framework,’’           mendation system for smart pharmaceutical industry,’’ Electronics, vol. 9,
+      2024, arXiv:2405.11580.                                                              no. 5, p. 852, May 2020, doi: 10.3390/electronics9050852.
+ [91] D. Commey, S. G. Hounsinou, and G. V. Crosby, ‘‘Post-quantum                   [110] Y. Li, W. Liang, L. Peng, D. Zhang, C. Yang, and K.-C. Li, ‘‘Pre-
+      secure blockchain-based federated learning framework for healthcare                  dicting drug-target interactions via dual-stream graph neural network,’’
+      analytics,’’ IEEE Netw. Lett., vol. 7, no. 2, pp. 126–129, Jun. 2025, doi:           IEEE/ACM Trans. Comput. Biol. Bioinf., vol. 21, no. 4, pp. 948–958,
+      10.1109/LNET.2025.3563434.                                                           Jul./Aug. 2024.
+ [92] A. Mohey Eldin, E. Hossny, K. Wassif, and F. A. Omara, ‘‘Federated             [111] Y. Chang, C. Fang, and W. Sun, ‘‘A blockchain-based federated learning
+      blockchain system (FBS) for the healthcare industry,’’ Sci. Rep., vol. 13,           method for smart healthcare,’’ Comput. Intell. Neurosci., vol. 2021, no. 1,
+      no. 1, p. 2569, Feb. 2023, doi: 10.1038/s41598-023-29813-4.                          Jan. 2021, Art. no. 4376418, doi: 10.1155/2021/4376418.
+
+
+
+VOLUME 13, 2025                                                                                                                                              119943
+                                                                              N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+[112] A. Mishra, Y. Garg, O. J. Pandey, M. K. Shukla, A. V. Vasilakos,                  [129] F. Yu, H. Lin, X. Wang, A. Yassine, and M. S. Hossain, ‘‘Blockchain-
+      and R. M. Hegde, ‘‘A novel resource management framework                                empowered secure federated learning system: Architecture and appli-
+      for blockchain-based federated learning in IoT networks,’’ IEEE                         cations,’’ Comput. Commun., vol. 196, pp. 55–65, Dec. 2022, doi:
+      Trans. Sustain. Comput., vol. 9, no. 4, pp. 648–660, Jul. 2024, doi:                    10.1016/j.comcom.2022.09.008.
+      10.1109/TSUSC.2024.3358915.                                                       [130] W. Yang, S. Wang, H. Cui, Z. Tang, and Y. Li, ‘‘A review of homomorphic
+[113] M. Li, F. R. Yu, P. Si, W. Wu, and Y. Zhang, ‘‘Resource optimization for                encryption for privacy-preserving biometrics,’’ Sensors, vol. 23, no. 7,
+      delay-tolerant data in blockchain-enabled IoT with edge computing: A                    p. 3566, Mar. 2023, doi: 10.3390/s23073566.
+      deep reinforcement learning approach,’’ IEEE Internet Things J., vol. 7,          [131] Z. Cheng, Y. Liu, C. Wu, Y. Pan, L. Zhao, X. Deng, and C. Zhu,
+      no. 10, pp. 9399–9412, Oct. 2020, doi: 10.1109/JIOT.2020.3007869.                       ‘‘Decentralized IoT data sharing: A blockchain-based federated learn-
+[114] T. R. S. Reddy and B. M. Beena, ‘‘AI integrated blockchain technology                   ing approach with joint optimizations for efficiency and privacy,’’
+      for secure health care—Consent-based secured federated transfer learning                Future Gener. Comput. Syst., vol. 160, pp. 547–563, Nov. 2024, doi:
+      for predicting COVID-19 on Wearable Devices,’’ in Proc. Int. Conf.                      10.1016/j.future.2024.06.035.
+      Innov. Comput. Commun. Singapore: Springer, 2023, pp. 345–356, doi:               [132] S. Wang, M. Lee, S. Hosseinalipour, R. Morabito, M. Chiang, and
+      10.1007/978-981-19-2821-5_30.                                                           C. G. Brinton, ‘‘Device sampling for heterogeneous federated learning:
+[115] C. Dhasaratha, M. K. Hasan, S. Islam, S. Khapre, S. Abdullah,                           Theory, algorithms, and implementation,’’ in Proc. IEEE Conf. Comput.
+      T. M. Ghazal, A. I. Alzahrani, N. Alalwan, N. Vo, and M. Akhtaruzzaman,                 Commun. (INFOCOM), Vancouver, BC, Canada, May 2021, pp. 1–10,
+      ‘‘Data privacy model using blockchain reinforcement federated learning                  doi: 10.1109/INFOCOM42981.2021.9488906.
+      approach for scalable Internet of Medical Things,’’ CAAI Trans. Intell.           [133] M. S. Arbabi, C. Lal, N. R. Veeraragavan, D. Marijan, J. F. Nygård, and
+      Technol., vol. 12, pp. 123–145, Feb. 2024.                                              R. Vitenberg, ‘‘A survey on blockchain for healthcare: Challenges, bene-
+[116] A. Zahid and R. Sharma, ‘‘Personalized health care in a data-driven era: A              fits, and future directions,’’ IEEE Commun. Surveys Tuts., vol. 25, no. 1,
+      post–COVID-19 retrospective,’’ Mayo Clinic Proc., Digit. Health, vol. 1,                pp. 386–424, 1st Quart., 2023, doi: 10.1109/COMST.2022.3224644.
+      no. 2, pp. 162–171, Jun. 2023.                                                    [134] L. Sadath, D. Mehrotra, and A. Kumar, ‘‘Scalability performance
+[117] Y. K. Aluri, S. Katlagunta, T. Musunuru, A. Mylarapu,                                   analysis of blockchain using hierarchical model in healthcare,’’
+      K. V. S. S. R. Kuruba, and J. V. Esther, ‘‘Healthcare supply chain                      Blockchain Healthcare Today, vol. 7, p. 30953, Apr. 2024, doi:
+      security with ZeroKnowledge proof authentication in blockchain for                      10.30953/bhty.v7.295.
+      personalized healthcare monitoring,’’ in Proc. 3rd Int. Conf. Distrib.            [135] M. M. Khan, F. S. Khan, M. Nadeem, T. H. Khan, S. Haider, and D. Daas,
+      Comput. Electr. Circuits Electron. (ICDCECE), Apr. 2024, pp. 1–6, doi:                  ‘‘Scalability and efficiency analysis of hyperledger fabric and private
+      10.1109/icdcece60827.2024.10549637.                                                     Ethereum in smart contract execution,’’ Computers, vol. 14, no. 4, p. 132,
+[118] M. S. Alkatheiri and A. S. Alghamdi, ‘‘Blockchain-assisted cybersecurity                Apr. 2025.
+      for the Internet of Medical Things in the healthcare industry,’’ Electronics,     [136] A. M. Tawfik, A. Al-Ahwal, A. S. T. Eldien, and H. H. Zayed,
+      vol. 12, no. 8, p. 1801, Apr. 2023, doi: 10.3390/electronics12081801.                   ‘‘ACHealthChain blockchain framework for access control and privacy
+[119] W. Heyndrickx et al., ‘‘MELLODDY: Cross-pharma federated learning                       preservation in healthcare,’’ Sci. Rep., vol. 15, no. 1, p. 16696, May 2025.
+      at unprecedented scale unlocks benefits in QSAR without compro-                   [137] J. Lee and W. Kim, ‘‘DAG-based blockchain sharding for secure federated
+      mising proprietary information,’’ J. Chem. Inf. Model., vol. 64, no. 7,                 learning with non-IID data,’’ Sensors, vol. 22, no. 21, p. 8263, Oct. 2022,
+      pp. 2331–2344, 2023, doi: 10.1021/acs.jcim.3c00799.                                     doi: 10.3390/s22218263.
+[120] N. Li, R. Zhang, C. Zhu, W. Ou, W. Han, and Q. Zhang, ‘‘A data sharing            [138] C. Huang, E. Liu, R. Wang, Y. Liu, H. Zhang, Y. Geng, J. Wang, and
+      method for remote medical system based on federated distillation learning               S. Han, ‘‘Personalized federated learning via directed acyclic
+      and consortium blockchain,’’ Connection Sci., vol. 35, no. 1, Dec. 2023,                graph based blockchain,’’ IET Blockchain, vol. 4, no. 1, pp. 73–82,
+      Art. no. 2186315, doi: 10.1080/09540091.2023.2186315.                                   Mar. 2024.
+[121] J. Ogier du Terrail et al., ‘‘Federated learning for predicting histological      [139] S. Ma and X. Zhang, ‘‘Integrating blockchain and ZK-ROLLUP for
+      response to neoadjuvant chemotherapy in triple-negative breast cancer,’’                efficient healthcare data privacy protection system via IPFS,’’ Sci.
+      Nature Med., vol. 29, no. 1, pp. 135–146, Jan. 2023, doi: 10.1038/s41591-               Rep., vol. 14, no. 1, p. 11746, May 2024, doi: 10.1038/s41598-024-6
+      022-02155-w.                                                                            2292-9.
+[122] Z. L. Teo, X. Zhang, Y. Yang, L. Jin, C. Zhang, S. S. J. Poh, W. Yu,              [140] M. M. Alam, M. S. Islam, S. Muntaha, M. T. Alam, and
+      Y. Chen, J. B. Jonas, Y. X. Wang, W.-C. Wu, C.-C. Lai, Y. Liu,                          K. J. Tanha, ‘‘A secure and optimized healthcare data governance
+      R. S. M. Goh, and D. S. W. Ting, ‘‘Privacy-preserving technology using                  framework leveraging hyperledger fabric blockchain,’’ in Proc. 26th
+      federated learning and blockchain in protecting against adversarial attacks             Int. Conf. Comput. Inf. Technol. (ICCIT), Dec. 2023, pp. 1–6, doi:
+      for retinal imaging,’’ Ophthalmology, vol. 132, no. 4, pp. 484–494,                     10.1109/ICCIT60459.2023.10441320.
+      Apr. 2025, doi: 10.1016/j.ophtha.2024.10.017.                                     [141] S. Xu, J. Ning, X. Li, J. Yuan, X. Huang, and R. H. Deng,
+[123] S. Zhao, J. Pu, X. Fu, L. Liu, and F. Dai, ‘‘Byzantine-robust                           ‘‘A privacy-preserving and redactable healthcare blockchain system,’’
+      federated learning with ensemble incentive mechanism,’’ Future                          IEEE Trans. Services Comput., vol. 17, no. 2, pp. 364–377, Jan. 2024,
+      Gener. Comput. Syst., vol. 159, pp. 272–283, Oct. 2024, doi:                            doi: 10.1109/TSC.2024.3356595.
+      10.1016/j.future.2024.05.017.                                                     [142] A. Zafar, ‘‘Reconciling blockchain technology and data protection laws:
+[124] W. Yao, B. Pan, Y. Hou, X. Li, and Y. Xia, ‘‘An adaptive model filtering                Regulatory challenges, technical solutions, and practical pathways,’’
+      algorithm based on grubbs test in federated learning,’’ Entropy, vol. 25,               J. Cybersecur., vol. 11, no. 1, Jan. 2025, Art. no. tyaf002, doi:
+      no. 5, p. 715, Apr. 2023, doi: 10.3390/e25050715.                                       10.1093/cybsec/tyaf002.
+[125] W. Xiao, H. Zhong, Y. Dong, X. Tang, X. Zhang, and J. Han, ‘‘Block-               [143] D. Golpayegani, H. J. Pandit, and D. Lewis, ‘‘To be high-risk, or not
+      BRFL: Blockchain-based high Byzantine robust federated learning                         to be—Semantic specifications and implications of the AI act’s high-
+      method,’’ in Proc. 4th Int. Conf. Blockchain Technol. Inf. Secur.                       risk AI applications and harmonised standards,’’ in Proc. ACM Conf.
+      (ICBCTIS), Aug. 2024, pp. 96–105, doi: 10.1109/icbctis64495.2024.                       Fairness, Accountability, Transparency (FAccT), 2023, pp. 905–915, doi:
+      00023.                                                                                  10.1145/3593013.3594050.
+[126] Y. Miao, Z. Liu, H. Li, K. R. Choo, and R. H. Deng, ‘‘Privacy-                    [144] Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST,
+      preserving Byzantine-robust federated learning via blockchain systems,’’                Gaithersburg, MD, USA, Jan. 2023, doi: 10.6028/NIST.AI.600-1.
+      IEEE Trans. Inf. Forensics Security, vol. 17, pp. 2848–2861, 2022, doi:           [145] A. D. Dwivedi, R. Singh, U. Ghosh, R. Singh, D. Sinha, M. Alazab,
+      10.1109/TIFS.2022.3196274.                                                              and A. Jolfaei, ‘‘Privacy preserving authentication system based
+[127] C. Hu, Q. Hu, M. Zhang, and Z. Yang, ‘‘FDBA: Feature-guided                             on non-interactive zero knowledge proof suitable for Internet of
+      defense against Byzantine and adaptive attacks in federated learn-                      Things,’’ J. Ambient Intell. Humanized Comput., vol. 13, pp. 4639–4649,
+      ing,’’ J. Inf. Secur. Appl., vol. 90, May 2025, Art. no. 104035, doi:                   Sep. 2022, doi: 10.1007/s12652-021-03459-4.
+      10.1016/j.jisa.2025.104035.                                                       [146] P. Gangwani, A. Perez-Pons, T. Bhardwaj, H. Upadhyay, S. Joshi, and
+[128] Y. Zhang, Y. Liu, G. Yang, and J. Song, ‘‘ShareChain: Blockchain-                       L. Lagos, ‘‘Securing environmental IoT data using masked authentication
+      enabled model for sharing patient data using federated learning and                     messaging protocol in a DAG-based blockchain: IOTA tangle,’’ Future
+      differential privacy,’’ Expert Syst., vol. 40, no. 5, 2023, Art. no. e13131,            Internet, vol. 13, no. 12, p. 312, Dec. 2021, doi: 10.3390/fi131
+      doi: 10.1111/exsy.13131.                                                                20312.
+
+
+
+119944                                                                                                                                                   VOLUME 13, 2025
+N. Nezhadsistani et al.: Blockchain-Enabled FL in Healthcare: Survey and State-of-the-Art
+
+
+
+
+[147] P. Gangwani, A. Perez-Pons, S. Joshi, H. Upadhyay, and L. Lagos,                                        NAGHMEH S. MOAYEDIAN (Member, IEEE)
+      ‘‘Integration of data science and IoT with blockchain for Industry 4.0,’’                               received the B.Sc., M.Sc., and Ph.D. degrees in
+      in Blockchain and its Applications in Industry 4.0 (Studies in Big Data),                               electrical engineering from Isfahan University of
+      vol. 119, S. Namasudra and K. Akkaya, Eds., Singapore: Springer, 2023,                                  Technology, Isfahan, Iran, in 1999, 2002, and
+      pp. [insert page numbers if known], doi: 10.1007/978-981-19-8730-4_6.                                   2009, respectively. Since 2010, she has been
+[148] H. Dang, T. T. A. Dinh, D. Loghin, E.-C. Chang, Q. Lin, and B. C. Ooi,                                  with the ECE Department, Isfahan University of
+      ‘‘Towards scaling blockchain systems via sharding,’’ in Proc. Int. Conf.                                Technology. Her research interests include cloud
+      Manage. Data, Amsterdam, The Netherlands, Jun. 2019, pp. 123–140,
+                                                                                                              networks, nanonetworks, and wireless networks.
+      doi: 10.1145/3299869.3319889.
+[149] T. M. Fernández-Caramès and P. Fraga-Lamas, ‘‘Towards post-quantum
+      blockchain: A review on blockchain cryptography resistant to quantum
+      computing attacks,’’ IEEE Access, vol. 8, pp. 21091–21116, 2020, doi:
+      10.1109/ACCESS.2020.2968985.
+[150] M. Ahmadi and R. Nourmohammadi, ‘‘ZkFDL: An efficient and
+      privacy-preserving decentralized federated learning with zero knowledge
+      proof,’’ in Proc. IEEE 3rd Int. Conf. AI Cybersecur. (ICAIC), Feb. 2024,
+      pp. 1–10, doi: 10.1109/icaic60265.2024.10433831.
+
+
+
+
+                        NASIM NEZHADSISTANI (Graduate Student                                                BURKHARD STILLER (Member, IEEE) received
+                        Member, IEEE) received the B.S. and M.Sc.                                            the Dipl.-Inform. (M.Sc.) degree in computer
+                        degrees in electrical engineering from Isfahan Uni-                                  science and the Ph.D. degree from the University
+                        versity of Technology, Isfahan, Iran, in 2014 and                                    of Karlsruhe, Germany, in 1990 and 1994, respec-
+                        2017, respectively, where she is currently pur-                                      tively. Since 2004, he has been with the Com-
+                        suing the Ph.D. degree in electrical engineering.                                    munication Systems Group (CSG), Department
+                        Since 2022, she has been a Research Assistant                                        of Informatics (IfI), University of Zürich (UZH),
+                        with the Communication Systems Group (CSG),                                          Switzerland, as a Full Professor. He has published
+                        University of Zürich (UZH). Her research inter-                                      more than 300 articles, addressing decentralized
+                        ests include blockchain technologies, distributed                                    systems with fully decentralized control, network
+systems, machine learning, network security, and privacy-preserving                  and service management, the IoT, and telecommunication economics.
+mechanisms in peer-to-peer systems.
+
+
+
+
+VOLUME 13, 2025                                                                                                                                        119945

@@ -1,0 +1,2789 @@
+                                        Byzantine Fault Tolerance in Distributed Machine Learning : a
+                                                                   Survey
+                                                Djamila Bouhata1 Hamouma Moumen1 * Jocelyn Ahmed Mazari2,3 Ahcène Bounceur4
+                                                                              1
+                                                                     University of Batna 2, 05000 Batna, Algeria
+                                                                   2
+                                                             University of Sorbonne , CNRS, ISIR, F-75005 Paris, France
+arXiv:2205.02572v2 [cs.DC] 4 Dec 2022
+
+
+
+
+                                                                           3
+                                                                             Extrality, 75002 Paris, France
+                                                  4
+                                                    Lab-STICC UMR CNRS, University of Western Brittany, UBO, Brest, 6285, France.
+                                                                         {dj.bouhata|hamouma.moumen}@univ-batna2.dz
+                                                                                    {ahmed}@extrality.ai
+                                                                              {Ahcene.Bounceur}@univ-brest.fr
+
+
+
+
+                                                                                                       Abstract
+                                                       Byzantine Fault Tolerance (BFT) is one of the most challenging problems in Distributed Machine
+                                                   Learning (DML), defined as the resilience of a fault-tolerant system in the presence of malicious com-
+                                                   ponents. Byzantine failures are still difficult to deal with due to their unrestricted nature, which results
+                                                   in the possibility of generating arbitrary data. Significant research efforts are constantly being made to
+                                                   implement BFT in DML. Some recent studies have considered various BFT approaches in DML. How-
+                                                   ever, some aspects are limited, such as the few approaches analyzed, and there is no classification of the
+                                                   techniques used in the studied approaches. In this paper, we present a survey of recent work surround-
+                                                   ing BFT in DML, mainly in first-order optimization methods, especially Stochastic Gradient Descent
+                                                   (SGD). We highlight key techniques as well as fundamental approaches. We provide an illustrative de-
+                                                   scription of the techniques used in BFT in DML, with a proposed classification of BFT approaches in
+                                                   the context of their fundamental techniques. This classification is established on specific criteria such
+                                                   as communication process, optimization method, and topology setting, which characterize future work
+                                                   methods addressing open challenges.
+
+
+                                                   Keywords: Byzantine fault tolerance, distributed machine learning, stochastic gradient descent, filtering
+                                                   scheme, coding scheme, Blockchain.
+
+
+                                        1        Introduction
+                                        Over the last two decades, data representation has evolved significantly. Data from different receiving
+                                        sources, such as machine log data1 and social media, need to be processed, analyzed, and stored. With the
+                                        growth in the use of information systems, data volumes have increased dramatically (see Fig. 1). One of
+                                        the most promising approaches to analyzing big data is machine learning (ML), which can process this data
+                                            * Correspondence: Prof. Hamouma Moumen. Email: hamouma.moumen@univ-batna2.dz.
+                                            1
+                                                Machine log data is machine-generated data like event logs, server data, and application logs.
+
+
+                                                                                                            1
+Figure 1: Growth of data volume in zetabytes (1 zetabyte = 1021 bytes = 1000000000 terabytes) from 2010
+to 2025 [6]. The star (*) in the chart reflects statista’s prediction of rising global data from 2021 to 2025,
+based on reached 2020 figure with a 5-year compound annual growth rate (CAGR). In comparison, the
+International Data Corporation (IDC) provides the prediction figures from 2018 to 2020.
+
+
+efficiently. However, due to the “over-fitting and over-parameterized model”2 in some cases, such as neural
+networks [1], the challenging tasks presented in [2], [3] as well as the centralized solutions suffer from the
+drastic growth of the data when it is impossible to store it on single machines [4]. These difficulties make
+solutions from traditional ML algorithms not feasible [5]. In addition, training large-scale neural network
+models on a single machine is computationally challenging. Therefore, using distributed systems allows
+optimization algorithms to be more efficient in terms of computational and communication costs while
+maintaining similar accuracy to individual machines.
+
+1.1    Domain of the survey
+Multiple data instances, high dimensional data, model and algorithm complexity are among the reasons
+to scale ML [7]. When implementing DML, it is necessary to look to High-performance computing-style
+(HPC) hardware for the best performance, such as NVLink, InfiniBand networking, and GPUs with capabil-
+ities such as GPUDirect (more details in TABLE 1). Towards the deployment of DML, many considerations
+[5] must be taken (see Fig. 2).
+     ML algorithm is a construct that makes predictions from data and is based on three key ingredients: type,
+    2
+      For large and complex neural networks, an algorithm may take a long time to run, indicating over-learning (or over-fitting);
+this shows that while the learning system excels at fitting its training data, it cannot generalize well to new or unseen data. On the
+other hand, the over-parameterized model represents the number of parameters when a model can contain more than the number of
+parameters estimated from the data.
+
+
+                                                                  2
+  Table 1: Brief description of some HPC-style hardware that must be considered while deploying DML.
+
+                                HPC-style hardware         Brief description
+                                NVLink [8]                 High-speed GPU-to-GPU intercon-
+                                                           nect introduced by NVIDIA
+                                InfiniBand network-        HPC networking communication
+                                ing [9]                    technology with extremely high
+                                                           performance and low latency
+                                GPUDirect [10]             Magnum IO suite of technologies
+                                                           that improve data transportation
+                                                           and access for NVIDIA data center
+                                                           GPUs
+
+
+
+
+goal, and method. The principal types are represented by supervised learning [7], unsupervised learning
+[7], semi-supervised learning [11], and reinforcement learning [12]. The goal of machine learning is to find
+patterns in the data and make predictions based on those patterns, which are usually complicated. An optimal
+ML algorithm must have a method that forces it to improve based on new input data in order to enhance its
+accuracy [5]. These methods include SGD, which dates back to the 1950s [13] and is an approximation of
+gradient descent (GD).
+     ML algorithm optimization is divided into distinct families discussed in the literature [14]–[20], each
+with their own set of methodologies. Our study focuses on first-order optimization algorithms, which
+date back to 1847 [14]. They represent a set of “methods that exploit information on values and gradi-
+ents/subgradients3 of the functions comprising the model under consideration” [14]. The choice of algo-
+rithm hyperparameters has a considerable influence on the performance of ML algorithms. Examples of
+hyperparameters are the learning rate, and momentum in SGD [22]. However, the optimal choice of hyper-
+parameters depends on the problem domain, ML model, and dataset [5].
+     Emulating human nature on a combination of different viewpoints to make a critical decision is the
+origin of ensemble learning [23], a concept necessary for DML deployment. The predictive performance of
+a single model may not be as accurate as that of combining multiple models [5], [23]. Ensemble learning
+could be achieved by several methods like AdaBoost [24], which focuses on leveraging data misclassified
+by previous models to train new models.
+     Network topology is another important concept for designing a DML deployment, and the authors of
+[5] presented four topologies: Centralized (Ensembling), Decentralized (Tree, Parameter Server), and Fully
+Distributed (Peer to Peer). In the next section, we discuss the segmentation of the topologies approved in
+our survey.
+     Despite the advantages of distributed systems in ML, such as using many processors to train a single
+model, which helps to reduce the training time, communication is crucial in DML. The cost of commu-
+nication between processors can affect the scalability of the system [25], requiring data communication
+optimization. In a distributed system, identifying which tasks can be run in parallel, the order of task execu-
+tion, and balancing the load distribution among the available machines must all be considered [26]. Then,
+   3
+     The subgradient method is an iterative method for tackling convex minimization problems and applied to a non-differentiable
+objective function. The observable differences from the standard gradient method are in step lengths which are fixed in advance,
+and the function value might grow in the subgradient method. Unlike the gradient approach, this is a descent method that uses exact
+or approximate line search [21].
+
+
+                                                                3
+    DML                                                    ML Algorithms
+ deployment
+considerations                                 1
+
+
+
+                  Hyperparameter
+                  optimization                                               Ensemble learning
+                                               2             3
+
+
+
+
+                                  Topologies                 4              5
+                                                                                            Communication
+
+
+Figure 2: Roadmap of DML deployment. The following considerations are taken into account: (1) repre-
+sents the set of ML algorithms, (2) denotes the problem of the choice of hyperparameters in the optimization
+process, (3) is an essential concept in DML deployment, which serves to combine several models to improve
+predictive performances, which shows the idea of ensemble learning, (4) represents the network typology
+considered in DML deployment namely centralized and decentralized, and (5) expresses the type of com-
+munication technique such as synchronous and asynchronous schemes.
+
+
+Bulk Synchronous Parallel [26], Approximate Synchronous Parallel [27], and other techniques may im-
+prove communication efficiency in terms of information exchange, which can ensure (fast/correct) model
+convergence with (faster/fresher) updates [5]. In contrast, our survey focuses on synchronous/asynchronous
+algorithms, DML’s most prevalent and commonly utilized methods.
+    Distributed systems face many challenges, including fault handling[28], which also applies to DML.
+Tolerating faults (hardware or software) is one of many techniques used to handle failures [28]. Fault tol-
+erance in distributed environments is defined as the ability of a system to continue performing its intended
+task in the presence of failures [29]. The types of possible failures[30] in distributed systems are depicted in
+Fig. 3, and the Byzantine failure is the general one[31]. When a component unexpectedly deviates from its
+intended behavior, it is referred to as a Byzantine failure [32]. This undesirable conduct is known as adver-
+sarial, compromised, attack, malicious, and arbitrary failure. It can be malevolent or simply the consequence
+of a transient malfunction that changed the component’s local state, causing it to behave in an unanticipated
+manner [32]. Byzantine failure is described firstly in the synchronous distributed systems context [31], [33],
+[34] before being examined in the asynchronous distributed systems situation [35]–[37].
+
+
+
+
+                                                       4
+                                                            C
+
+
+
+
+                                                                              ine
+                                                                               ng
+                                                                          im n
+                                                                                h
+                                                              r
+
+
+
+
+                                                                              o
+                                                                   a s
+
+
+
+
+                                                                             i
+                                                                          ant
+                                                                        si
+                                                                  O m is
+
+
+
+
+                                                                       yz
+                                                                        T
+                                                                              B
+
+
+Figure 3: Faults type in a distributed system. Crash: it causes loss of the internal state of the component.
+Omission: the component does not respond to some inputs. Timing: the component reacts too early or too
+late. Byzantine: an arbitrary behavior of the component.
+
+
+1.2    Problem formulation and motivation of the survey
+This study aims to analyze the proposed BFT approaches for DML, considering synchronous and asyn-
+chronous training processes in centralized and decentralized settings. Furthermore, examine to what extent
+BFT approaches in DML meet the requirements, such as Byzantine resilience methods, tolerance of Byzan-
+tine fault in the distributed SGD algorithm, preserving privacy in collaborative deep learning, etc., and the
+obstacles they confront.
+    The Byzantine faults in distributed systems include software, hardware, computation errors, and net-
+work problems as propagating wrong data between nodes, which apply to distributed machine learning, thus
+impacting negatively on the intended results. In more detail, the problem of Byzantine fault in DML can
+occur during training (concerns the adversarial gradients) as [38], or inference (concerns the adversarial
+examples4 ) like [41]. The former is our study on which we focus, where the sets of adversaries during train-
+ing can know the information of other nodes and replace the data transmission among them with arbitrary
+values, which may break the robustness of distributed optimization methods used in DML. Several studies,
+including [38], [43]–[47], have explained that an adversary in the training phase can inject erroneous or
+malicious data samples as false labels or inputs. For example, a Byzantine participant in the training process
+can select an arbitrary input, resulting in unwanted gradients. Hence, as a possible consequence when aggre-
+gating, we may get incorrect gradients. Deducing sensitive and private information is another problem. In
+this context, adversaries might use the inference attack, for example, to extract sensitive model information
+[48]. Furthermore, they might change the model’s parameters or alter the gradient in the incorrect direction,
+leading it to deviate arbitrarily, shifting the average vector away from the desired direction. These scenarios
+can disrupt the training process, where they serve to achieve unwanted gradients, which significantly impact
+the parameter update stage and, therefore, negatively impact the expected model outcome.
+    This study emphasizes Byzantine failure, which occurs when worker machines act arbitrarily, making
+data privacy more challenging to protect [43]. Higher accuracy, for example, is desired in several artificial
+neural network tasks, such as image recognition; this requires a huge number of data to train deep learning
+models, resulting in high computational costs [49], [50]. While distributed deep learning addresses the latter
+issue, privacy remains challenging throughout the training process. That is due to inferring critical training
+data using intermediate gradients when partitioned and stored separately [46], [51], [52]. In addition, escap-
+    4
+      Represent the maliciously generated inputs [39] and consists of small imperceptible changes to humans in a regular test sample,
+but they may misclassify the examples in many ML models, including deep neural networks [40]–[42]
+
+
+                                                                   5
+ing saddle points is a significantly more challenging task. As shown in [53], the adversary may modify the
+landscape of the loss function around a saddle point. Another challenge is achieving optimal convergence
+that Byzantine attackers may prevent. Byzantine attackers can send distorted data or effects the algorithms
+to force them to converge to the attackers’ choice-value [54]. Specifically, the studied problem at the core
+of our analysis is how to ensure the robustness of the SGD-based training algorithms in DML.
+
+1.3     Scope of the survey
+On this hand, we define the scope of this survey as follows:
+
+      • Preliminaries of distributed machine learning
+
+      • Description of key techniques used in BFT for DML
+
+      • Description of fundamental approaches proposed to deal with the BFT issue in DML.
+
+In subsequent sections, a discussion and a comparative analysis of the studied approaches are also given.
+
+1.4     Our contributions
+The purpose of this paper is to survey the proposed approaches targeted to tolerate Byzantine faults in the
+context of first-order optimization methods based on SGD. Although works on this subject have already
+been conducted, a complete study that includes the most current approaches, the classification of techniques
+used by these approaches, and the open problems in BFT in the DML is still lacking. The points that we
+will cover are provided in the following paragraph.
+    This study seeks to give a full overview of the BFT in the DML with preliminary definitions, achieve-
+ments, and challenges conducive to providing the reader with a basic understanding of our proposed work.
+Therefore, the reader will be aware of current research trends in this scope and will be able to identify the
+most demanding concerns.
+    The description of the contributions to recent field literature in this work can be summarized as follows:
+
+      • Providing an overview with a classification of the techniques and approaches used to achieve solutions
+        of BFT in DML
+
+      • Identifying and examining solutions based on filtering schemes, coding schemes, and Blockchain
+        technology to deal with BFT in DML with software environments
+
+      • Providing insights into existing BFT approaches in DML and future directions
+
+1.5     Survey organization
+The remainder of this paper is structured as follows: Section II provides a review of existing related works.
+Section III presents the essential terminologies related to DML. Section IV describes fault tolerance in DML
+frameworks and provides a detailed study of tolerant systems, focusing on Byzantine ones in SGD. Section
+V discusses and compares the set of research works presented in section IV. Finally, section VI offers the
+conclusion of our survey.
+
+
+
+
+                                                        6
+2     Related Works
+In the literature, and to the best of our knowledge, despite extensive research in this field, we observe that
+only one overview has been published [55]. Since there is no consensus on the usage of distributed and
+decentralized words in literature, Yang et al.[55] chose to use them separately. They focused on the latest
+advances in Byzantine-resilient inference and learning. In this context, they provided the latest findings
+on the resilience of distributed/decentralized detection, estimation, and ML training algorithms in the pres-
+ence of Byzantine attacks. The authors presented some Byzantine-resilient distributed stochastic gradient
+descent and decentralized learning approaches with numerical comparisons. Similarities and dissimilarities
+between distributed SGD approaches and those decentralized methods are provided in their work. However,
+this overview does not include any BFT approaches based on Blockchain or coding schemes in distributed
+machine learning to strengthen the discussion of the proposed BFT solutions. Moreover, the authors have not
+classified the techniques used by BFT approaches in the overview, in addition to very restricted approaches
+that have been explained.
+    We push the study further, making it more exhaustive and covering the full structure of BFT in DML,
+which might help to grasp its whole structure.
+
+
+3     Towards distributed machine learning
+3.1   Machine learning and Deep learning
+ML is one of the most successful Artificial Intelligence (AI) subfields, using algorithms capable of solving
+problems with progressively less human intervention. In other words, ML algorithms use data samples as
+inputs and make predictions as output values without any explicit programming of handcrafted heuristics.
+    One of the most successful ML subfields is Deep Learning (DL), which is based on Artificial Neural
+Networks (ANNs) inspired by the nervous systems. Deep Neural networks (DNN), which are ANNs with a
+very large number of layers, are the core of DL and are illustrated (see Fig. 4). DL methods are ML methods
+
+
+
+
+Figure 4: Deep Neural Networks Architecture adapted from [56]. The DNN architecture example of 8-
+layer (could be more or less). Layers 1 through 5 comprise a block of convolution operations, Rectified
+Linear Units (RELU) as an activation function, and pooling (downsampling) layers. Layer 6 represents the
+flattening layer. Layers 7 and 8 depict the dense layer and softmax layer, respectively.
+
+
+
+                                                      7
+based on artificial neural networks.
+    In large-scale learning, the complexity of DL models is growing [57], which has driven learning schemes
+that require an important set of computational resources. Consequently, distributing the computations among
+several workers in ML becomes necessary. A distributed training schema is illustrated in Fig. 5.
+
+
+
+                                                                          Server(s)
+                                                 Dataset
+
+
+                                         Gradients                  Parameters
+
+
+
+
+                      Worker 1        Worker 2                 Worker 3               Worker n
+
+
+
+
+                      Subset 1        Subset 2                 Subset 3               Subset n
+
+
+Figure 5: Schema of general distributed training. Distributed training is achieved with data-parallel and/or
+model-parallel techniques. The model is replicated across several (here n) workers in the former. Each
+worker performs its computations and then shares the parameter updates with the other workers. In the
+latter, the model is divided across n workers, with each worker having a part of the model. Both techniques
+are based on synchronous or asynchronous updates, and more details are provided in the following section.
+
+
+3.2     Distributed machine learning
+Distributed systems enable networked computers to cooperate in order to tackle complicated tasks requiring
+several computers, reducing the time it takes to achieve a good solution. In the case of ML, two standard
+techniques are used to divide the task among various computers (worker nodes) for efficient training: Data−
+parallelism or M odel − parallelism. Both techniques are described in [5] as follows:
+    In Data − parallelism, the data is partitioned on various worker nodes with a full model copy. All
+worker nodes apply the same algorithm to distinct data sets, with the results from each being a single
+coherent output somehow merged.
+    In M odel − parallelism, various worker nodes are in charge of processing accurate copies of the whole
+data sets on different parts of a single model. As a result, the model is comprised of all model parts.
+    The approaches mentioned above may also be used in conjunction [26]. In the same context, several
+DML approaches have been developed as those based on the distributed SGD optimization algorithm [58]–
+[60].
+    Optimization methods, topologies, and communication are among the main characteristics considered
+when deploying a DML, which we present in subsequent sections.
+
+3.2.1    Optimization methods
+Optimization has drawn lots of interest and is considered a key component of ML. With the drastic rise of
+data and model complexity, optimization approaches in ML confront increasing hurdles. The commonly
+used optimization techniques are addressed in the literature [15], [61], while we emphasis on the popular
+
+                                                           8
+                                       Gradient descent
+                                             SGD
+                                      Mini-Batch gradient
+
+
+                                      Gradient methods
+                                            with
+                                         momentum
+                                          [62], [63]
+                 Basic gradient
+                descent methods       Adaptive learning
+                and their variants      rate methods
+                                          [64]–[68]
+
+
+                                                          Stochastic
+ First-order        Alternating                      average gradient[69]
+optimization    direction methods
+  methods        of Multipliers[72]
+                                      Variance       Stochastic variance
+                                      reduction       reduction gradient
+                                      methods                [70]
+
+                Frank-Wolfe
+                                                        SAGA
+                Method[73]
+                                                     algorithm[71]
+
+
+                         Figure 6: Types of First Order Optimization Methods in ML.
+
+
+optimization methods family represented by first-order optimization methods (see Fig. 6). ML optimization
+is the process of fitting out the hyperparameters (or evaluating the weights) using one optimization technique.
+In the literature, gradient descent is the most widely used optimization method [74]. To reduce the prediction
+error of an ML model, GD can be used. GD minimizes the objective function J(θ) as follows [75]:
+
+  Algorithm 1: Gradient Descent.
+      repeat
+        θ := θ − α · ∇θ J(θ)
+      until convergence
+
+    where
+    • θ: model parameters
+
+    • α: the learning rate that determines the steps size taken to achieve good local minima at the conver-
+      gence.
+
+    • J: objective function
+
+    • ∇θ J(θ): first-order gradient w.r.t. θ.
+    Our interest is the SGD optimization method, which behaves according to the following algorithm and
+differs from the GD, as shown in Fig. 7:
+    Where:
+    • m: the number of training examples,
+
+                                                            9
+ Algorithm 2: Stochastic Gradient Descent.
+      Randomly shuffle training examples
+      for i := 1, . . . , m{
+      repeat
+         θ := θ − α · ∇J(θ; x(i); y(i))
+         }
+      until convergence
+
+
+    • x(i), y(i): the training examples.
+
+
+
+
+Figure 7: SGD (left) and GD (right) comparison adapted from [76]. In both GD and SGD, we iteratively
+update a set of parameters to minimize a loss function. GD traverses the full dataset once before each update,
+while SGD selects just one data point randomly. SGD frequently converges considerably quicker compared
+to GD. For large datasets, GD must recompute gradients for similar examples with each parameter update,
+while SGD eliminates this redundancy by updating one parameter at a time [75]. Normally in terms of the
+number of steps, GD converges faster as it is a global estimate of a loss function. People also often suggest
+using larger batch in SGD when possible because it would be closer to GD.
+
+    The comparison discussed in [75] and illustrated in Fig. 7 show that GD optimization can be costly in
+bulky datasets; GD computes the gradient of the cost function based on the complete training set for every
+update. Therefore, GD can be very slow and intractable in practice. As opposed to SGD, which uses one
+data point randomly to update parameters for each update. In addition, the convergence of GD is uncertain
+when there are several local minima (non-convex cases), which means when a global minima is required,
+the local minima may confine the training method to an undesired solution [77]. On the other hand, SGD
+avoids this problem by starting with a big step size and then reducing it after getting far enough away from
+the starting point [78].
+    Despite the advantages of SGD, there are some challenges as to improve the SGD robustness [79],
+saddle points and selecting the learning rate [80] which have led to propose other variants of SGD like
+Momentum [63], Nesterov accelerated gradient [81], Adagrad [64], Adadelta [65], RMSprop [66], Adam
+and AdaMax [67], Nadam [68]. Additionally, for large-batch training, AdaScale SGD, another proposed
+variant that reliably adapts learning rates [82]. Furthermore, in over-parameterized learning, an accelerated
+convergence rate was reached by MaSS [83] over SGD.
+
+
+                                                     10
+   Naturally, SGD is a sequential algorithm [84]. When the crucial growth in training data size over the
+years (see Fig. 1) becomes a fact issue; hence, parallelized and distributed implementation is necessary for
+SGD and its variants. Distributed SGD implementations [85] typically take the following form:
+    • The parameter server performs learning rounds to the training data [86]
+
+    • Then, it diffuses the vector of parameters to the workers
+
+    • Each worker calculates an estimate of the gradient
+
+    • The parameter server aggregates the workers’ calculation results
+
+    • Finally, the parameter server updates the parameters vector
+   We cover in the next subsection the most common ways of communication used with SGD.
+
+3.2.2   Communication
+Synchronous / asynchronous approaches are the most used communication methods in the training process
+with distributed SGD.
+
+             Parameter Servert=0                                 Parameter Servert=1                  Parameter Servert=0
+
+
+                                                       ∇A
+                                                                                                          ∇
+                        𝜃0 𝜃0                     ∇B
+                                                                           𝜃1
+                                                  ∇C                                                                        𝜃
+
+
+
+         Worker A     Worker B     Worker C                           Worker A                 Worker A       Worker B   Worker C
+
+
+
+
+                              Asynchronous distributed SGD                                        Synchronous distributed SGD
+
+
+                                                             𝜃      Model parameters updated
+
+
+                                                            ∇       Gradient sent
+
+
+                                                                    Time
+
+
+
+Figure 8: Asynchronous distributed SGD vs. Synchronous distributed SGD. Using three worker machines
+and a parameter server are required (the number of worker machines shown in the figure is an example;
+there may be more, as well as the parameter server, which is based on the topology used in the training
+process, as indicated in the next subsection). The computation happens across all workers and the parameter
+server, with workers submitting gradients to the parameter server, which delivers the updated model to the
+workers. The gradients transfer and updated model are occurred synchronously in synchronous distributed
+SGD (right) and asynchronously in asynchronous distributed SGD (left).
+
+   Fig. 8 shows the synchronous distributed SGD vs. the asynchronous distributed SGD. The distinction
+between these methods is that no model update occurs until all workers have successfully calculated and
+
+                                                                        11
+delivered their gradients in the synchronous training case. In contrast to asynchronous training, no worker
+waits for a model update from another worker.
+    SGD optimization method (see Algorithm 2) works by determining the best weight parameters (θ) of the
+model by minimizing the objective function (J). Thus, at each iteration, we minimize the error regarding the
+model’s current parameters by following the gradient direction of the objective function of a single sample.
+    When training deep models on large datasets, we need to distribute our computations using multiple
+machines. As we mentioned previously, synchronous and asynchronous methods are the most popular
+communication approaches used in the DML. We will discuss them with the distributed SGD.
+    Depending on the architecture, multiple workers process data in parallel. Each worker connects with the
+parameter server and processes a mini-batch of data dependently on the others in the synchronous approach
+and independently of the others in the asynchronous approach [87].
+
+ Synchronous distributed SGD Several works [88]–[90] used the synchronous method. The computation
+in the synchronous approach is deterministic and straightforward to implement. In every iteration, each
+worker calculates the model gradients in parallel using various mini-batches of data. Then, the parameter
+server waits for all workers to communicate their gradients before aggregating them and transmitting the
+updated parameters to all workers [87].
+
+ Asynchronous distributed SGD The works [91]–[93] among the research papers are based on the asyn-
+chronous method. Furthermore, the asynchronous communication steps are presented in [87]. First, the
+worker obtains from the parameter server the most recent model parameters required to process the current
+mini-batch. It then computes gradients of the loss concerning these parameters; and finally, these gradients
+are returned to the parameter server, which updates the model accordingly.
+    In reality, when a worker retrieves the model’s parameters while other workers update the parameter
+server, an overlap may occur, resulting in inconsistent results. Furthermore, there is no guarantee that model
+updates may have happened while a worker calculates its stochastic gradient; consequently, the resulting
+gradients are stale and often calculated regarding out-of-date parameters [87].
+
+    The two most common distributed machine learning methods (synchronous/asynchronous) are built
+within a (centralized/decentralized) setting that we develop in the subsequent section.
+
+3.2.3    Topologies
+We mentioned in the introduction four possible topologies discussed in [5] based on the degree of distri-
+bution5 . Due to the lack of agreement on the definitions of distributed and decentralized [55], we centered
+our survey on most topologies used in BFT for DML. We classified them into centralized and decentralized
+(multiple parameter servers, fully distributed) settings.
+
+   1.     Centralized setting: the centralized setting is the classical one of the distributed machine
+        learning paradigm, consisting of the parameter server model [94], where there is a central node com-
+        puting (server) and a set of data holders (worker nodes) that connect to the server (see Fig. 9.a). The
+        worker nodes perform the gradient calculation locally and stream it to the server that updates the
+        model parameter.
+   5
+     The degree of distribution is the frequency distribution of a network system’s node degree over the whole communication
+network.
+
+
+
+                                                            12
+                 (a)                                  (b)                                  (c)
+
+                                                       Server
+                                                       Worker
+Figure 9: (a) Centralized setting, which shows a central node computing (server) and worker nodes connect-
+ing with the server (b) Decentralized setting, the case of multiple parameter servers that shows several severs
+connecting with a decentralized set of workers (c) Decentralized setting, case of fully distributed setting that
+shows independent nodes that collaborate the solution together.
+
+
+   2.     Decentralized setting: to eliminate single points of failure in a centralized setting, there
+        is a need to use a decentralized setting that excludes the necessary central entity (server) in the cen-
+        tralized setting. Therefore, the decentralized setting focused on the cooperation among entities to
+        produce the final result [55].
+
+
+         Decentralized setting based on multiple parameter servers in this setting, instead of using one
+        parameter server to manage parts of the model, multiple centralized parameter servers are used with
+        a decentralized set of workers [5] (see Fig. 9.b).
+
+
+         Fully distributed setting there are no central nodes in a fully distributed setting, so there are no
+        single points of failure. This setting can be represented by a directed or undirected graph, where the
+        workers communicate with each other and transit their parameter vectors to their neighboring nodes.
+        Once the parameter vectors have been received, each worker node calculates the gradient locally
+        and broadcasts it to its neighbors. Finally, the worker nodes aggregate the training model parameter
+        from each neighboring worker node and update the model [95], [96]. A peer-to-peer network is
+        an example of implementation of this setting (see Fig. 9.c) also the based topology of Blockchain
+        technology, the core technology used to create the cryptocurrency [97]. In other terms, Blockchain is
+        a peer-to-peer distributed ledger technology that enables secure transactions and a bond of trust with
+        its participating users [98]. Some of the works given in this survey rely on this technology in their
+        proposed approaches, such as [43], [99]–[102].
+
+
+
+
+                                                       13
+4     Byzantine fault tolerance in distributed machine learning
+4.1     Fault tolerance in distributed machine learning
+A system is fault-tolerant if it can detect and eliminate fault-caused errors or crashes and automatically
+recover its execution. Following the growth of data and the necessity of an efficient system in many
+fields, including machine learning, fault tolerance is becoming increasingly crucial [103]–[106]. The check-
+point/restart is the simplest form of fault tolerance in machine learning [12], and the Self-Correcting Al-
+gorithm Recovery (SCAR) framework was developed by Aurick et al. [107] among approaches that used
+this form. The presented framework is based on the parameter server architecture (PS)[86], [108], [109]. It
+minimizes the size of the perturbation caused by failure, which is reduced by 78% to 95% [107] compared
+to fault tolerance training algorithms and models with a traditional checkpoint. The increased number of
+proposed Byzantine fault-tolerant techniques is proportional to the number of different software faults that
+rise in tandem with various malicious attacks. In this paper, we provide a comparative study among the
+works in the literature that aim to tolerate Byzantine fault in the first-order optimization methods, especially
+in the distributed SGD optimization methods.
+
+4.2     Byzantine fault tolerance in first-order optimization methods
+We classified the Byzantine fault tolerance approaches that deal with first-order optimization methods, pre-
+cisely the SGD method, into two categories: synchronous and asynchronous training approaches. Based
+on these two categories shown in Fig. 8, we present a set of proposed algorithms, which are analyzed as
+follows:
+
+4.2.1    Synchronous training approaches VS Asynchronous training approaches
+Synchronous stochastic gradient descent is used in the training process when worker communication is de-
+pendent on the parameter server. In this case, the algorithms must wait for the parameter server to aggregate
+all the gradients sent by the workers before updating the new model and moving on to the next iteration.
+However, asynchronous stochastic gradient descent is used when worker communication with the parameter
+server is independent. In this situation, the algorithm does not wait until the collection of worker gradients
+is complete so that the settings server can update the new model and move on to the next iteration.
+
+    We classify the techniques used in first-order optimization methods for synchronous/asynchronous Byzan-
+tine fault tolerance into three types, as shown in Fig. 10.
+
+    1. Byzantine fault tolerance based on filtering schemes: the aggregation rule as a geometric median
+       [110] is used to calculate the average of the input vectors [111] in the learning process. In the dis-
+       tributed training process and before the model update phase, aggregation must be passed by collecting
+       the gradients to compute their average. Most of the BFT approaches in the literature are based on
+       the filtering schemes presented by gradient filters (aggregation rules). In this type of method, the mis-
+       trustful gradients are filtered in some approaches before averaging by existing robust aggregation rules
+       [112], [113] as those based on median or mean [114]. Another way to be accredited by other works is
+       to use a robust aggregation rule that replaces the averaging aggregation operation [38], [115]. Other
+       schemes are used in several ways, as [116], which use the iterative filtering based on robust mean
+       estimation [117], and the norm filtering used by [118]–[120] in addition to General Update Function
+       (GUF) used with average aggregation by [95].
+
+                                                       14
+                                                                BFT in DML
+
+
+
+                                             Synchronous                     Asynchronous
+
+
+
+
+                  With gradient redundancy
+                  and coding theory
+
+                                                                               With aggregation
+                                                                               rules as geometric
+                                                                               median
+
+
+
+                              With BFT consensus
+
+
+
+                                     Filtering scheme      Coding scheme       Blockchain
+
+
+Figure 10: Brief description of the different types of techniques used in BFT in DML. Compared to the asyn-
+chronous training method, a large part of BFT approaches in DML use the synchronous training method.
+Synchronous approaches use various techniques, while asynchronous approaches use the filter scheme tech-
+nique.
+
+
+   2. Byzantine fault tolerance based on coding schemes: these schemes are also known as redundancy
+      schemes in some literary works. The two names come from the combination of redundant gradient
+      calculations and the encoding scheme. The basic idea of the redundant mechanism is that each node
+      evaluates a redundant gradient instead of a single gradient. More precisely, each computation node
+      has a redundancy rate, representing the average number of assigned gradients. So, in the presence of
+      Byzantine workers, the parameter server can always recover the sum of the correct encoded gradients
+      per iteration [44]. The coded gradient presents the phase of coding theory, as shown in [121]. The
+      coding-theoretic techniques have been used before but not in the case of Byzantine fault tolerance;
+      instead, they have been used to speed up distributed machine learning systems[122], gradient coding
+      [123], [124], encoding computation [125], and data encoding[126].
+
+   3. Byzantine fault tolerance based on Blockchain: Blockchain was presented as a decentralized system
+      characterized by auditability, privacy, and persistence [127]. When a faulty component in a computer
+      system exhibits an arbitrary behavior, we discuss the Byzantine faults. This issue introduces firstly
+      by the Byzantine Generals Problem [31], an example of consensus methods to tolerate this type of
+      problem. It is known as Byzantine fault tolerant consensus protocol. "Proof of Work" is the principal
+      consensus protocol of Bitcoin’s public Blockchain to tolerate Byzantine faults [128]. Blockchain tech-
+      nology is used in machine learning systems to overcome Byzantine challenges and preserve security
+      and privacy.
+
+
+                                                           15
+4.3         BFT approaches in first-order optimization methods
+This section presents various BFT approaches proposed in the literature. We introduce the principle of each
+approach, the BFT method used, with some advantages and weaknesses. Sections 1 and 2 discuss BFT ap-
+proaches in synchronous training. Section 1 is centered on the SGD method, and approaches based on other
+ML optimization methods shown in section 2. The BFT approaches in asynchronous training are presented
+in section 3, while section 4 introduces the BFT approaches in partially asynchronous training.
+
+    We use some abbreviations which are not standard. The authors chose these abbreviations according to
+the proposed approach.
+
+      We summarize the notations frequently used in the next subsections as follow:
+
+      • n: The total number of worker machines
+
+      • f : Byzantine workers
+
+      • d: The model dimension (represents the dimension of the parameter vector)
+
+      • T : The set of iterations in an iterative algorithm
+
+4.3.1        Synchronous training BFT approaches based initially on the SGD
+A brief description of each proposed approach is in the Table 2, along with the kind of technique it lies in.
+
+Table 2: Categorization of synchronous training BFT approaches based on the SGD. Each BFT synchronous
+training approach is presented with its basic technique (filtering scheme, coding scheme, Blockchain) and a
+summary of its main idea. Zoom the PDF for better visualization.
+ Approach                              Technique Type                Brief Description
+                       Blockchain   Filtering scheme Coding scheme
+ DeepChain                 •                                         A robust platform for secure collaborative deep training
+ Krum and Multi-Krum                      •                          An aggregation rule to guarantee the algorithm convergence despite Byzantine workers
+ ByzantineSGD                             •                          A variant of SGD to guarantee the algorithm convergence to an optimum convex objective solution
+ GBT-SGD                                  •                          Three median-based aggregation rules tolerating Byzantine failures for distributed synchronous SGD
+ Tremean,Phocas                           •                          Two trimmed-mean-based aggregation rules to guarantee the dimensional Byzantine-resilient
+ DRACO                                                    •          A framework for dealing with malicious computation nodes using algorithmic redundancy and coding theory concepts
+ Bulyan                                   •                          A robust algorithm that enhances the Byzantine resilience of SGD
+ Zeno                                     •                          A robust aggregation rule tolerating Byzantine failures for distributed synchronous SGD
+ LearningChain             •                                         A privacy-preserving and secure decentralized learning framework
+ RSA                                      •                          An efficient variant of SGD for distributed learning from heterogeneous datasets under the Byzantine attacks
+ SIGNSGD                                  •                          An algorithm for robust, communication-efficient learning, which based on the sign of workers gradient vector and majority vote aggregation
+ AGGREG-ATHOR                             •                          A framework that implements state-of-the-art robust distributed SGD
+ GuanYu                                   •                          An algorithm that deals with Byzantine parameter servers and Byzantine workers
+ Trimmed mean                             •                          A mean-based aggregation rule that addresses the Byzantine problem and meets the Byzantine dimensional resilience criterion
+ FABA                                     •                          A fast aggregation algorithm that eliminates the outliers in the uploaded gradients so that they are close to the true gradients
+ BRIDGE                                   •                          A decentralized learning approach for learning effective models while addressing a specific number of Byzantine nodes
+ LICM-SGD                                 •                          A Lipschitz-inspired coordinate-wise median SGD algorithm that tolerates Byzantine workers without knowing how many they are
+ Gradient-Filter CGC                      •                          A parallelized SGD method to deal with Byzantine workers in synchronous settings, based on comparative gradient clipping
+ LIUBEI                                   •                          A Byzantine-resilient algorithm that filters out Byzantine servers while avoiding communication with all servers
+ DETOX                                    •               •          A framework for Byzantine-resilience distributed training using algorithmic redundancy and a robust aggregator
+ RRR-BFT                                                  •          Two coding schemes (deterministic and randomized) to tolerate Byzantine fault in the parallelized-SGD learning algorithm
+ Stochastic-Sign SGD                      •                          A framework based on SIGNSGD to deal with heterogeneous data distribution
+
+
+
+
+    1. BFT approaches based on filtering schemes:
+
+
+            Krum and Multi-Krum Blanchard et al. [38], [115] presented the problem of tolerating Byzan-
+            tine failure in the distributed SGD algorithms. The authors identified that no aggregation rule in the
+            previously proposed approach of [115] can tolerate one Byzantine failure. To tolerate f Byzantine
+
+                                                                                                 16
+workers, the authors defined a Byzantine resilience property for the parameter server’s aggregation
+rule based on two conditions:
+
+ (a) Lower bound on the scalar product of the vector F (the output vector) and g(the real gradient):
+     the Euclidean distance generated by the aggregation rule between F and g must be minimum.
+ (b) The moments of the correct gradient estimator G control the F’s moments: that means this
+     condition allows the aggregation rule to do this control instead of making it by the bounds on
+     the moments of G that control the SGD dynamics’ discrete nature’s effects[84].
+
+The defined resilience property is guaranteed by integrating the majority-based and squared-distance-
+based methods so that the authors may pick the vector closest to its n − f neighbors, and the one
+whose squared distance is the smallest to its n − f vectors; this is the underlying principle behind
+Krum, the proposed aggregation rule. Krum satisfies the Byzantine resilience property and defends
+against Gaussian and Omniscient Byzantine workers, as just one attack prevents SGD from becoming
+convergent. To increase the SGD algorithm’s ability to deal with attacks from adversarial workers,
+Krum uses a convex function combined with a robust aggregate rule (geometric median), with the
+assumption that 2f + 2 < n.
+In the experimental evaluation, the authors proposed Multi-Krum, a variant of Krum. Multi-Krum
+calculates the score as in the Krum function for each vector. Then, in multiple rounds of Krum, it
+takes the average on several selected vectors. The time complexity achieved by Krum is O(n2 d).
+
+Weaknesses: Krum’s non-convex function did not converge, and the Byzantine worker must be less
+than n/2.
+
+
+ByzantineSGD Alistarh et al. [112] presented the ByzantineSGD algorithm that solves the dis-
+tributed stochastic convex optimization problem. Despite the f malicious Byzantine workers, the
+authors want ByzantineSGD to converge to an optimum convex objective solution. To identify hon-
+est workers, ByzantineSGD aggregates workers’ reports using the median of means, compares their
+shared gradients with the median, and then updates the parameter according to the correct gradient
+information.
+ByzantineSGD optimally achieves two fundamental criteria, sample complexity and computational
+complexity. It provides high accuracy with few data samples (sample complexity) and preserves run-
+time speedups (computational complexity) by distributing computation. When the dimension grows,
+ByzantineSGD stays useful and converges. Thus, the authors’ proposed approach proved to be highly
+robust.
+
+Weaknesses: ByzantineSGD was not applicable in the decentralized model, and it was less practical
+due to its demand for the estimated upper bounds of the stochastic gradients’ variances.
+
+
+GBT-SGD Xie et al. [129] proposed a GBT-SGD (Generalized Byzantine-tolerant SGD), which
+displays three median-based aggregation rules, to tolerate the Byzantine failure in the distributed syn-
+chronous SGD. The attacks may corrupt the model training, where it converges slowly or to a bad
+solution. The proposed aggregation rules based on median (GeoMed: geometric median, MarMed:
+
+
+                                               17
+marginal median, and MeaMed: mean around the median) prove the convergence to the good qual-
+ity solutions with f < n/2 for each dimension, and this property, namely "dimensional Byzantine
+resilience."
+The main advantages of this approach are ensuring aggregation rules convergence despite the Byzan-
+tine values and the low computation cost. According to the authors [129] is the first approach that
+presents the property of dimensional Byzantine resilience (DBR) and generalized Byzantine failures
+(GBF) for synchronous SGD; also, it applies under non-convex settings.
+
+Weaknesses: GBT-SGD aggregation rules become incapable if more than half of the existing workers
+are Byzantine.
+
+
+Phocas, Trmean Xie et al. [130] presented the dimensional Byzantine-resilient algorithms (Phocas
+and Trmean). These Byzantine-resilient aggregation rules are based on the generalized of the classic
+Byzantine resilience property [38]. The first condition is that the number of correct workers is higher
+than Byzantine workers [129]. The authors defined Trmean’s trimmed-mean-based aggregation rule,
+which describes another aggregation rule, Phocas. The proposed rules use fewer assumptions and
+guarantee convergence in the synchronous SGD, which is proved for the general smooth loss func-
+tions.
+According to the results of the experiments, Phocas and Trmean are performing and attaining linear
+time complexities.
+
+Weaknesses: Trmean’s worst is constantly under omniscient attack, which slows convergence and
+makes it difficult in practice.
+
+
+Bulyan El Mahdi et al. [45] addressed the problem of SGD convergence to an ineffectual model.
+The authors discussed poisoning attacks in high dimension d  1 with non-convex loss functions. In
+this context, they showed the deficiencies of existing approaches that have proven resilient despite the
+presence of Byzantine workers [38], [131]. The Bulyan algorithm, a defensive hybrid mechanism, is
+proposed as a solution. To pick the true gradients, Bulyan uses the geometric-median-based method;
+to determine the update direction, it uses the coordinate-wise trimmed mean method.
+                                                                        √
+Bulyan reduces a Byzantine worker’s leeway to an upper-bounded O(1 d) and converges to success-
+ful learning models comparable to the reasonable benchmark.
+
+Weaknesses: Bulyan does not treat all the attack problems.
+
+
+Zeno Xie et al.[113] generalized the works [129], [130] and proposed Zeno. Zeno is a robust ag-
+gregation rule that suspects the Byzantine workers in the SGD’s distributed synchronous by using the
+weakest assumption (the existence of one correct worker, at least). The authors used the stochastic
+first-order oracle to determine a score for each candidate gradient estimator. The candidates were
+then sorted based on the loss function’ estimated descent and the magnitudes of the updates. Zeno
+aggregates the candidates based on the most elevated scores.
+
+
+
+                                               18
+When there is at least one non-Byzantine worker, the authors proved Zeno convergence, which is as
+quick as SGD. Increasing the number of non-Byzantine workers will decrease variance, as well as the
+time complexity (theoretically). The experimental results show that Zeno performs effectively under
+Sign-flipping and Omniscient attacks.
+
+Weaknesses: Zeno requires the presence of a validation dataset on the parameter server, which is
+impractical in some circumstances.
+
+
+RSA Li et al. [120] proposed RSA (Byzantine-Robust Stochastic Aggregation methods) to mitigate
+the Byzantine attacks’ negative effects and make the learning task robust. RSA is a collection of re-
+silient stochastic algorithms created to prevent Byzantine attacks on heterogeneous data sets. It used
+an aggregation of models to obtain a consensus model. In RSA, no assumption that the data are inde-
+pendent and identically distributed ( i.i.d. ). Firstly, and by using subgradient recursions, the authors
+proposed `1 -norm RSA (Byzantine-robust stochastic aggregation), which is robust to arbitrary attacks
+from Byzantine workers and reduces every workers’ variable to be close to the master’s variable. The
+authors then expanded the `1 -norm regularized problem to the `p -norm regularized problem. The
+latter helps alleviate the negative impact of Byzantine workers.
+The resultant SGD-based (RSA) methods have a near-optimal convergence rate, where the learning
+error depends on the number of Byzantine workers. Furthermore, in Byzantine-free conditions, both
+SGD and RSA have a comparable convergence rate, which is an optimum solution at a sub-linear
+convergence rate.
+
+Weaknesses: the numerical test shows that `∞ -norm does not provide competitive performance.
+
+
+SIGNSGD Bernstein et al. [132] explored the SIGNSGD algorithm to obtain robust learning. In-
+stead of communicating their gradients, the set of workers uses the SIGNSGD algorithm to send only
+the sign of their gradient vector to the server. By majority vote, the global update is decided. The au-
+thors assumed that (fast algorithmic convergence, good generalization performance, communication
+efficiency, and robustness to network faults) goals that the SIGNSGD achieved as follows:
+
+   • The authors proposed compressing all communication among the server and the workers to one
+     bit to attain communication efficiency.
+   • Methods based on folk signs are performing well, which means SIGNSGD can quickly achieve
+     algorithmic convergence. SIGNSGD provides a theoretical basis for fast algorithmic conver-
+     gence in the mini-batch. The authors indicated that its behavior changes theoretically from a
+     high to a low signal-to-noise ratio.
+   • SIGNSGD used majority vote theory to aggregate gradients to achieve robustness to network
+     faults, implying that no one worker has too much power. Despite the assumed model that con-
+     siders robustness to Byzantine workers or workers that reverse their gradient estimate, it is not
+     the most general. SIGNSGD, on the other hand, may achieve BFT while providing instantaneous
+     good generalization performance.
+
+Empirically, the authors prove the convergence of SIGNSGD in large and mini-batches. SIGNSGD
+decreases communication by iteration compared to distributed SGD, and when more than half of the
+
+                                               19
+       workers are Byzantine, SIGNSGD proves the robustness of majority voting, unlike SGD.
+
+       Weaknesses: the majority voting may need further optimization to avoid a single machine becoming
+       a communication bottleneck. Furthermore, SIGNSGD has a test set gap and fails to converge when
+       the compute units are heterogeneous.
+
+
+       AGGREGATHOR Damaskinos et al. [133] presented AGGREGATHOR framework to leverage
+       more workers to speed up learning. AGGREGATHOR was built around TensorFlow6 and aimed to
+       achieve two goals:
+
+           • The robust and distributed training on TensorFlow will be faster in the development and test
+             cases.
+           • The authors want to enable the deployment of Byzantine-resilient learning algorithms exterior
+             to the academic environment.
+
+       Each worker might communicate with the server duplications and use the model sent by 2/3 of them.
+       Because gradient aggregation rules (GAR) and updating the model in the server are deterministic,
+       good servers will provide similar models to workers.
+       The following are some of the proposed framework benefits :
+
+           • In the case of a congested network, AGGREGATHOR uses UDP instead of TCP communication
+             protocol, which provides a further speed up and makes TensorFlow more efficient. That helps to
+             avoid losing accuracy.
+           • Through MULTI-KRUM [115], AGGREGATHOR ensures the first level of robustness (weak
+             resilience), and by BULYAN [45], it provides the second level of robustness (strong resilience).
+           • AGGREGATHOR addresses the TensorFlow weakness to achieve Byzantine resilience.
+           • AGGREGATHOR is used securely in the training process to distribute any ML model developed
+             for TensorFlow.
+
+
+       Weaknesses: the overhead of AGGREGATHOR. Furthermore, the interaction between gradient de-
+       scent’s specificity and AGGREGATHOR’s state machine replication technique will be difficult to
+       implement efficiently.
+
+
+       GuanYu El-Mhamdi et al. [134] presented GuanYu, which is theoretically the first algorithm that
+       tolerates Byzantine parameter servers and Byzantine workers. For each step of synchronous dis-
+       tributed SGD and to update the parameter vector, GuanYu uses several gradient aggregation rules
+       (GAR) to aggregate all worker gradient estimates into one gradient. The authors used a contraction
+       argument, taking advantage of the geometric properties of the median in high dimensional spaces, to
+       demonstrate the Byzantine resilience of the proposed algorithm. Within each non-Byzantine server,
+       this argument aims to avoid any drift on the models (with probability 1).
+   6
+     TensorFlow is one of the deep learning frameworks. These deep learning frameworks may be interfaces or libraries that serve
+data scientists and ML developers to develop deep learning models. Other frameworks include PyTorch, Keras, MXNet, and more.
+
+
+
+                                                              20
+GuanYu achieves optimal convergence and asynchrony. It was also built on TensorFlow and deployed
+in a distributed configuration. The authors demonstrated that GuanYu could tolerate Byzantine be-
+havior at a reasonable cost compared to vanilla TensorFlow deployment.
+
+Weaknesses: GuanYu’s assumption of a minimal difference between models on correct parameter
+servers cannot be applied in some cases.
+
+
+Trimmed mean TianXiang et al. [114] proposed a new aggregation rule, Trimmed mean, based on
+the mean aggregation rule. Trimmed mean indicates the optimization direction, and in the dataset, it
+refers to the data pruning, and the data with the most significant difference are eliminated. Afterward,
+the authors present the Trimmed mean’s dimensional Byzantine resilience theorem, which shows that
+the Trimmed mean can satisfy the dimensional Byzantine resilience.
+Trimmed mean achieves a nearly linear time complexity O(dnlogn). When the authors compare the
+Trimmed mean with the set of aggregation rules, they prove its robustness, where it can still converge
+to the optimal global solution.
+
+Weaknesses: Trimmed mean can be applicable only in the convex environment.
+
+
+FABA Xia et al. [135] proposed FABA (a fast aggregation algorithm against Byzantine attacks),
+which helps the participating workers obtain correct gradients and avoid outliers in the distributed
+training. FABA is based on four essential things in the input phase:
+
+   • The set of workers where it computed the gradients.
+   • The weights.
+   • The learning rate.
+   • The Byzantine workers assumed proportion.
+
+Considering that Gmean is the mean of all the gradients uploaded from workers, the FABA algorithm
+is executed as follows:
+
+ (a) If the number of attack gradients (k) is strictly less than the multiplication of all the gradients
+     uploaded from the workers and the supposed proportion of Byzantine workers, FABA continues
+     its execution; otherwise, it goes to step 5.
+ (b) Calculate Gmean as g0.
+ (c) For each gradient in Gmean , calculate the difference between g0 and it. Remove the one with
+     the biggest difference from Gmean .
+ (d) In this step, FABA adds 1 to the number of attack gradients, k = k + 1, and returns to step 1.
+ (e) Calculate the Gmean as an aggregation result at a specific time.
+ (f) Update the weights and return them to each worker.
+
+FABA is easy to implement; in the presence of Byzantine workers, FABA is fast to converge and can
+tune performance adaptively. It can achieve the same performance and accuracy as the non-Byzantine
+
+
+                                               21
+case. Compared to the previous algorithms of FABA, it shows high efficiency. The authors also show
+that the aggregation gradients of the FABA algorithm are close to the gradients calculated by honest
+workers. They proved that these true gradients bounded the gradients in the aggregation moments.
+
+Weaknesses: FABA’s satisfaction condition requires that all gradients from honest workers are col-
+lected together while their differences are small. To satisfy this requirement, workers must receive
+consistently selected datasets, and batch sizes should not be too small. However, this is not the case
+with each worker having their own private dataset and unsure how the datasets are distributed.
+
+
+BRIDGE Yang and Bajwa [136] presented BRIDGE (Byzantine-resilient decentralized gradient
+descent), a decentralized learning method, which is a particular case of the distributed gradient descent
+(DGD) algorithm [137]. Compared to the DGD algorithm, the BRIDGE algorithm has a screening
+step before each update, making it Byzantine resilient. The screening method called coordinate-wise
+trimmed mean eliminates all b values (largest and smallest) in each dimension, where b presents the
+bound of Byzantine nodes the algorithm can tolerate. Therefore, the authors combine dimension-wise
+trimmed mean with decentralized gradient descent to solve the problem of decentralized vector-valued
+learning under Byzantine settings.
+The authors show the efficiency of the proposed algorithm in dealing with decentralized vector-valued
+learning issues, provide theoretical assurance for the strongly convex problems, and show by numeri-
+cal experiments the utility of BRIDGE on non-convex learning problems.
+
+Weaknesses: BRIDGE is vulnerable to some Byzantine attacks as a result of its distance-based design
+strategy.
+
+
+LICM-SGD Yang et al. [138] proposed LICM-SGD (Lipschitz-inspired coordinate-wise median)
+to mitigate Byzantine attacks. As this intuition: "benign workers should generate stochastic gradients
+closely following the Lipschitz characteristics of the true gradients." the proposed LICM-SGD algo-
+rithm is inspired. Each true worker makes the stochastic gradient calculation based on the mini-batch
+and sends the result to the PS in the training process. The PS receives an arbitrary value in the case of
+a Byzantine worker. When the PS gets all stochastic gradients from the set of workers, it computes the
+coordinate-wise median. In the last step, and before that, LICM-SGD updates the parameter vector,
+which makes the selection of true gradients based on Lipschitz characteristics.
+LICM-SGD features several advantages:
+   • In the non-convex setting, LICM-SGD converges certainly to the stationary region, where it can
+     face up to half of the Byzantine workers.
+   • For the practical implementations, LICM-SGD is interesting, where it needs no information on
+     the attackers’ number and the Lipschitz constant.
+   • LICM-SGD has an optimal computational time complexity, as the standard SGD’s time com-
+     plexity under no attacks.
+   • As its low computational time complexity, LICM-SGD achieves a faster running time.
+
+
+Weaknesses: The LICM-SGD method is based only on the i.i.d data.
+
+                                               22
+Gradient Filter CGC Gupta and Vaidya [118] proposed the gradient-filter CGC (Comparative
+Gradient Clipping) to solve the linear regression problem. Gradient-filter CGC eliminates Byzan-
+tine faulty workers’ harmful effects and enhances gradient aggregation in the parallelized SGD pro-
+cess. With the assumption of n > 2f , the CGC works as follows, in each iteration, the algorithm work
+on clipping the set of the f largest gradients to the 2-norm, which is equal to the 2-norm of, either
+the (f + 1)-th largest gradient, or the (n − f )-th smallest gradient, and the rest of gradients remain
+unchanged. The resulting gradients are averaged in the next update of the current estimate.
+An advantage of this approach is that a good estimate of the regression parameter w was obtained by
+the parallelized SGD, where the number of defective Byzantine workers is less than half the number
+of participating workers. Also, in the case of n = f , the upper limit of the guarantee estimation error
+increases only linearly.
+
+Weaknesses: This approach’s synchronous master-workers system is still subject to a single point of
+failure.
+
+
+LIUBEI El Mhamdi et al. [139] presented LIUBEI, built using TensorFlow. LIUBEI, compared
+to standard non-Byzantine resilient algorithms, is a resilient Byzantine ML algorithm that does not
+trust any individual network component. This mechanism is based on the gradient aggregation rules
+(GARs), network synchrony, and Lipschitz continuity of the loss function. It replicates the parameter
+server on multiple machines to tolerate the Byzantine workers. LIUBEI introduces a filtering mecha-
+nism that workers use to avoid extracting a suspected model from a parameter server. This mechanism
+comprises two components: the Lipschitz filter and the models filter. The authors show that utilizing
+the Lipschitz filter without the model filter and vice versa does not ensure Byzantine resilience. The
+Lipschitz filter component limits the models’ growing gradients, and the models filter limits the dis-
+tance between models on the correct servers in two successive iterations. This bounded distance is
+guaranteed using the scatter/gather proposed protocol, which works iteratively in two main phases
+(scatter and gather).
+In the scattering phase:
+
+ (a) The set of parameter servers is working on its local date.
+ (b) There is no communication among the parameter servers.
+ (c) Each worker in each iteration communicates with fps + 1 server to pull the model (fps : the set
+     of servers which can be Byzantine).
+ (d) Such a step continues for T learning iterations.
+
+In the gather phase:
+
+ (a) To aggregate the models, the set of parameter servers communicate together.
+ (b) By the set of workers, LIUBEI aggregates models from all servers.
+ (c) Such a step is carried out for a single learning iteration.
+
+Theoretically, the authors prove that LIUBEI is a Byzantine resilience on both sides, servers and
+workers. LIUBEI guarantees convergence, an accuracy loss of around 5%, and about 24% conver-
+gence compared to vanilla TensorFlow. Also, the throughput gain is 70% compared to the Byzan-
+
+                                                23
+      tine–resilient ML algorithm, which supposes an asynchrony of the network.
+
+      Weaknesses: LIUBEI still requires more study in the context of enhancing convergence by using the
+      gather step more often, as well as the overhead of communication in this step, which depends on data
+      and model.
+
+
+      Stochastic-Sign SGD Jin et al. [140] are based on SIGNSGD [132] and used stochastic-sign-
+      based gradient compressors to propose Stochastic-Sign SGD. Additionally, they used another Error-
+      Feedback of Stochastic-Sign SGD to enhance the federated learning [141] performance. At first, the
+      authors offer two stochastic compressors, sto-sign, and dp-sign. The sto-sign compressor extends to
+      Sto-SIGNSGD. The workers in this scheme implement two-level stochastic quantization and send out
+      the signs of quantized results as an alternative to directly passing signs of gradients. Also, to ensure
+      robustness and 1-bit compressed communication between server and worker, Sto-SIGNSGD used the
+      majority vote rule in gradient aggregation. Then, a dp-sign differentially private stochastic compressor
+      is proposed; it is extended to DP-SIGNSGD to improve privacy and accuracy and preserve commu-
+      nication efficiency. Moreover, the authors developed the proposed algorithm for the Error-Feedback
+      Stochastic-Sign SGD scheme, which exhibited the Stochastic-Sign SGD error feedback. In major-
+      ity vote operations, errors can occur, which can be tracked and compensated by the server using the
+      Error-Feedback Stochastic-Sign SGD scheme.
+      The proposed approach can deal with heterogeneous data distribution. The authors prove its conver-
+      gence with the same rate as SIGNSGD in the situation of homogeneous data distribution. In addition,
+      they theoretically guaranteed the Byzantine resilience of the Stochastic-Sign SGD approach.
+
+      Weaknesses: The model’s accuracy is reduced as a result of differential privacy mechanism.
+
+Table 3: Summary of some recent results concerning synchronous BFT in DML.(X): means that the type of
+attack it takes into consideration in the analyzed approach, (×) means the reverse of X, and (−) means that,
+to the best of our knowledge, information is not supplied in the original resource or other studies. n: The
+total number of worker machines. f : Byzantine workers. d: The model dimension.
+
+ Approach              Time    com-     Condition    on      Gaussian Omniscient Bit-        Gambler Sign-
+                       plexity          Byzantine work-      attack   attack     flip        attack  flipping
+                                        ers number                               attack              attack
+ Krum, Multi-krum      O(n2 d)          n > 2f + 2           X        X          ×           ×       ×
+ GBT-SGD(GeoMed)       O(ndlog 3 1/ε)   n > 2f               X        X          X           X       ×
+ GBT-SGD(MarMed)       O(dnlogn)        n > 2f               X        X          X           X       ×
+ GBT-SGD(MeaMed)       O(dn)            n > 2f               X        X          X           X       ×
+ Phocas and Trmean     O(dn)            n > 2f               X        X          X           X       ×
+ Zeno                  O(nd)            unbounded number     ×        X          ×           ×       X
+ RSA                   −                unbounded number     ×        ×          ×           ×       X
+ SIGNSGD               −                n > 2f               X        ×          ×           ×       ×
+ Trimmed mean          O(dnlogn)        n > 2f               X        X          ×           ×       ×
+ FABA                  −                f.n, f < 0.5         X        ×          ×           ×       ×
+
+
+
+
+                                                     24
+   2. Byzantine fault tolerance approaches based on coding schemes:
+
+
+       DRACO Chen et al. [44] Present the first work, which deals with Byzantine workers using a spe-
+       cific encoding scheme with redundant gradient calculations. More clearly, DRACO treats the problem
+       of adversarial compute nodes based on coding theory to achieve robust distributed training. DRACO
+       eliminates the adversarial update’s effects by the parameter server; this one uses the redundant gradi-
+       ents evaluated by each compute node. Firstly, the parameter server detects the arbitrarily malicious
+       compute nodes; after that, by the correct nodes shipped the gradient updates, the parameter server
+       recovers the correct gradient average; Hence, DRACO removes the Byzantine values.
+       DRACO applies to many training algorithms (the authors focus on mini-batch SGD) and is robust
+       to adversarial compute nodes. Maintaining the correct update rule, DRACO achieves the theoretical
+       lower bound of redundancy, which is necessary to resist adversaries.
+
+       Weaknesses: This framework’s main limitations include its defense against a few Byzantine workers
+       and the reduced performance of inexact models when updated.
+
+
+       DETOX Rajput et al. [142] present a Byzantine-resilient distributed training framework, DETOX.
+       This framework applies to the parameter server architecture and is based on two steps. Firstly it
+       uses the algorithm’s redundancy to filter the majority of the Byzantine gradients. In the second step,
+       DETOX performs a hierarchical robust aggregation method, where it divides a few groups by par-
+       titioning filtered gradients and aggregating them. After that, and to minimize the remaining traces’
+       effect of the original Byzantine gradients, it uses any robust aggregator to the averaged gradients.
+       DETOX has good scalability, flexibility, and nearly linear complexity. DETOX improves its efficiency
+       and robustness when combined with any previous robust aggregation rule. Also, when compared to
+       the vanilla implementations of Byzantine-robust aggregation, DETOX increases accuracy to 40% in
+       the event of heavy Byzantine attacks.
+
+       Weaknesses: DETOX needs the parameter server as an owner to partition the data among the workers,
+       which breaks the data privacy.
+
+
+       RRR-BFT Gupta and Vaidya [143] proposed two schemes (deterministic and randomized) for guar-
+       anteeing exact fault-tolerance 7 in the parallelized-SGD method. These schemes are based on the
+       "computation efficiency" 8 of a coding scheme, and the authors considered the case where f (< n = 2)
+       of the workers are Byzantine faulty. If Byzantine workers could send failure data to the master, the
+       proposed approach used the reactive redundancy mechanism to identify and isolate this type of worker.
+       In the deterministic scheme:
+
+         (a) The master uses a symbol (fault detection code) at each iteration.
+   7
+      The authors in [143]expressed that despite the presence of Byzantine workers, a parallelized-SGD method has exact fault-
+tolerance if the master asymptotically converges to a minimum point w (w is a minimum point of the average loss evaluated for the
+data points.) exactly.
+    8
+      The computation efficiency of the coding scheme was presented by the ratio of two types of numbers. The first is the gradient’s
+number used for parameter update, and the second is the gradient’s number computed in total by the workers.
+
+
+                                                                25
+    (b) The master used the reactive redundancy mechanism when it detected any fault(s) to correct the
+        faults and identify the Byzantine worker that caused the fault(s).
+
+  In the randomized scheme:
+
+    (a) This scheme is used to improve upon the deterministic scheme’s computation efficiency. Instead
+        of using all iterations, the fault-detection codes used by the master are chosen randomly in the
+        intermittent iterations.
+
+  The main advantage of this work is the exact fault tolerance and favorable computation efficiency. The
+  master can optimize the compromise between the expected calculation efficiency and the parallelized
+  learning algorithm’s convergence rate.
+
+  Weaknesses: RRR-BFT is still susceptible to a single point of failure.
+
+
+3. Byzantine fault tolerance approaches based on Blockchain:
+
+
+  DeepChain Weng et al. [43] proposed DeepChain for privacy-preserving deep learning training to
+  provide auditability and fairness; this approach is a Blockchain-based technology and a decentral-
+  ized mechanism to solve the perturbation problem in the collaborative training process, which the
+  malicious participants cause.
+  Before explaining the DeepChain approach, we provide the DeepChain terms used by the authors as
+  follows:
+
+      • The worker is analogous to Bitcoin miners.
+      • Round describes the process of building a new block.
+      • DeepCoin is a particular type of asset that DeepChain will generate as incentives.
+      • Party is the same entity represented in the traditional distributed deep learning model, with
+        equivalent requirements; however unable to execute the entire training task without assistance
+        due to resource restrictions such as limited compute capacity or restricted data.
+      • Trading is when a party receives her local gradients, and she transmits them to DeepChain using
+        a smart contract called a trading contract. These contracts can be downloaded to process by the
+        worker.
+
+  DeepChain is an incentive mechanism that consists of five components:
+
+      • DeepChain bootstrapping : it comprises two steps, DeepCoin distribution and genesis block
+        generation. Initially, DeepCoins are allocated equally among parties and workers. Following
+        that, each DeepCoin has initial transactions that record ownership statements on a genesis block
+        generated at round 0.
+      • incentive mechanism : it drives participants to participate actively and honestly in collaborative
+        training tasks, intending to reward or penalize participants based on their contribution.
+      • asset statement : as part of her deep learning task, the party needs to state her assets in order to
+        find cooperators and achieve the task.
+
+
+                                                  26
+   • collaborative training : parties with similar deep learning tasks can form a collaborative group
+     based on their stated assets. It is then decided which information is needed to train the deep
+     learning model securely. Gradients are then collected via Trading Contracts, in which parties
+     trade their gradients iteratively through a manager chosen from cooperative parties. All traders
+     encrypt their trading gradients honestly and attach the correct encryption proofs that confirm
+     confidentiality and auditability. Finally, workers process transactions by adding up gradients,
+     which are reported to the Processing Contract, which verifies that the computation results are
+     correct, so that group parameters can be updated. With DeepChain, two security mechanisms
+     aid in enhancing fairness in collaborative training. A trusted time clock mechanism forces oper-
+     ations in a contract to be completed before a particular period. Secondly, there is the secure
+     monetary penalty mechanism, consisting of gradient collection and collaborative decryption
+     functions. DeepChain applies the monetary penalty mechanism, revoking the pre-frozen deposit
+     of dishonest participants and reallocating it to the honest participants. Through this mechanism,
+     dishonest participants’ pre-frozen deposits are revoked and reallocated to honest participants.
+     Fairness can be achieved by not penalizing honest participants that behaved punctually and cor-
+     rectly, and they will be compensated if dishonest participants take part.
+   • consensus protocol : is used to ensure that all participants can make a consensus upon an event.
+DeepChain proves its performance in terms of confidentiality, auditability, and fairness.
+
+Weaknesses: the security challenge should be re-defined if DeepChain expands potential models’
+value to transfer learning.
+
+
+LearningChain Chen et al. [99] discussed privacy and security problems in the linear/ non-linear
+learning models. The authors designed the decentralized SGD algorithm to learn a general predic-
+tive model over the Blockchain and proposed a framework based on Blockchain technology called
+LearningChain. LearningChain is a decentralized, privacy-preserving, and secure machine learning
+system. Explicitly, it consists of three processes. The first one is the Blockchain Initialization; in this
+process, the computing nodes and data holders establish a connection and construct a fully decen-
+tralized peer-to-peer network. The second process is the Local Gradient Computation: based on an
+actual global model and common loss function, the data holders create pseudo-identities and calculate
+the local gradients. In the following, to perturb their local gradients, they use a differential privacy
+scheme. Finally, the messages are broadcast to all compute nodes after the computed local gradients
+are encapsulated with other related information. The third process is the Global Gradient Aggrega-
+tion: finding a solution to a mathematical puzzle is a condition of the computing nodes that compete
+for permission to add a new block to the chain. The aggregation scheme of tolerance to Byzantine
+attacks applies when a compute node wins the game to aggregate the local gradients. Furthermore,
+it calculates the global gradient to update the model parameters w. Finally, the associated informa-
+tion adds a newly created block to the chain. LearningChain can train a global predictive model by
+repetitively performing local gradient computation and global gradient aggregation by participants’
+collaboration in the network while keeping their own data privacy.
+The authors develop a differential mechanism based on privacy to protect each party’s data privacy.
+Moreover, to protect the system and defend against any possible Byzantine attacks, they come up with
+a l-nearest aggregation algorithm. In the implementation phase, the authors prove the LearningChain
+efficiency and effectiveness on Ethereum, also by its extension, LearningChainEx applied to all types
+
+                                                27
+        of Blockchain.
+
+        Weaknesses: LearningChain used the proof-of-work consensus, which requires substantial energy for
+        every transaction. However, the energy efficiency has not been verified.
+
+4.3.2    Synchronous training Byzantine fault tolerance approaches in other machine learning opti-
+         mization methods
+   1. BFT approaches based filtering schemes:
+
+
+        DSML-Adversarial Chen et al. [131] considered the decentralized systems to solve the problem
+        of distributed statistical learning with existing Byzantine attacks. The authors proposed a variant
+        of standard gradient descent based on the geometric median aggregation rule. They addressed the
+        challenges facing federated learning (security, small local datasets versus high model complexity,
+        communication constraints) and proposed their own Byzantine gradient descent method. The latter is
+        executed as follows:
+        The parameter server partitions the set of working machines n into k batches. During each iteration,
+        gradients are grouped in non-superimposed batches to increase the resemblance between Byzantine-
+        free batches and prevent the Byzantine machines’ interruption. After that, it computes the mean of
+        each local received gradient in each batch. Then, it computes the geometric median of the "k" batch
+        means. Finally, it performs the gradient descent update with the aggregated gradient.
+        In addition that DSML-Adversarial can tolerate Byzantine failures; with a small number of local data,
+        it can learn a very complex model and achieve fast exponential convergence.
+
+        Weaknesses: the training data does not distribute equally, the irregular availability of mobile phones,
+        and the algorithm does not adapt to the asynchronous parameter. In addition, federated learning allows
+        users to store their training data locally, giving them control over their data. However, it is necessary
+        to extract this data to train a high-quality model. As a result, the proposed algorithm must specify the
+        minimum confidentiality level sacrificed in the federated learning paradigm.
+
+
+        ByzRDL Yin et al. [144] made a study around the BRDSL (Byzantine-robust distributed statisti-
+        cal learning) algorithms to solve the optimal statistical performance problem. The authors, based on
+        the standard statistical setting of empirical risk minimization (ERM). They proposed three algorithms
+        to simultaneously achieve the Statistical optimality and Communication ef f iciency. Two dis-
+        tributed gradient descent algorithms, where the first one is based on the coordinate-wise median, and
+        the second is based on the coordinate-wise trimmed mean. The latest is the median-based robust algo-
+        rithm, which only needs one communication round. The authors proved the statistical error rates for
+        the three types of population loss functions (strongly convex, non-strongly convex, and non-convex)
+        and the algorithms’ robustness against Byzantine failures. They verified the optimal error rates of the
+        proposed algorithms: Under mild conditions, the median-based GD and Trimmed-mean-based GD
+        achieve the order optimal for strongly convex loss. The median-based one-round algorithm achieves
+        the optimal rate for strongly convex quadratic losses, similarly to the optimal error rate achieved by
+        the robust distributed gradient descent algorithms. When the Byzantine workers are up to half of all
+
+
+                                                       28
+workers, ByzRDL achieves convergence.
+
+Weaknesses: ByzRDL does not converge when the Byzantine workers represent more than half of all
+workers.
+
+
+DGDAlgorithm Cao et al. [54] proposed DGDAlgorithm Robust (Distributed Gradient Descent
+Algorithm Robust), an algorithm to solve the problem of arbitrary Byzantine attackers falsifying data.
+Based on the gradient compute, the DGDAlgorithm tests the data sent by workers. In the first step,
+the algorithm asks the parameter server to select a small set of clean data randomly. Then, a noisy
+gradient is computed at each iteration t by selecting a small dataset. After comparing the receiving
+gradients from the workers with the noisy local gradients, the parameter server accepts the receiving
+gradients if the difference is within a threshold. Despite the presence of Byzantine workers, the au-
+thors proved that the proposed algorithm converged to the optimal value.
+
+Weaknesses: DGDAlgorithm remains inapplicable on the non-convex cost function, vulnerable to
+the single point of failure due to the collection of gradients required on the parameter server. The
+threshold requires a manual adjustment.
+
+
+Securing-DML Su and Xu [116] proposed a secured variant of the classical gradient descent method
+to tolerate the Byzantine workers in distributed/decentralized learning systems. The authors consid-
+ered the full gradient descent method and the d–dimensional model. The proposed method asked each
+non-defective worker to calculate the gradient based on the entire local sample. Then it used the pro-
+posed filtering approach [117] for the problems of robust mean estimation to aggregate the gradients
+reported by the external workers robustly in the distributed statistical learning setting. Iterates and the
+associated gradients are strongly interdependent. However, this interdependence can not be specified
+since Byzantine workers might act arbitrarily [116]. According to the authors, to deal with this un-
+specified dependency, the sample covariance matrix’s gradient concentration should be set uniformly
+at all possible parameters of the model. Charikar et al. [145] derived the same uniform convergence
+concentration of the sample covariance matrix under the assumption of sub-Gaussian gradients. They
+used sub-exponential gradients instead of sub-Gaussian gradients in the simplest linear regression ex-
+ample. Therefore, Su and Xu [116] developed a novel concentration inequality for sample covariance
+matrices of sub-exponential distributions.
+Up to a constant fraction of Byzantine workers can be tolerated by the proposed method with O(logN )
+                                                    n workers)p
+(N : total number of data points distributed across p         communication rounds, and it converges
+to a statistical estimation error on the order of O( f /N + d/N ).
+
+Weaknesses: Securing-DML remains inapplicable to the non-convex cost function.
+
+
+ByzantinePGD Yin et al. [53] developed a ByzantinePGD (Byzantine Perturbed Gradient Descent)
+algorithm to solve the security problems in large-scale distributed learning. These security problems
+may be due to the presence of Byzantine workers with a non-convexity loss function.
+ByzantinePGD is based on the PGD algorithm described in [146] and employs the following strategy
+to combat Byzantine workers:
+
+                                                29
+ (a) It uses the three robust aggregation rules (median [147], trimmed mean, iterative filtering [117],
+     [148], [149]), where the authors present GradAGG and ValueAGG subroutines that collect gra-
+     dients and function values robustly from workers. These subroutines use the terminology of
+     inexact oracle to formalize the guaranteed accuracy.
+ (b) It escapes saddle points by random perturbation in multiple rounds.
+
+The authors proved that ByzantinePGD converges to an approximate local minimizer and escapes the
+saddle points with the existence of the Byzantine machine and the nonconvex function.
+
+Weaknesses: ByzantinePGD is still near-optimal in high-dimensional settings.
+
+
+ByRDiE Yang and Bajwa [150] proposed the Byzantine resilient distributed coordinate descent
+(ByRDiE) algorithm to deal with Byzantine failures in decentralized settings. The authors proposed
+two main contributions, where the algorithmic aspects of ByRDiE are leveraged on two separate lines
+of prior work. The first one, with Byzantine failures, an inexact solution is possible in certain types
+of scalar-valued distributed optimization issues [151], [152]. Second, break down the optimization
+problems of vector-valued into a sequence of scalar-valued problems with coordinate descent algo-
+rithms [16]. This phase represents the proposed work’s first main contribution, and the theoretical
+analysis represents the second main contribution. In particular, ByRDiE divides the empirical risk
+minimization (ERM) problem into P one-dimensional sub-problems using coordinate descent. Then,
+it uses the Byzantine resilient approach presented in [151] to solve each scalar-valued sub-problem.
+The theoretical results ensure the ByRDiE’s ability to minimize the statistical risk in a fully distributed
+environment (decentralized settings). The authors also prove the resilience of ByRDiE to cope with
+Byzantine network failures for distributed convex and non-convex learning tasks.
+
+Weaknesses: ByRDiE still needs to strengthen its results regarding near-safe convergence and deriva-
+tion of explicit convergence rates. Moreover, ByRDiE is still vulnerable to Byzantine attacks and
+requires additional theoretical studies on functions of constant step size and non-convex risk func-
+tions.
+
+
+SVRG-AdversarialML Bulusu et al. [153] adopted the stochastic variance reduced gradient (SVRG)
+optimization method to solve the problem of Byzantine workers in distributed settings. Considering
+n workers and the finite-sum issue in the convex situation, the authors proposed a resilient variation
+of SVRG. If the objective function F is convex with the existing f -fraction of Byzantine workers, the
+proposed method serves to:
+                                                                                   2
+ (a) Firstly, finds an optimal point x within T iterations (T = Õ( γ1 + nγ1 2 + fγ 2 )), with γ denotes the
+     discount factor.
+ (b) Secondly, E[F (x) − F (x∗ )] must be satisfied.
+
+To achieve the SVRG’s resilience, the authors calculate the average of every worker’s intermediate
+gradients over each iteration, as well as the median across all workers.
+
+
+
+
+                                                 30
+The authors proved the convergence of their proposed variant of the SVRG algorithm in the convex
+case and its robustness in adversarial settings (adversarial attacks and reduced variance).
+
+Weaknesses: SVRG-AdversarialML algorithm remains inapplicable in non-convex and strongly con-
+vex cases.
+
+
+DRSL-Byzantine Mirror Descent Ding et al. [154] developed a distributed robust learning algo-
+rithm based on mirror descent [155]. This algorithm solves the distributed statistical learning problem,
+safeguards against adversarial workers, and shares fault information in a high-dimensional learning
+system. DRSL-Byzantine Mirror Descent uses the median aggregation rule to deal against f Byzan-
+tine workers from n workers. The authors defined two different formulations of the sum of the pop-
+ulation BTi and AiT , and described the robust variant of mirror descent to the Byzantine setting as
+follows:
+
+ (a) For each honest worker (i), by the martingale concentration, BTi will concentrate in each it-
+     eration
+     √       t ∈ [T ], on the population sum BT? of the gradient 5t , with an utmost deviation of
+       T.
+ (b) The authors defined a set of workers as Byzantine if they are too far from the mean.
+ (c) With a small deviation in terms of Bti , some Byzantine workers can be hidden.
+ (d) Hence, the authors identified such Byzantine workers by the martingale concentration for AiT .
+     In the case where AiT is too far away from the population sum A?T , the authors consider them
+     Byzantine workers.
+ (e) The last step is to remove the set of Byzantine workers and put the rest in the set Ωt (estimated
+     collection of honest workers at iteration t).
+
+The proposed method is robust √ against √ the Byzantine workers for f ∈ [0.1/2), also it achieves a
+statistical error bound O(1/ nT + f / T ) for T iterations in the convex and smooth objective func-
+tion. This result is similar to the known statistical error for the Byzantine stochastic gradient in the
+Euclidean space framework. The Byzantine mirror descent algorithm depends on the dimension to
+the bound scales with the dual norm of the gradient. In particular, its features depend logarithmically
+on the problem dimension d for probability simplex.
+
+Weaknesses: DRSL-Byzantine Mirror Descent is vulnerable to a single point of failure.
+
+
+MOZI Guo et al. [95] proposed MOZI, a Byzantine fault tolerance algorithm in decentralized
+learning systems. Using a uniform Byzantine-resilient aggregation rule, MOZI allows the honest
+node to train a correct model with an arbitrary number of faulty nodes under powerful Byzantine
+attacks. In each training iteration, the uniform Byzantine-resilient aggregation rule chooses useful
+parameter updates and filters out harmful ones. MOZI detects the Byzantine parameters thanks to
+distance-based and performance-based strategies. These strategies are used to achieve two goals:
+
+ (a) The distance-based strategy seeks to decrease the scope of candidate nodes in order to achieve
+     higher performance.
+
+
+                                               31
+    (b) The performance-based strategy is utilized for lifting all faulty nodes to provide robust Byzantine
+        fault tolerance.
+
+  The authors adopted a distance-based selection phase to counter sophisticated Byzantine attacks that
+  can modify the baseline value. Instead of the mean or median value of received incorrect parameters,
+  each honest node uses its own parameters as the baseline. By comparing each honest node’s estimate
+  to the Euclidean distance of each neighbor node’s estimate, a distance-based strategy is used to select
+  a candidate pool from among the prospective honest nodes. As a result, the quality of chosen nodes
+  was enhanced. In the performance-based selection phase, each honest node tests the chosen parame-
+  ters’ performance using its training samples. Hence, it can alleviate the unreasonable assumption in
+  performance-based strategies of the server’s availability of validation datasets in centralized systems.
+  More specifically, each honest node reuses the training sample as validation data to test the perfor-
+  mance of each estimate. To obtain the final update value, it averages the loss values of the selected
+  estimates that are smaller than its own estimate.
+  The authors proved the strong convergence of MOZI in their theoretical analysis. Experimental re-
+  sults demonstrate that MOZI can handle both sophisticated and simple Byzantine attacks with little
+  computational cost.
+
+  Weaknesses: Mozi is intended only for supervised learning in i.i.d.
+
+
+  Distributed Momentum El-Mhamdi et al. [156] proved the robustness and the advantages of using
+  Momentum on the workers’ side (considering that Momentum is generally used on the side of the
+  server and Byzantine-resilient aggregation rules are not linear) to guarantee "quality gradient".
+  Firstly, Momentum decreases the variance-standard ratio of computing the gradient at the server level
+  and expands the Byzantine resilient aggregation rules; second, its resilience influences distributed
+  SGD. Furthermore, the authors demonstrated that a combination of Momentum (on the worker side)
+  and standard defense mechanisms (KRUM[38], MEDIAN[129], BULYAN [45]) could be sufficient
+  to defend against the two presented attacks in [157], [158].
+
+  Weaknesses: this work still requires further study and analysis of the interplay between the dynamics
+  of the two types of optimization approaches (stale gradients and Momentum).
+
+
+2. BFT approaches based coding schemes:
+
+
+  BRDO based Data Encoding Data et al. [159] studied distributed optimization in the master-
+  worker architecture with the presence of Byzantine adversaries. The authors focused on two iterative
+  algorithms: Proximal Gradient Descent (PGD) and Coordinate Descent (CD). Gradient descent is a
+  special case of both PGD and CD. The first algorithm is used in the data-parallel setting, while the
+  second is used in the model-parallelism setting. The proposed algorithm is based on data encod-
+  ing/decoding where:
+
+    (a) In the data encoding, the algorithm uses the sparse encoding matrices in the data used by the set
+        of worker nodes.
+
+
+                                                  32
+    (b) An efficient decoding scheme using the error correction over real numbers [160] has been de-
+        veloped at the master node to process the workers’ inputs.
+
+  In the case of gradient descent, the developed scheme is used to calculate the correct gradient,
+  and in the case of coordinate descent, it facilitates the calculation at working nodes. The encod-
+  ing scheme extends efficiently to the data streaming model and achieves stochastic gradient descent
+  (SGD) Byzantine-resilient.
+  The algorithm provided by the authors can tolerate an optimal number of corrupt worker nodes. Fur-
+  thermore, it makes no assumptions about the statistical probability distributions of the data or the
+  Byzantine attack models. It can also tolerate up to a third of corrupt worker nodes, with constant
+  overhead for computational, communication, and storage requirements, in contrast to the distributed
+  PGD/CD process, which does not provide any security.
+
+  Weaknesses: Because this method presupposes i.i.d data, it falls short in the scenario of federated
+  learning, when data encoding across several nodes is unfeasible.
+
+3. BFT approaches based Blockchain:
+
+
+  TCLearn Lugan et al. [100] proposed scalable security architectures and Trusted Coalitions for
+  Distributed Learning (TCLearn). TCLearn used suitable encryption and Blockchain mechanisms to
+  protect data privacy, ensure a consistent sequence of iterative learning, and fairly share the learned
+  model across coalition members. In the proposed approach:
+
+    (a) The coalition members shared a CNN model, which was optimized in an iterative sequence.
+    (b) Each coalition member updates the shared model with new batches of local data in a sequential
+        manner.
+    (c) Validated the shared model via a process involving coalition members, then stored on the Blockchain.
+    (d) Blockchain has provided an immutable ledger that allows retrieving each step of the model
+        evolution.
+    (e) The authors proposed a consensus mechanism Federated Byzantine Agreement (FBA). The pro-
+        posed TCLearn relied on FBA to provide an iterative certification procedure for each stage of
+        learning the shared model, control the quality of the updated CNN model, and avoid any inade-
+        quate training to add corrupted increments to the model. As a result, the proposed FBA verified
+        and validated the addition of a new block to the chain, as well as its integrity.
+
+  According to the common rules of the coalition, the authors have developed three methods that corre-
+  spond to three distinct levels of trust:
+
+     • TCLearn-A method: public learned model, in which each coalition member is responsible for
+       ensuring the confidentiality of their own data.
+     • TCLearn-B Method: private learned model, where the coalition’s members trust each other.
+     • TCLearn-C Method: prevent any dishonest behavior from coalition members who do not trust
+       each other.
+
+
+
+                                                33
+The encryption system and off-chain storage used by the proposed TCLearn architectures enable data
+privacy preservation and degradation prevention.
+
+Weaknesses: The proposed approach does not address the costs associated with privacy preservation.
+
+
+SDPP based-Blockchain System Zhao et al. [101] presented a system based on mobile edge com-
+puting, Blockchain technology, and reputation-based crowdsourcing federated learning. The proposed
+solution used federated learning technology to create an intelligent system to assist internet of things
+(IoT) device manufacturers in leveraging customer data. This intelligent system forecasts consumers’
+needs and potential consumption patterns by constructing a machine learning model. Then, the au-
+thors used differential privacy to deal with potential adversaries in federated learning training to pro-
+tect customers’ data. Finally, they take advantage of Blockchain technology to enhance the security
+of model updates.
+The proposed system offers several benefits, including high computing power, confidentiality and au-
+diting, and distributed storage. It protects the privacy of consumers’ data while ensuring the security
+of model updates. It incentivizes users to participate in crowdsourcing tasks, allowing manufacturers
+of IoT smart devices to improve their businesses by forecasting customer consumption behaviors.
+
+Weaknesses: this system requires real-world IoT device manufacturers testing.
+
+
+BlockDeepNet Rathore et al. [102] presented BlockDeepNet, a decentralized extensive data anal-
+ysis approach that blends Blockchain technology and DL to obtain secure collaborative DL in IoT.
+As part of the modern IoT network’s Big Data analysis process, malicious attackers can exploit large
+quantities of data. Therefore, the proposed BlockDeepNet system minimizes the possibility of data
+being negatively manipulated as follows:
+
+   • At the device level, collaborative DL is executed to avoid privacy leaks and obtain adequate data
+     for DL.
+   • To ensure confidentiality and integrity of DL collaboration in the IoT, the authors applied Blockchain
+     technology at the edge server level to aggregate local learning models supported at the device
+     level.
+   • To validate the effectiveness of the proposed approach, the authors develop a prototype model
+     of BlockDeepNet in real-time scenarios.
+
+The BlockDeepNet experimental evaluation proves Big Data analysis tasks’ robustness, security, and
+feasibility in IoT. BlockDeepNet mitigates current issues, such as a single point of failure, IoT device
+privacy leaks, a lack of valuable data for DL, as well as data poisoning attacks. Therefore, Blockchain
+operation for DL in IoT achieves more accuracy while maintaining acceptable latency and computa-
+tional cost.
+
+Weaknesses: BlockDeepNet still faces DL demands for more computing power.
+
+
+
+
+                                               34
+4.3.3   Asynchronous training Byzantine fault tolerance approaches
+Kardam Damaskinos et al. [161] Introduced the Kardam SGD algorithm that tolerates the asynchronous
+Byzantine behavior in ML. this algorithm was based on two essential components (filtering and dampening).
+Resilience is ensured by the filtering component found on the scalar against 1/3 Byzantine workers. This
+filter acts as a self-stabilizer by leveraging the Lipschitzness of cost functions to protect the SGD model
+from adversarial attacks. Using the frequency filter introduced by the authors, the filtering component
+prevents Byzantine workers from keeping honest workers from updating the training model. The dampening
+component is the second, and it bounds the convergence rate using a generic gradient weighting scheme that
+adjusts to stale information.
+     Kardam provides nearly certain convergence despite Byzantine behavior. According to the authors, Kar-
+dam is the first SGD algorithm that tolerates asynchronous distributed Byzantine behavior.
+
+    Weaknesses: Kardam demands a stronger restriction, where it can only deal with the number of Byzan-
+tine workers, which is less than one-third of all workers. Moreover, this is a weak assumption, as Byzan-
+tine workers can make up half of the existent workers in the standard setting. Furthermore, the filtering
+component may suffer in the context of a frequency filter, which is too harsh for asynchronous systems.
+Additionally, in terms of Byzantine resilience’s cost, Kardam induces a slowdown.
+
+DBT-SGD in the Era of Big Data Jin et al. [162] proposed two asynchronous SGD algorithms to tolerate
+an arbitrary number of Byzantine workers. The authors removed the need for a shared parameter server.
+It is assumed that the set of true collaborative workers stores the local model parameter, which may be
+utilized as the basic truth. With the latter, workers may get and filter the shared model parameters from
+other co-workers at any time.
+     The first algorithm corresponds to a known number of Byzantine workers, with an assumed upper-bound
+f of the number of Byzantine workers. To prevent the Byzantine attack, each worker takes an average of
+the parameters of the n − f − 1 model that are closest to the parameter of the honest worker model; lastly,
+a gradient descent update is realized based on this average value.
+     The number of Byzantine workers is unknown in the second algorithm. Firstly, the worker accepts the
+model parameters that result in the lowest empirical risk based on the worker’s evaluation of local training
+samples. Gradient descent update is then performed by averaging the acceptable model parameters.
+     The proposed algorithms effectively against all sorts of Byzantine attacks that have been tested and pro-
+vide convergence.
+
+   Weaknesses: rather than using past information to enhance performance, the proposed algorithms only
+consider current shared information when deciding whether to accept them or not.
+
+Zeno++ Xie et al. [163] proposed Zeno ++, a robust, fully asynchronous procedure based on Zeno’s
+Byzantine-tolerant synchronous SGD algorithm [113]. The authors intend to tolerate Byzantine failures
+on anonymous workers (with the potential for an unlimited number of Byzantine workers). The training
+process is at the heart of this approach. Zeno ++ works to estimate the descent of the loss after applying the
+candidate gradient to the model’s parameters; it scores the received gradients and accepts them based on the
+score. In addition, for efficient computations, a lazy update is proposed.
+    Zeno ++ converges well in non-convex problems, and its empirical results indicate it performs better
+than earlier approaches.
+
+
+                                                     35
+      Weaknesses: Zeno++ is not applicable in many contexts, such as federated learning.
+
+BASGD Yang and Li [164] proposed for Byzantine Learning (BL) a method called Buffered Asyn-
+chronous Stochastic Gradient Descent (BASGD). In asynchronous BL, the server does not have a stored
+training instance. Therefore, BASGD overcomes this problem by introducing the server buffers B (0 <
+B <= n) used in the gradient aggregation phase and updating the parameters. The BASGD method is
+based on two components: buf f er and aggregation f unction.
+    In the Buffer component, the training method in BASGD and ASGD is the same, with the exception of
+a server-side update rule adjustment, as follows:
+
+   1. B buffers (0 < B <= n) are introduced on the server.
+
+   2. When the gradient (g) in the server buffer is received from the worker (s ), the parameter is not
+      instantly updated.
+
+   3. Each buffer b holds the incoming gradient tentatively, where b = s mod B.
+
+   4. The new SGD step can only be executed if all buffers have been modified since the last SGD step.
+
+   5. It is possible that each buffer b have been received more than one gradient between two iterations.
+
+   6. Each buffer stores the average of the gradients received.
+
+   7. An update rule will be applied for each buffer b.
+
+   8. After the update step, all buffers will be reset at the same time.
+
+In the aggregation function component: a more reliable gradient can be aggregated from the B candidate
+gradients of buffers when the server updates a parameter using the right aggregation function. The latter
+takes the average of all candidate gradients but satisfies the authors’ q-Byzantine Robust (q-BR) condition9 .
+    BASGD is more general than synchronous BL methods. It can provide the privacy of asynchronous BL
+because the server does not have a stored training instance. Additionally, BASGD resists the set of attack-
+ers and has the same theoretical convergence rate as vanilla asynchronous SGD (ASGD). Furthermore, it
+can greatly outperform vanilla ASGD and other ABL baselines in case of error or attack on the workers’ part.
+
+    Weaknesses: To validate the BASGD convergence and resilience against attack or error, the authors
+assumed a limited number of Byzantine workers.
+
+ByzSGD El-Mhamdi et al. [165] studied the issue of Byzantine-resilient distributed machine learning
+in a decentralized architecture. They introduced the ByzSGD algorithm, which aims to tolerate Byzantine
+failures on both sides of servers (several replicas of the parameter server) and workers in an asynchronous
+setting. The authors used the synchronous setting to minimize the amount of communicated messages
+required by ByzSGD in order to increase its performance. ByzSGD is based on three significant schemes:
+
+   1. Scatter/Gather scheme: this scheme limits the maximum drift among models, which is due to no
+      communication among servers during the scattering phase. In the gathering phase, honest servers
+      communicate and use a Distributed Median-based Contraction (DMC) module.
+  9
+      For an aggregation function, (q-BR) condition illustrates its Byzantine resilience ability quantitatively.
+
+
+                                                                   36
+   2. Distributed Median Contraction (DMC): DMC uses the median geometric properties in high-dimensional
+      settings to approximate the honest servers’ parameters closer to each other and achieve learning con-
+      vergence. However, ByzSGD still requires many communication messages, which can be decreased
+      using synchronous settings.
+
+   3. Minimum–Diameter Averaging (MDA): to tolerate Byzantine workers, ByzSGD used MDA as a sta-
+      tistically–robust gradient aggregation rule.
+
+    ByzSGD provides an optimal solution to the problem of Byzantine parameter servers (1/3) and Byzan-
+tine workers (1/3) in the asynchronous setting. It also ensures Byzantine resilience without additional com-
+munication rounds, unlike vanilla non-Byzantine alternatives. Additionally, it reduced the number of com-
+munication messages by using the synchronous setting.
+
+   Weaknesses: ByzSGD is still not applied to fully decentralized settings and non-iid data.
+
+ColLearning Agreement El-Mhamdi et al. [166] addressed the Byzantine collaborative learning issue
+without trusting any node while considering genuine Byzantine resilience. This approach is founded on
+asynchronous and heterogeneous settings, considering the general case of non–i.i.d. data. Furthermore, it
+is based on fully decentralized settings, the more general non–convex optimization case, and the standard
+stochastic gradient descent as an applied scheme.
+    According to the authors, the type of agreement known as the averaging agreement is similar to collab-
+orative learning. Each node begins with an initial vector and seeks an approximation approval on a common
+vector, ensuring that it remains within an average constant of the maximum distance between the main
+vectors. The authors provide three asynchronous algorithms to the averaging agreement as follows:
+
+   1. The first solution, Minimum–Diameter Averaging (MDA), needs (n ≥ ou ≥ 6f + 1) to attain the best
+      feasible averaging constant based on the minimum volume ellipsoid asymptotically. Furthermore,
+      MDA’s filtering scheme ensures that no Byzantine input among the chosen vectors exchanged among
+      workers could be arbitrarily bad.
+
+   2. The second technique, Broadcast-based Averaging Agreement, can provide optimal Byzantine re-
+      silience (n ≥ ou ≥ 3f + 1) based on the reliable broadcast, despite the requirement for cryptographic
+      signatures and numerous communication cycles.
+
+   3. The third solution, Iterated Coordinate–wise Trimmed Mean (ICwTM). Unlike the second, ICwTM
+      does not rely on signatures. In standard form algorithms that do not use signatures, it achieves an
+      optimal Byzantine resilience (n ≥ ou ≥ 4f + 1) by using a coordinate-wise trimmed mean.
+
+    Despite the asynchronous setting considered in the proposed technique, the authors occasionally discuss
+the synchronous setting in which they would assume constraints on the communication delays amongst hon-
+est workers and their relative quickness. The Byzantine-resilient averaging agreement algorithm achieves a
+quasi-linear complexity.
+
+    Weaknesses: in ColLearning Agreement, an asymptotically optimal averaging constant remains open.
+It does not study the trade-off between the averaging constant that can be done and the Byzantine nodes’
+number that can be tolerated. Moreover, it has not applied any privacy preservation techniques.
+
+
+
+                                                    37
+4.3.4    Partially Asynchronous training Byzantine fault tolerance approaches
+Norm Filtering and Norm-cap Filtering Gupta and Vaidya [119] introduced algorithms based on de-
+terministic gradient descent to handle the Byzantine fault tolerance problem in distributed linear regression
+in a multi-agent system. The authors considered a system that contained a server and many agents (work-
+ers), which might be non-faulty/faulty agents. Each agent has a fixed amount of data points and responses.
+The server identifies Byzantine agents using norm-based filtering techniques provided by the authors (Norm
+Filtering and Norm-cap Filtering). The proposed techniques can reinforce the distributed gradient descent
+algorithm deterministically when f = n is less than the set threshold values. As a result, the mentioned
+regression problem can be solved.
+    The first algorithm is the Gradient Descent with Norm Filtering: this algorithm runs in two simple steps,
+in which the server begins with an arbitrary estimate of the parameter and iteratively updates it.
+    Step 1: At the actual estimated parameter value, the server aggregates the gradients of all agent costs. It
+sorts them in ascending order of their 2-norms.
+    Step 2: This step starts when the server uses the sum (vector) of the remaining gradients as the update
+direction after filtering the gradients with f largest 2-norms. Hence, the results filtering scheme is called
+norm filtering.
+    The proposed algorithms consider the partially asynchronous system, and no assumption is needed in
+the probability distribution of the data points. Furthermore, the computational overhead for dealing with
+Byzantine faulty agents is log-linear and linear in the number of agents and dimension of data points, re-
+spectively.
+
+      Weaknesses: in the presented approach, only the deterministic gradient descent method was assumed.
+
+
+5      Discussion and future work
+This paper provides the first literature review on BFT in DML. The analysis phase findings show that the
+proposed approaches to dealing with Byzantine faults in DML address several challenging problems; how-
+ever, there are still some drawbacks. Hence, discussing the analytic findings, open issues, and research
+directions are critical to improving the solutions that will be addressed to BFT in DML.
+
+5.1     Discussion
+Analysis and evaluation are drawn in from more than 40 methods. Fig. 11 shows the applicability of the
+Synchronous (Synch) training process with 84% over the Asynchronous (Asynch) training process with
+14% and 2% of the Partially Asynchronous (PAsynch) training process 10 .
+
+5.1.1    Synchronous approaches
+Even though synchronous training involves waiting for slower workers, it has been used by several ap-
+proaches. The latter overcame the Byzantine workers’ problem under two-level settings: centralized and
+decentralized.
+  10
+     The total of the papers we analyzed is 43, divided into synchronous (36 papers), asynchronous (6 papers), and partially asyn-
+chronous (1 paper). We used the triple rule, and the result we got, we rounded it to the unit and got the ratios (84%, 14% and
+2%).
+
+
+
+
+                                                               38
+       Number of analyzed approaches
+                                       40    36
+                                       30
+                                                                       Synchronous
+                                       20
+                                                                                     84 %
+                                       10             6
+                                                                                              2%
+                                                                1                                    Partially Asynchronous
+                                        0                                                   14 %
+
+
+                                            Synch   Asynch   PAsynch                               Asynchronous
+
+
+
+Figure 11: (a) Applicability count (b) Applicability percentage of Byzantine fault tolerance training pro-
+cesses.
+
+
+     Most centralized synchronous approaches rely largely on the assumption that honest workers lead the
+entire group, implying that most workers are non-Byzantine. Such approaches can therefore eliminate out-
+liers.
+     Under centralized synchronous Byzantine fault tolerance, the approaches remain relatively straightfor-
+ward and can easily be implemented. Nevertheless, it is difficult to control the number of Byzantine workers.
+For example, when the number of Byzantine workers exceeds half, the proposed filtering schemes like Krum
+and Multi-Krum [38], [115], DSML-Adversarial [131], ByzRDL [144], ByzantineSGD [112], GBT-SGD
+[129] become ineffective. However, we would like to point out that the synchronous SGD method Zeno
+[113] is proposed for an unlimited number of Byzantine workers.
+     Furthermore, analyzed filtering schemes [38], [115], [118], [131], [139], [144] need redundant data
+points to ensure exact fault tolerance, which may result in increased storage and processing requirements.
+     Two filtering schemes, GBT-SGD and Phocas [129], [130], are the first to realize a generalized Byzantine
+failure with no such constraint in the synchronous SGD.
+     However, the filtering schemes in synchronous training still suffer from other problems, such as a single
+point of failure, which clearly shows in the DGDAlgorithm [54].
+     In DGDAlgorithm, a noisy version of the genuine gradient is computed as long as the parameter server
+can access a small part of the dataset locally. A single point of failure can affect the DGDAlgorithm since
+gradients still have to be collected by a parameter server.
+     Furthermore, unlike ByzRDL, the Gradient Filter CGC [118] makes no assumptions about the probabil-
+ity distribution of the data points. Additionally, at the expense of fault tolerance, Gradient Filter CGC does
+not raise the workers’ computational workload.
+     Most existing filtering schemes use robust aggregation rules such as geometric median and median as
+an alternative to simple averaging aggregation. They are used before averaging in other filtering schemes.
+     In the real world, the geometric median-based methods have the best accuracy performance compared
+to coordinate-wise median-based methods, which are usually worse in practice, and LICM-SGD [138] also
+falls into the coordinate-wise median.
+     In addition, the center of attention in some works is on detecting and removing adversaries and others on
+detecting and rejecting outliers in gradient aggregation based on gradients passed from workers to the server,
+unlike SIGNSGD [132] and Stochastic-Sign SGD [140] based on the sign of the gradient vectors and the
+
+
+                                                                           39
+stochastic sign of the gradient vectors, respectively. These methods used majority voting as a natural way to
+protect against less harmful defects and ensure convergence towards critical points without any guarantees
+on their quality.
+    Moreover, these methods require the data stored in the workers are i.i.d., which is impractical in the
+federated learning setting. The RSA assuming aggregation model may suffer high communication costs, in
+contrast to Stochastic-Sign SGD, which preserves communication efficiency, can deal with heterogeneous
+data distribution and guarantees Byzantine resilience. Unlike RSA [120], which does not rely on i.i.d.
+assumption, it uses model aggregation to find a consensus model and integrate a regularized term with the
+objective function. However, it needs strong convexity.
+    The applicability of the Filtering Schemes (FSs) represents the most existence-based methods by 81%,
+contrary to Coding Schemes (CSs), which are represented by 9%, as shown in Fig. 12.
+      Number of analyzed approaches
+
+
+
+
+                                           35
+                                      30                            Filtering Schemes
+
+
+                                      20                                                81 %
+
+
+
+                                      10                                                          9%
+                                                  4        5                                                Coding Schemes
+                                                                                               12 %
+                                       0
+                                           FSs   CSs   Blockchain                                      Blockchain
+
+
+   Figure 12: (a) Applicability count (b) Applicability percentage of Byzantine fault tolerance schemes.
+
+     DRACO [44] is a coding scheme that guarantees correct gradients recovery by increasing the work-
+ers’ computational workload. Unlike Bulyan [45], which requires heavy computational overhead on the
+parameter server side with 4f + 3 workers, DRACO requires only 2f + 1 workers, making it strongly
+Byzantine-resilient. However, the computation time of DRACO may be many times due to the encod-
+ing and decoding time, accordingly larger than the computation time of ordinary SGD, and the proposed
+method in AGGREGATHOR [133] with the redundant calculations can avoid this overhead. In addition,
+the storage redundancy factor required in DRACO compared to BRDO-based data encoding [159] increases
+linearly with the number of corrupted worker nodes, unlike BRDO-based data encoding, which is constant,
+which results in low compute at the worker node level. The authors in DETOX [142] improve resiliency
+and overhead guarantees by combining a deterministic coding scheme with a robust aggregation rule; also,
+they show that computational efficiency will be enhanced in DRACO at the expense of exact fault tolerance
+when using the gradient filters.
+     The above coding schemes based methods (DRACO, BRDO-based data encoding, DETOX) are so close
+to each other that they use a similar deterministic coding scheme. However, BRDO-based Data encoding
+has a 2n/(n−2f ) storage redundancy factor, in contrast to DRACO, which has a 2f +1 storage redundancy
+factor, and with the corrupt workers’ number increases linearly. As far as we know, RRR-BFT [143] is the
+first proposed method that tolerates Byzantine workers in the context of parallel learning by using the idea
+of reactive redundancy. In addition, RRR-BFT compares the computational efficiency of its deterministic
+coding schemes to DRACO and enhances it using the randomization technique. Furthermore, the server in
+the synchronous setting can improve the computing efficiency by combining the gradient-filter method with
+
+                                                                        40
+the randomized or deterministic coding scheme in RRR-BFT or DETOX, respectively. However, according
+to the authors, when the server employed the gradient filter, it could not identify all of the existing Byzantine
+workers. The most current methods in coding schemes are based on deterministic coding schemes such as
+DRACO, DETOX, and BRDO data encoding. At the same time, RRT-BFT used two types of coding schemes
+(deterministic and randomized).
+     The most proposed centralized synchronous approaches are based on the SGD first-order optimiza-
+tion method. However, other publications, such as Distributed Momentum [156], DRSL-Byzantine Mir-
+ror Descent [154], and SVRG-AdversarialML [153], explore Momentum, Mirror Descent, and SVRG, re-
+spectively. Momentum reduces gradient variation at the server and reinforces Byzantine resilient aggrega-
+tion rules. Mirror Descent is used to secure training data against faulty information sharing. In SVRG-
+AdversarialML, the authors benefit from the advantages of SVRG over SGD to reduce variance and propose
+the first method-based SVRG to fight against Byzantine adversaries in the distributed setting.
+     The main drawback of the discussed synchronous centralized methods is that they keep the training
+convergence and correctness at the expense of useful information. Also, these methods require assumptions
+that are not easy to apply in the federated learning paradigm, such as the need to relocate data points in
+DRACO. Additionally, the i.i.d. assumption is not the case in federated learning, where the computing units
+are heterogeneous, and there are difficulties in generalizing the existing algorithms in the non-i.i.d. setting.
+Furthermore, the existence of heterogeneous workers will certainly be due to the slowness of convergence.
+Finally, synchronizing with federated learning and edge computing offline workers cannot be done most of
+the time.
+     On the other hand, decentralized synchronous methods are recently represented by multi-server pa-
+rameter method as (GuanYu [134], DSML-Adversarial and Securing-DML [116]), without any server as
+(ByRDiE [150], BRIDGE [136] and MOZI [95]) and with Blockchain technology as (DeepChain [43],
+LearningChain [99], TCLearn [100], SDPP based-Blockchain System [101] and BlockDeepNet [102]).
+     To simplify the explanation for the proposed DSML-Adversarial, the authors assume in their article
+that there is only one parameter server, which is why we refer to the presented DSML-Adversarial with
+centralized synchronous methods discussed above. In addition, they show the applicability of their proposed
+method for multi-server parameters through their algorithm description and detailed analysis. GuanYu and
+Securing-DML assume the same decentralized setting as DSML-Adversarial with multi-server parameters.
+In addition, the parameter server architecture used in the centralized setting can be vulnerable to a single
+failure point, as in DGDAlgorithm. So, eliminating the parameter server is necessary to avoid this issue and
+get a fully decentralized setting.
+     In ByRDiE and BRIDGE, the authors assume a fully decentralized setting. ByRDiE applies the trimmed-
+median rule to the coordinate descent optimization algorithm, and BRIDGE applies it to the SGD algorithm.
+Nevertheless, BRIDGE has the best communication cost compared to ByRDiE. However, both remain vul-
+nerable to some Byzantine attacks, in contrast to Mozi, which deals with simple and sophisticated attacks
+with low computation overhead. Likewise, we survey several decentralized methods (DeepChain, Learn-
+ingChain, TCLearn, SDPP-based-Blockchain System, BlockDeepNet) based on Blockchain technology.
+These methods mitigate the challenges in previous works, such as poisoning attacks, single point of failure,
+data privacy, and existing heterogeneous workers as federated learning. Most Blockchain-based methods
+achieve collaborative training and improve security, privacy, and auditability.
+     Through Fig. 11, we notice that 12% of methods used Blockchain technology, which shows that re-
+searchers are slightly using them compared to filtering schemes.
+     In the synchronous settings, the authors can assume that the network is perfect and delivers messages
+within a specific time, which remains relatively simple and easy to be implemented, so we find that most of
+
+
+                                                       41
+the proposed approaches considered the synchronous setting by 84% compared to 14% of the asynchronous
+approaches. Asynchronous settings are more practical and realistic since no network can be assumed to be
+perfect and require more complex implementation.
+
+5.1.2   Asynchronous approaches
+Asynchronous Byzantine learning is more general than synchronous Byzantine learning, which motivates
+authors to change the research direction to the asynchronous setting. In addition, it is necessary for work-
+ers in the synchronous setting with better computing capacity to wait for the struggling workers, leading
+to wasted computing resources. As a result, asynchronous Byzantine learning is more convenient than
+synchronous Byzantine learning, which is another motivation for the authors to propose solutions in asyn-
+chronous settings to solve Byzantine learning problems.
+     Kardam [161] is the first proposed method that tolerates Byzantine learning in the asynchronous dis-
+tributed SGD algorithm. Kardam filters out the outliers using a different filtering scheme method than those
+used in the synchronous approaches. Its filtering scheme is based on the Lipschitzness filter and frequency
+filter. However, Kardam cannot resist malicious attacks due to the weak threat model assumption.
+     The second proposed method to deal with Byzantine attackers in the asynchronous distributed SGD
+algorithm is proposed in DBT-SGD in the Era of Big Data [162]. Nonetheless, the authors proposed two
+different algorithms in a decentralized setting. They avoid the problem of a single point of failure caused by
+the parameter server and repose to the collaborative training among the set of workers. To the best of our
+knowledge, DBT-SGD in the Era of Big Data is the first paper proposed to resolve the Byzantine problems
+in the asynchronous decentralized setting. However, it can also be implemented with centralized settings,
+which makes it vulnerable to a single point of failure.
+     Another work based on the asynchronous setting is Zeno++ [163]. The author in Zeno++ proposes a
+strong threat model compared to the Kardam one; it also proves many advantages, unlike Kardam, which
+needs a majority of honest workers and workers’ bounded staleness. However, Zeno++ stores training data
+on the server for scoring will increase the risk of confidentiality leakage.
+     BASGD [164] uses two essential components (buffer and aggregation function), proving its ability to
+resist error and malicious attack compared to Kardam. Unlike Zeno++, it avoids the problem of storing data
+on the server and preserves privacy in distributed learning.
+     On the other hand, To the best of our knowledge, ByzSGD [165] and ColLearning Agreement [166]
+are the only proposed approaches in the decentralized asynchronous settings with DBT-SGD in the Era of
+Big Data. ByzSGD considers the decentralized parameter server settings and increases the efforts made
+by the centralized synchronous algorithms, as a result tolerating Byzantine servers and Byzantine workers.
+Nevertheless, ColLearning Agreement considers the fully decentralized settings as ByRDiE, BRIDGE, and
+MOZI. However, these methods suppose that the data is i.i.d. and consider only convex optimization. In
+genuine Byzantine environments, the correct models can be influenced by Byzantine workers to distance
+them from each other. In comparison, MOZI assumes that the models do not drift from each other on good
+workers, which is impractical. Moreover, despite the two ByzSGD hypotheses (configuration of decentral-
+ized parameter servers and genuinely Byzantine adversaries) with the assumption that the workers are drawn
+from the homogeneous, i.i.d., this solution is not collaborative like ColLearning Agreement.
+
+5.1.3   Partially asynchronous approaches
+To the best of our knowledge, the partially asynchronous training Byzantine fault tolerance setting is used
+by only one work [119]. It takes advantage of this setting regarding system robustness to bounded delay and
+
+
+                                                     42
+achieves a log-linear and linear computational overhead.
+    The distribution of the applicability of the Byzantine fault tolerance training processes and settings by
+discussed methods is provided in Fig. 13.
+       Number of analyzed approaches
+
+
+                                                                         Synch Centralized
+                                            25
+
+                                       20                                                    58 %
+
+
+                                                 11                                                            PAsynch Centralized
+                                       10                                                              2%
+                                                                                                       7%
+                                                      3 3
+                                                                1 0                                   7%
+                                                                                                               Asynch Decentralized
+                                        0
+                                                                                               26 %
+                                                                                                            Asynch Centralized
+                                            Synch     Asynch PAsynch
+                                             Centralized Decentralized     Synch Decentralized
+
+
+Figure 13: (a) Applicability count (b) Applicability percentage of Byzantine fault tolerance training pro-
+cesses and settings.
+
+    Despite the fact that Byzantine fault tolerance approaches are extensively used, research continues. The
+ongoing advancements in distributed machine learning, particularly federated learning, and the integration
+with other techniques, such as IoT or fog computing, increase systems’ complexity and the probability of
+failure. As a result, the area of study on Byzantine fault tolerance strategies in distributed machine learning
+will be expanded.
+    The BFT field aims to preserve the system’s continuity and dependability during arbitrary behavior.
+BFT is extremely important as it keeps the system operating even if certain components fail. Many machine
+learning algorithms have an objective function that expresses their goal. Commonly, the learning algorithm
+minimizes the objective function to optimize the model. For example, a low error in the case of classifying
+customer satisfaction score in e-commerce into positive or negative, or incoming messages in the mail into
+legitimate or spam. The training process is terminated when a near-optimal/optimal solution is identified, or
+the model is converged. Byzantine refers to the malicious nodes (workers/servers) and their (sent/update)
+gradients. For example, the Byzantine workers lead the objective function to converge to ineffective models
+and preclude the distributed algorithm process from converging to a satisfactory state. The latter is the
+state that accomplishes an accuracy with Byzantine workers equivalent to the one reached without any
+Byzantine workers. Several BFT solutions in DML have achieved good results in terms of convergence,
+time complexity, and accuracy.
+    A summary of analysis methods under several metrics (type of scheme, type of optimization method,
+centralized and decentralized settings) are given in Table 4, Table 5, Table 6, and Table 7. We point out that
+( • ) means applicable, (N.A) means not applicable, and (−) indicates that, to the best of our knowledge,
+information is not supplied in the original resource or other studies.
+
+
+
+
+                                                                            43
+          Table 4: Summarizing different Synchronous Byzantine fault tolerance approaches.
+
+Approach                         Filtering scheme       Coding scheme        Blockchain   Optimization method
+DeepChain                               N.A                   N.A                    •           SGD
+Krum, Multi-Krum                         •                    N.A                   N.A          SGD
+DSML-Adversarial                         •                    N.A                   N.A           GD
+ByzRDL                                   •                    N.A                   N.A           GD
+ByzantineSGD                             •                    N.A                   N.A          SGD
+GBT-SGD                                  •                    N.A                   N.A          SGD
+DGDAlgorithm                             •                    N.A                   N.A           GD
+Securing-DML                             •                    N.A                   N.A           GD
+Tremean and Phocas                       •                    N.A                   N.A          SGD
+DRACOa                                  N.A                    •                    N.A     Mini-batch SGD
+Bulyan                                   •                    N.A                   N.A          SGD
+ByzantinePGDb                            •                    N.A                   N.A       GD, PGD
+Zeno                                     •                    N.A                   N.A          SGD
+LearningChain                           N.A                   N.A                    •           SGDc
+RSA                                      •                    N.A                   N.A          SGD
+signSGD                                  •                    N.A                   N.A          SGD
+BRDO based Data En-                     N.A                    •                    N.A      PGD and CD
+codingd
+AGGREGATHOR                              •                    N.A                   N.A          SGD
+GuanYu                                   •                    N.A                   N.A          SGD
+Trimmed mean                             •                    N.A                   N.A          SGD
+TCLearn                                 N.A                   N.A                    •           GD
+SDPP based-Blockchain                   N.A                   N.A                    •            −
+System
+ByRDiE                                   •                    N.A                   N.A   Coordinate Descent
+BlockDeepNet                            N.A                   N.A                    •           GD
+FABA                                     •                    N.A                   N.A         SGD
+BRIDGE                                   •                    N.A                   N.A         SGD
+LICM-SGD                                 •                    N.A                   N.A         SGD
+Gradient-Filter CGC                      •                    N.A                   N.A         SGD
+SVRG-AdversarialML                       •                    N.A                   N.A        SVRG
+LIUBEI                                   •                    N.A                   N.A         SGD
+DRSL-Byzantine Mirror                    •                    N.A                   N.A    Mirror Descent
+Descent
+DETOX                                    •                     •                    N.A     Mini-batch SGD
+RRR-BFT                                 N.A                    •                    N.A          SGD
+MOZI                                     •                    N.A                   N.A           −
+Stochastic-Sign SGD                      •                    N.A                   N.A          SGD
+Distributed Momentum                     •                    N.A                   N.A      Momentum
+
+
+
+a
+  applicable also to any first order method.
+b
+  PGD:Perturbed Gradient Descent
+c
+  LearningChainEx applied to any gradient descent based machine learning systems.
+d
+  PGD: Proximal Gradient Descent, CD: Coordinate Descent44
+            Table 5: Summarizing different Asynchronous Byzantine fault tolerance approaches
+
+ Approach                     Filtering scheme   Coding scheme         Blockchain    Optimization
+                                                                                     method
+ Kardam                               •          N.A                      N.A        SGD
+ DBT-SGD in the Era of                •          N.A                      N.A        SGD
+ Big Data
+ Zeno++                               •          N.A                      N.A        SGD
+ BASGD                                •          N.A                      N.A        SGD
+ ByzSGD                               •          N.A                      N.A        SGD
+ ColLearning Agreement                •          N.A                      N.A        SGD
+
+
+
+
+        Table 6: Summarizing different Partially Asynchronous Byzantine fault tolerance approaches
+
+      Approach             Filtering scheme   Coding scheme        Blockchain    Optimization
+                                                                                 method
+      Norm Filtering and          •           N.A                      N.A       GD
+      Norm-cap Filtering
+
+
+
+
+5.2    Potential future direction
+Based on the discussion above and for future research, the following directions areas are recommended:
+   1. The most used optimization methods for the BFT problem in DML belong to the first-order optimiza-
+      tion methods. These methods achieved important results, and some challenges remain unresolved,
+      such as high computational complexity and data privacy. Second-order methods are an interesting
+      family optimization method that may produce more effective outcomes than first-order methods.
+   2. SGD is the popular method used in the BFT problem in DML, while it presents challenges that have
+      led to its improvement through proposed variants like (Adagrad, Adadelta, RMSprop ... etc.). That
+      implies that the existing BFT approaches in DML with SGD may be improved using these variants
+      instead of the SGD method. As a result, it is interesting coming up with new solutions with these
+      variants to create a more robust, reliable, and secure DML.
+   3. Most of the analyzed approaches are based on synchronous/asynchronous training processes in cen-
+      tralized/decentralized settings (fewer approaches in the asynchronous). Overdone asynchronism can
+      be hurtful to the convergence of some algorithms [167], and synchronization cannot be done most
+      of the time (case of federated learning). It would be exciting to enrich the results obtained by the
+      analyzed approaches using other training processes, such as (semi-synchronous or partially asyn-
+      chronous). In other words, exploring existing training processes can be used to avoid some problems
+      in synchronous/asynchronous training processes.
+
+                                                    45
+Table 7: Summarizing different Centralized/Decentralized Byzantine fault tolerance approaches
+
+Training process           Centralized                       Decentralized
+Synchronous                Krum and Multi-Krum [38],         DeepChain     [43],   DSML-
+                           [115], ByzRDL[144], Byzan-        Adversarial[131],    Securing-
+                           tineSGD [112],     GBT-SGD        DML [116], GuanYu [134],
+                           [129], DGDAlgorithm [54],         ByRDiE [150], BRIDGE [136],
+                           Phocas [130], DRACO [44],         MOZI [95], LearningChain
+                           Bulyan [45], ByzantinePGD         [99], TCLearn [100], SDPP
+                           [53], Zeno [113], RSA [120],      based-Blockchain System [101],
+                           SIGNSGD [132], BRDO based         BlockDeepNet [102]
+                           Data Encoding [159], AG-
+                           GREGATHOR [133], Trimmed
+                           mean [114], FABA [135],
+                           LICM-SGD [138], Gradient
+                           Filter CGC [118], SVRG-
+                           AdversarialML [153], LIUBEI
+                           [139], DRSL-Byzantine Mirror
+                           Descent [154], DETOX [142],
+                           RRR-BFT [143], Stochastic-
+                           Sign SGD [140], Distributed
+                           Momentum [156]
+
+Asynchronous               Kardam [161], Zeno++ [163],       DBT-SGD in the Era of Big
+                           BASGD [164]                       Data [162], ByzSGD [165], Col-
+                                                             Learning Agreement [166]
+
+Partially Asynchronous     Norm Filtering and Norm-cap       N.A
+                           Filtering[119]
+
+
+
+
+                                             46
+    4. The widely used IoT means more devices, more data, and more requirements for storing, transmit-
+       ting, and processing that data, as well as keeping it secure. The emergence of new paradigms (IoT,
+       big data, edge computing, etc.) implicates several challenges, including ensuring the same or better
+       results regardless of scale participant number and ideally decreasing cost communication. Blockchain
+       technology showed promising results in the BFT problem in DML concerning data confidentiality
+       and ensuring trusted collaborative model training(considering that Blockchain was used sparingly).
+       Thus, Blockchain is an interesting technology for exploring new solutions to open problems in cur-
+       rent paradigms.
+
+    The possibilities of the research area are summarized in Fig. 14.
+
+
+6    Conclusion
+The Byzantine fault tolerance of a distributed machine learning system is a characteristic that makes the sys-
+tem more reliable. Preventing the model training convergence by Byzantine workers in distributed machine
+learning systems is a significant issue. The first-order optimization methods are improved to resolve this
+type of problem. In this paper, we provided a general survey of recent Byzantine fault tolerance approaches,
+which have been discussed, and the following conclusions have been made:
+
+    • In most analyzed works, synchronous settings are favored over asynchronous ones and centralized
+      settings over decentralized ones.
+
+    • The filtering scheme is used more frequently than the coding scheme and Blockchain technology in
+      the studied works.
+
+    • In spite of the limited number of Blockchain-based approaches proposed these approaches have
+      achieved several important outcomes (avoiding a single point of failure, achieving collaborative learn-
+      ing and data privacy, and preventing poisoning attacks) compared to other schemes. Blockchain
+      can enhance previous findings and broaden its applicability in many settings by combining multiple
+      schemes.
+
+    • Developing a resilient distributed algorithm in DML can be difficult when nodes fail, or specific
+      nodes behave adversarially; hence, the issue of BFT in DML has grown in importance. Mainly, we
+      discussed that handling this challenging problem requires dealing with node failures, heterogeneous
+      nodes, malicious attackers, topology settings, and communication issues. In addition, it is necessary to
+      consider DML progress, such as federated learning to deal with the above difficulties. The increased
+      data collection and technological advancements have made federated learning an increasingly popular
+      concept in recent years. However, a substantial number of participating nodes with multiple data
+      sources makes federated learning vulnerable to adversaries [168]. Moreover, nodes participating in
+      federated learning may be unstable because they typically rely on weaker communication mediums
+      and battery-powered computers, which tend to fail more often and drop out[169]. As a result, a
+      Byzantine fault tolerance in federated learning complements this survey and represents our future
+      work.
+
+    This paper includes a comparative study of the discussed approaches and shows possible future direc-
+tions for research in the context of Byzantine fault tolerance in distributed machine learning systems.
+
+
+
+                                                     47
+                                                             Semi-synchronous
+
+
+                                           Asynchronous
+                                                                                Partially asynchronous
+
+
+
+                                          Synchronous                                                              Centralized
+                                                                 Training
+                                                                 process
+        Computational complexity
+
+                                                                                                Training
+  Convergence                                                                                   topology
+                                                                                                                        Decentralized
+                                     SGD
+  Data privacy
+                                                                    Research area
+                                                                      of BFT in
+      Byzantine attacks                                                 DML
+                                                                                                            Filtering scheme
+                            First-order
+
+                                                 Optimization
+                 Second-order                     methods                                     Techniques
+                                                                                                                  Coding scheme
+                                                                      Grid search
+           Coordinate descent
+
+                                             Random search                                                 Blockchain
+
+
+          Markov-Chain Monte-Carlo                 Bayesian hyperparameter optimization
+
+
+Figure 14: Mind map of the BFT research area in DML. The mind map depicts the different optimization
+method families that can be used: existing techniques that may be developing (such as filtering scheme,
+coding scheme and Blockchain), training topologies (as centralized and decentralized), training processes
+that can be combined in various ways, and existing problems in SGD, the most commonly used optimization
+method in DML, to propose more effective solutions.
+
+
+
+
+                                                                        48
+Acknowledgments
+The authors would like to thank Yuan Yin from Sorbonne University, CNRS, ISIR, F-75005 Paris, France,
+for insightful remarks and helpful input. The authors would also like to thank Professor Kamal Eddine
+Melkemi from the Department of Computer Science at Batna 2 University for useful discussion on machine
+learning and deep learning.
+
+
+References
+  [1]   G. Panchal, A. Ganatra, P. Shah, and D. Panchal, “Determination of over-learning and over-fitting
+        problem in back propagation neural network,” International Journal on Soft Computing, vol. 2,
+        no. 2, pp. 40–51, 2011.
+  [2]   Z. Yang, Y. Zhang, J. Yu, J. Cai, and J. Luo, “End-to-end multi-modal multi-task vehicle control
+        for self-driving cars with visual perceptions,” in 2018 24th International Conference on Pattern
+        Recognition (ICPR), IEEE, 2018, pp. 2289–2294.
+  [3]   H. Leopold, H. van der Aa, and H. A. Reijers, “Identifying candidate tasks for robotic process
+        automation in textual process descriptions,” in Enterprise, business-process and information systems
+        modeling, Springer, 2018, pp. 67–81.
+  [4]   I. Raicu, I. Foster, A. Szalay, and G. Turcu, “Astroportal: A science gateway for large-scale astron-
+        omy data analysis,” in Teragrid conference, 2006, pp. 12–15.
+  [5]   J. Verbraeken, M. Wolting, J. Katzy, J. Kloppenburg, T. Verbelen, and J. S. Rellermeyer, “A survey
+        on distributed machine learning,” ACM Computing Surveys (CSUR), vol. 53, no. 2, pp. 1–33, 2020.
+  [6]   Statista, Amount of data created, consumed, and stored 2010-2025, May 2022. [Online]. Avail-
+        able: https : / / www . statista . com / statistics / 871513 / worldwide - data -
+        created/.
+  [7]   R. Bekkerman, M. Bilenko, and J. Langford, Scaling up machine learning: Parallel and distributed
+        approaches. Cambridge University Press, 2011.
+  [8]   M. Harris. (Dec. 2020). “Inside pascal: Nvidia’s newest computing platform,” [Online]. Available:
+        https://developer.nvidia.com/blog/inside-pascal/.
+  [9]   I. (IBTA). (Dec. 2019). “Infiniband - a low-latency, high-bandwidth interconnect,” [Online]. Avail-
+        able: https://www.infinibandta.org/about-infiniband/.
+ [10]   N. Corporation. (Dec. 2021). “Gpudirect, enhancing data movement and access for gpus,” [Online].
+        Available: https://developer.nvidia.com/gpudirect.
+ [11]   O. Chapelle, B. Scholkopf, and A. Zien, “Semi-supervised learning (chapelle, o. et al., eds.; 2006)[book
+        reviews],” IEEE Transactions on Neural Networks, vol. 20, no. 3, pp. 542–542, 2009.
+ [12]   T. Ben-Nun and T. Hoefler, “Demystifying parallel and distributed deep learning: An in-depth con-
+        currency analysis,” ACM Computing Surveys (CSUR), vol. 52, no. 4, pp. 1–43, 2019.
+ [13]   H. Robbins and S. Monro, “A stochastic approximation method,” The annals of mathematical statis-
+        tics, pp. 400–407, 1951.
+ [14]   A. Beck, First-order methods in optimization. SIAM, 2017.
+
+
+
+                                                     49
+[15]   L. Bottou, F. E. Curtis, and J. Nocedal, “Optimization methods for large-scale machine learning,”
+       Siam Review, vol. 60, no. 2, pp. 223–311, 2018.
+[16]   S. J. Wright, “Coordinate descent algorithms,” Mathematical Programming, vol. 151, no. 1, pp. 3–
+       34, 2015.
+[17]   S. Brooks, “Markov chain monte carlo method and its application,” Journal of the royal statistical
+       society: series D (the Statistician), vol. 47, no. 1, pp. 69–100, 1998.
+[18]   K. B. Ensor and P. W. Glynn, “Stochastic optimization via grid search,” Lectures in Applied Mathematics-
+       American Mathematical Society, vol. 33, pp. 89–100, 1997.
+[19]   J. Bergstra and Y. Bengio, “Random search for hyper-parameter optimization,” The Journal of Ma-
+       chine Learning Research, vol. 13, no. 1, pp. 281–305, 2012.
+[20]   B. Shahriari, K. Swersky, Z. Wang, R. P. Adams, and N. De Freitas, “Taking the human out of the
+       loop: A review of bayesian optimization,” Proceedings of the IEEE, vol. 104, no. 1, pp. 148–175,
+       2015.
+[21]   S. Boyd, L. Xiao, and A. Mutapcic, “Subgradient methods,” lecture notes of EE392o, Stanford Uni-
+       versity, Autumn Quarter, vol. 2004, pp. 2004–2005, 2003.
+[22]   D. Maclaurin, D. Duvenaud, and R. Adams, “Gradient-based hyperparameter optimization through
+       reversible learning,” in International Conference on Machine Learning, 2015, pp. 2113–2122.
+[23]   O. Sagi and L. Rokach, “Ensemble learning: A survey,” Wiley Interdisciplinary Reviews: Data Min-
+       ing and Knowledge Discovery, vol. 8, no. 4, e1249, 2018.
+[24]   Y. Freund and R. E. Schapire, “A decision-theoretic generalization of on-line learning and an appli-
+       cation to boosting,” Journal of computer and system sciences, vol. 55, no. 1, pp. 119–139, 1997.
+[25]   S. Shi, Q. Wang, and X. Chu, “Performance modeling and evaluation of distributed deep learning
+       frameworks on gpus,” in 2018 IEEE 16th Intl Conf on Dependable, Autonomic and Secure Comput-
+       ing, 16th Intl Conf on Pervasive Intelligence and Computing, 4th Intl Conf on Big Data Intelligence
+       and Computing and Cyber Science and Technology Congress (DASC/PiCom/DataCom/CyberSciTech),
+       IEEE, 2018, pp. 949–957.
+[26]   E. P. Xing, Q. Ho, P. Xie, and D. Wei, “Strategies and principles of distributed machine learning on
+       big data,” Engineering, vol. 2, no. 2, pp. 179–195, 2016.
+[27]   K. Hsieh, A. Harlap, N. Vijaykumar, D. Konomis, G. R. Ganger, P. B. Gibbons, and O. Mutlu,
+       “Gaia: Geo-distributed machine learning approaching {lan} speeds,” in 14th {USENIX} Symposium
+       on Networked Systems Design and Implementation ({NSDI} 17), 2017, pp. 629–647.
+[28]   G. F. Coulouris, J. Dollimore, and T. Kindberg, Distributed systems: concepts and design. pearson
+       education, 2005.
+[29]   W. Ahmed and Y. W. Wu, “A survey on reliability in distributed systems,” Journal of Computer and
+       System Sciences, vol. 79, no. 8, pp. 1243–1255, 2013.
+[30]   P. Jalote, Fault tolerance in distributed systems. Prentice-Hall, Inc., 1994.
+[31]   L. LAMPORT, R. SHOSTAK, and M. PEASE, “The byzantine generals problem,” ACM Transac-
+       tions on Programming Languages and Systems, vol. 4, no. 3, pp. 382–401, 1982.
+[32]   A. Mostéfaoui, H. Moumen, and M. Raynal, “Randomized k-set agreement in crash-prone and
+       byzantine asynchronous systems,” Theoretical Computer Science, vol. 709, pp. 80–97, 2018.
+
+                                                     50
+[33]   M. Pease, R. Shostak, and L. Lamport, “Reaching agreement in the presence of faults,” Journal of
+       the ACM (JACM), vol. 27, no. 2, pp. 228–234, 1980.
+[34]   M. Raynal, “Fault-tolerant agreement in synchronous message-passing systems,” Synthesis Lectures
+       on Distributed Computing Theory, vol. 1, no. 1, pp. 1–189, 2010.
+[35]   H. Attiya and J. Welch, Distributed computing: fundamentals, simulations, and advanced topics.
+       John Wiley & Sons, 2004, vol. 19.
+[36]   N. A. Lynch, Distributed algorithms. Elsevier, 1996.
+[37]   M. Raynal, Concurrent programming: algorithms, principles, and foundations. Springer Science &
+       Business Media, 2012.
+[38]   P. Blanchard, R. Guerraoui, J. Stainer, et al., “Machine learning with adversaries: Byzantine tolerant
+       gradient descent,” in Advances in Neural Information Processing Systems, 2017, pp. 119–129.
+[39]   C. Szegedy, W. Zaremba, I. Sutskever, J. Bruna, D. Erhan, I. Goodfellow, and R. Fergus, “Intriguing
+       properties of neural networks,” in 2nd International Conference on Learning Representations, ICLR
+       2014, 2014.
+[40]   X. Yuan, P. He, Q. Zhu, and X. Li, “Adversarial examples: Attacks and defenses for deep learning,”
+       IEEE transactions on neural networks and learning systems, vol. 30, no. 9, pp. 2805–2824, 2019.
+[41]   B. Wang, J. Gao, and Y. Qi, “A theoretical framework for robustness of (deep) classifiers against
+       adversarial examples,” arXiv preprint arXiv:1612.00334, 2016.
+[42]   Y. Guo, Q. Li, and H. Chen, “Backpropagating linearly improves transferability of adversarial
+       examples,” in Advances in Neural Information Processing Systems, H. Larochelle, M. Ranzato,
+       R. Hadsell, M. F. Balcan, and H. Lin, Eds., vol. 33, Curran Associates, Inc., 2020, pp. 85–95.
+       [Online]. Available: https : / / proceedings . neurips . cc / paper / 2020 / file /
+       00e26af6ac3b1c1c49d7c3d79c60d000-Paper.pdf.
+[43]   J. Weng, J. Weng, J. Zhang, M. Li, Y. Zhang, and W. Luo, “Deepchain: Auditable and privacy-
+       preserving deep learning with blockchain-based incentive,” IEEE Transactions on Dependable and
+       Secure Computing, 2019.
+[44]   L. Chen, H. Wang, Z. Charles, and D. Papailiopoulos, “Draco: Byzantine-resilient distributed train-
+       ing via redundant gradients,” in International Conference on Machine Learning, PMLR, 2018,
+       pp. 903–912.
+[45]   E. M. El Mhamdi, R. Guerraoui, and S. L. A. Rouault, “The hidden vulnerability of distributed
+       learning in byzantium,” in International Conference on Machine Learning, 2018.
+[46]   L. Melis, C. Song, E. De Cristofaro, and V. Shmatikov, “Exploiting unintended feature leakage
+       in collaborative learning,” in 2019 IEEE Symposium on Security and Privacy (SP), IEEE, 2019,
+       pp. 691–706.
+[47]   B. Hitaj, G. Ateniese, and F. Perez-Cruz, “Deep models under the gan: Information leakage from
+       collaborative deep learning,” in Proceedings of the 2017 ACM SIGSAC Conference on Computer
+       and Communications Security, 2017, pp. 603–618.
+[48]   M. Nasr, R. Shokri, and A. Houmansadr, “Comprehensive privacy analysis of deep learning: Passive
+       and active white-box inference attacks against centralized and federated learning,” in 2019 IEEE
+       symposium on security and privacy (SP), IEEE, 2019, pp. 739–753.
+
+
+                                                    51
+[49]   S. Gupta, W. Zhang, and F. Wang, “Model accuracy and runtime tradeoff in distributed deep learn-
+       ing: A systematic study,” in 2016 IEEE 16th International Conference on Data Mining (ICDM),
+       IEEE, 2016, pp. 171–180.
+[50]   T. Chilimbi, Y. Suzue, J. Apacible, and K. Kalyanaraman, “Project adam: Building an efficient
+       and scalable deep learning training system,” in 11th {USENIX} Symposium on Operating Systems
+       Design and Implementation ({OSDI} 14), 2014, pp. 571–582.
+[51]   C. Song, T. Ristenpart, and V. Shmatikov, “Machine learning models that remember too much,”
+       in Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security,
+       2017, pp. 587–601.
+[52]   T. Orekondy, S. J. Oh, Y. Zhang, B. Schiele, and M. Fritz, “Gradient-leaks: Understanding and
+       controlling deanonymization in federated learning,” arXiv preprint arXiv:1805.05838, 2018.
+[53]   D. Yin, Y. Chen, R. Kannan, and P. Bartlett, “Defending against saddle point attack in byzantine-
+       robust distributed learning,” in International Conference on Machine Learning, PMLR, 2019, pp. 7074–
+       7084.
+[54]   X. Cao and L. Lai, “Distributed gradient descent algorithm robust to an arbitrary number of byzan-
+       tine attackers,” IEEE Transactions on Signal Processing, vol. 67, no. 22, pp. 5850–5864, 2019.
+[55]   Z. Yang, A. Gang, and W. U. Bajwa, “Adversary-resilient distributed and decentralized statistical
+       inference and machine learning: An overview of recent advances under the byzantine threat model,”
+       IEEE Signal Processing Magazine, vol. 37, no. 3, pp. 146–159, 2020.
+[56]   H. Iqbal. (Nov. 2018). “Plotneuralnet: Latex code for making neural networks diagrams,” [Online].
+       Available: https://github.com/HarisIqbal88/PlotNeuralNet.
+[57]   R. K. Srivastava, K. Greff, and J. Schmidhuber, “Training very deep networks,” in Advances in
+       neural information processing systems, 2015, pp. 2377–2385.
+[58]   N. Agarwal, A. T. Suresh, F. Yu, S. Kumar, and H. B. McMahan, “Cpsgd: Communication-efficient
+       and differentially-private distributed sgd,” in Proceedings of the 32nd International Conference on
+       Neural Information Processing Systems, 2018, pp. 7575–7586.
+[59]   D. Basu, D. Data, C. Karakus, and S. Diggavi, “Qsparse-local-sgd: Distributed sgd with quantiza-
+       tion, sparsification and local computations,” Advances in Neural Information Processing Systems,
+       vol. 32, 2019.
+[60]   S. Shi, Q. Wang, K. Zhao, Z. Tang, Y. Wang, X. Huang, and X. Chu, “A distributed synchronous
+       sgd algorithm with global top-k sparsification for low bandwidth networks,” in 2019 IEEE 39th
+       International Conference on Distributed Computing Systems (ICDCS), IEEE, 2019, pp. 2238–2247.
+[61]   S. Sun, Z. Cao, H. Zhu, and J. Zhao, “A survey of optimization methods from a machine learning
+       perspective,” IEEE transactions on cybernetics, 2019.
+[62]   B. T. Polyak, “Some methods of speeding up the convergence of iteration methods,” USSR Compu-
+       tational Mathematics and Mathematical Physics, vol. 4, no. 5, pp. 1–17, 1964.
+[63]   N. Qian, “On the momentum term in gradient descent learning algorithms,” Neural networks, vol. 12,
+       no. 1, pp. 145–151, 1999.
+[64]   J. Duchi, E. Hazan, and Y. Singer, “Adaptive subgradient methods for online learning and stochastic
+       optimization,” Journal of machine learning research, vol. 12, no. Jul, pp. 2121–2159, 2011.
+
+
+                                                   52
+[65]   M. D. Zeiler, “Adadelta: An adaptive learning rate method,” arXiv preprint arXiv:1212.5701, 2012.
+[66]   T. Tieleman and G. Hinton, “Lecture 6.5-rmsprop: Divide the gradient by a running average of its
+       recent magnitude,” COURSERA: Neural networks for machine learning, vol. 4, no. 2, pp. 26–31,
+       2012.
+[67]   D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,” arXiv preprint arXiv:1412.6980,
+       2014.
+[68]   T. Dozat, “Incorporating nesterov momentum into adam,” in Proceeding of the ICLR Workshop
+       Track, 2016, pp. 1–4.
+[69]   N. Le Roux, M. Schmidt, and F. Bach, “A stochastic gradient method with an exponential con-
+       vergence rate for finite training sets,” in NIPS’12-26 th Annual Conference on Neural Information
+       Processing Systems (2012), 2012.
+[70]   R. Johnson and T. Zhang, “Accelerating stochastic gradient descent using predictive variance reduc-
+       tion,” in Advances in neural information processing systems, 2013, pp. 315–323.
+[71]   A. Defazio, F. Bach, and S. Lacoste-Julien, “Saga: A fast incremental gradient method with sup-
+       port for non-strongly convex composite objectives,” in Advances in neural information processing
+       systems, 2014, pp. 1646–1654.
+[72]   D. Gabay and B. Mercier, “A dual algorithm for the solution of nonlinear variational problems via
+       finite element approximation,” Computers & mathematics with applications, vol. 2, no. 1, pp. 17–
+       40, 1976.
+[73]   M. Frank and P. Wolfe, “An algorithm for quadratic programming,” Naval research logistics quar-
+       terly, vol. 3, no. 1-2, pp. 95–110, 1956.
+[74]   T. Banavlikar, A. Mahir, M. Budukh, and S. Dhodapkar, “Crop recommendation system using neural
+       networks,” International Research Journal of Engineering and Technology (IRJET), vol. 5, no. 5,
+       pp. 1475–1480, 2018.
+[75]   S. Ruder, “An overview of gradient descent optimization algorithms,” arXiv preprint arXiv:1609.04747,
+       2016.
+[76]   S. Shalev-Shwartz and S. Ben-David, Understanding machine learning: From theory to algorithms.
+       Cambridge university press, 2014.
+[77]   B. C. Cetin, J. W. Burdick, and J. Barhen, “Global descent replaces gradient descent to avoid local
+       minima problem in learning with artificial neural networks,” in IEEE International Conference on
+       Neural Networks, IEEE, 1993, pp. 836–842.
+[78]   B. Kleinberg, Y. Li, and Y. Yuan, “An alternative view: When does sgd escape local minima?” In
+       International Conference on Machine Learning, PMLR, 2018, pp. 2698–2707.
+[79]   J. Dean, G. Corrado, R. Monga, K. Chen, M. Devin, M. Mao, M. Ranzato, A. Senior, P. Tucker, K.
+       Yang, et al., “Large scale distributed deep networks,” in Advances in neural information processing
+       systems, 2012, pp. 1223–1231.
+[80]   N. Ketkar, “Stochastic gradient descent,” in Deep learning with Python, Springer, 2017, pp. 113–
+       132.
+[81]   Y. E. Nesterov, “A method for solving the convex programming problem with convergence rate o
+       (1/kˆ 2),” in Dokl. akad. nauk Sssr, vol. 269, 1983, pp. 543–547.
+
+
+                                                   53
+[82]   T. Johnson, P. Agrawal, H. Gu, and C. Guestrin, “AdaScale SGD: A user-friendly algorithm for
+       distributed training,” in Proceedings of the 37th International Conference on Machine Learning,
+       H. D. III and A. Singh, Eds., ser. Proceedings of Machine Learning Research, vol. 119, PMLR,
+       13–18 Jul 2020, pp. 4911–4920. [Online]. Available: http://proceedings.mlr.press/
+       v119/johnson20a.html.
+[83]   C. Liu and M. Belkin, “Accelerating sgd with momentum for over-parameterized learning,” in In-
+       ternational Conference on Learning Representations, 2019.
+[84]   L. Bottou, “Online learning and stochastic approximations,” On-line learning in neural networks,
+       vol. 17, no. 9, p. 142, 1998.
+[85]   S. Zhang, A. E. Choromanska, and Y. LeCun, “Deep learning with elastic averaging sgd,” in Ad-
+       vances in neural information processing systems, 2015, pp. 685–693.
+[86]   M. Li, L. Zhou, Z. Yang, A. Li, F. Xia, D. G. Andersen, and A. Smola, “Parameter server for
+       distributed machine learning,” in Big Learning NIPS Workshop, vol. 6, 2013, p. 2.
+[87]   J. Chen, X. Pan, R. Monga, S. Bengio, and R. Jozefowicz, “Revisiting distributed synchronous sgd,”
+       arXiv preprint arXiv:1604.00981, 2016.
+[88]   D. Das, S. Avancha, D. Mudigere, K. Vaidynathan, S. Sridharan, D. Kalamkar, B. Kaul, and P.
+       Dubey, “Distributed deep learning using synchronous stochastic gradient descent,” arXiv preprint
+       arXiv:1602.06709, 2016.
+[89]   J. Zhang, H. Tu, Y. Ren, J. Wan, L. Zhou, M. Li, and J. Wang, “An adaptive synchronous parallel
+       strategy for distributed machine learning,” IEEE Access, vol. 6, pp. 19 222–19 230, 2018.
+[90]   X. Zhao, A. An, J. Liu, and B. X. Chen, “Dynamic stale synchronous parallel distributed training
+       for deep learning,” in 2019 IEEE 39th International Conference on Distributed Computing Systems
+       (ICDCS), IEEE, 2019, pp. 1507–1517.
+[91]   X. Lian, W. Zhang, C. Zhang, and J. Liu, “Asynchronous decentralized parallel stochastic gradient
+       descent,” in International Conference on Machine Learning, PMLR, 2018, pp. 3043–3052.
+[92]   S. J. Reddi, A. Hefny, S. Sra, B. Poczos, and A. J. Smola, “On variance reduction in stochastic gra-
+       dient descent and its asynchronous variants,” in Advances in neural information processing systems,
+       2015, pp. 2647–2655.
+[93]   S. Zhang, C. Zhang, Z. You, R. Zheng, and B. Xu, “Asynchronous stochastic gradient descent for
+       dnn training,” in 2013 IEEE International Conference on Acoustics, Speech and Signal Processing,
+       IEEE, 2013, pp. 6660–6663.
+[94]   M. Li, D. G. Andersen, J. W. Park, A. J. Smola, A. Ahmed, V. Josifovski, J. Long, E. J. Shekita,
+       and B.-Y. Su, “Scaling distributed machine learning with the parameter server,” in 11th {USENIX}
+       Symposium on Operating Systems Design and Implementation ({OSDI} 14), 2014, pp. 583–598.
+[95]   S. Guo, T. Zhang, X. Xie, L. Ma, T. Xiang, and Y. Liu, “Towards byzantine-resilient learning in
+       decentralized systems,” arXiv preprint arXiv:2002.08569, 2020.
+[96]   X. Lian, C. Zhang, H. Zhang, C.-J. Hsieh, W. Zhang, and J. Liu, “Can decentralized algorithms out-
+       perform centralized algorithms? a case study for decentralized parallel stochastic gradient descent,”
+       in Advances in Neural Information Processing Systems, 2017, pp. 5330–5340.
+[97]   S. Nakamoto and A. Bitcoin, “A peer-to-peer electronic cash system,” Bitcoin.–URL: https://bitcoin.
+       org/bitcoin. pdf, vol. 4, 2008.
+
+                                                    54
+ [98]   D. Dave, S. Parikh, R. Patel, and N. Doshi, “A survey on blockchain technology and its proposed
+        solutions,” Procedia Computer Science, vol. 160, pp. 740–745, 2019.
+ [99]   X. Chen, J. Ji, C. Luo, W. Liao, and P. Li, “When machine learning meets blockchain: A decentral-
+        ized, privacy-preserving and secure design,” in 2018 IEEE International Conference on Big Data
+        (Big Data), IEEE, 2018, pp. 1178–1187.
+[100]   S. Lugan, P. Desbordes, E. Brion, L. X. R. Tormo, A. Legay, and B. Macq, “Secure architectures
+        implementing trusted coalitions for blockchained distributed learning (tclearn),” IEEE Access, vol. 7,
+        pp. 181 789–181 799, 2019.
+[101]   Y. Zhao, J. Zhao, L. Jiang, R. Tan, and D. Niyato, “Mobile edge computing, blockchain and reputation-
+        based crowdsourcing iot federated learning: A secure, decentralized and privacy-preserving system,”
+        arXiv preprint arXiv:1906.10893, 2019.
+[102]   S. Rathore, Y. Pan, and J. H. Park, “Blockdeepnet: A blockchain-based secure deep learning for iot
+        network,” Sustainability, vol. 11, no. 14, p. 3974, 2019.
+[103]   Z.-H. Zhou and S.-F. Chen, “Evolving fault-tolerant neural networks,” Neural Computing & Appli-
+        cations, vol. 11, no. 3-4, pp. 156–160, 2003.
+[104]   C.-S. Leung and J. P.-F. Sum, “A fault-tolerant regularizer for rbf networks,” IEEE Transactions on
+        Neural Networks, vol. 19, no. 3, pp. 493–507, 2008.
+[105]   D. Simon and H. El-Sherief, “Fault-tolerant training for optimal interpolative nets,” IEEE transac-
+        tions on neural networks, vol. 6, no. 6, pp. 1531–1535, 1995.
+[106]   B. S. Arad and A. El-Amawy, “On fault tolerant training of feedforward neural networks,” Neural
+        Networks, vol. 10, no. 3, pp. 539–553, 1997.
+[107]   A. Qiao, B. Aragam, B. Zhang, and E. Xing, “Fault tolerance in iterative-convergent machine learn-
+        ing,” in International Conference on Machine Learning, PMLR, 2019, pp. 5220–5230.
+[108]   Q. Ho, J. Cipar, H. Cui, S. Lee, J. K. Kim, P. B. Gibbons, G. A. Gibson, G. Ganger, and E. P. Xing,
+        “More effective distributed ml via a stale synchronous parallel parameter server,” in Advances in
+        neural information processing systems, 2013, pp. 1223–1231.
+[109]   M. Li, D. G. Andersen, A. J. Smola, and K. Yu, “Communication efficient distributed machine
+        learning with the parameter server,” in Advances in Neural Information Processing Systems, 2014,
+        pp. 19–27.
+[110]   M. B. Cohen, Y. T. Lee, G. Miller, J. Pachocki, and A. Sidford, “Geometric median in nearly linear
+        time,” in Proceedings of the forty-eighth annual ACM symposium on Theory of Computing, 2016,
+        pp. 9–21.
+[111]   E. M. El Mhamdi, “Robust distributed learning,” EPFL, Tech. Rep., 2020.
+[112]   D. Alistarh, Z. Allen-Zhu, and J. Li, “Byzantine stochastic gradient descent,” in Advances in Neural
+        Information Processing Systems, 2018, pp. 4613–4623.
+[113]   C. Xie, O. Koyejo, and I. Gupta, “Zeno: Byzantine-suspicious stochastic gradient descent,” arXiv
+        preprint arXiv:1805.10032, 2018.
+[114]   W. TianXiang, Z. ZHENG, T. ChangBing, and P. Hao, “Aggregation rules based on stochastic gradi-
+        ent descent in byzantine consensus,” in 2019 IEEE 8th Joint International Information Technology
+        and Artificial Intelligence Conference (ITAIC), IEEE, 2019, pp. 317–324.
+
+
+                                                     55
+[115]   P. Blanchard, E. M. E. Mhamdi, R. Guerraoui, and J. Stainer, “Byzantine-tolerant machine learning,”
+        arXiv preprint arXiv:1703.02757, 2017.
+[116]   L. Su and J. Xu, “Securing distributed machine learning in high dimensions,” arXiv preprint arXiv:1804.10140,
+        2018.
+[117]   J. Steinhardt, M. Charikar, and G. Valiant, “Resilience: A criterion for learning in the presence of
+        arbitrary outliers,” in 9th Innovations in Theoretical Computer Science Conference (ITCS 2018),
+        Schloss Dagstuhl-Leibniz-Zentrum fuer Informatik, 2018.
+[118]   N. Gupta and N. H. Vaidya, “Byzantine fault-tolerant parallelized stochastic gradient descent for
+        linear regression,” in 2019 57th Annual Allerton Conference on Communication, Control, and Com-
+        puting (Allerton), IEEE, 2019, pp. 415–420.
+[119]   ——, “Byzantine fault tolerant distributed linear regression,” arXiv preprint arXiv:1903.08752,
+        2019.
+[120]   L. Li, W. Xu, T. Chen, G. B. Giannakis, and Q. Ling, “Rsa: Byzantine-robust stochastic aggregation
+        methods for distributed learning from heterogeneous datasets,” in Proceedings of the AAAI Confer-
+        ence on Artificial Intelligence, vol. 33, 2019, pp. 1544–1551.
+[121]   M. Zaharia, A. Konwinski, A. D. Joseph, R. H. Katz, and I. Stoica, “Improving mapreduce perfor-
+        mance in heterogeneous environments.,” in Osdi, vol. 8, 2008, p. 7.
+[122]   K. Lee, M. Lam, R. Pedarsani, D. Papailiopoulos, and K. Ramchandran, “Speeding up distributed
+        machine learning using codes,” IEEE Transactions on Information Theory, vol. 64, no. 3, pp. 1514–
+        1529, 2017.
+[123]   R. Tandon, Q. Lei, A. G. Dimakis, and N. Karampatziakis, “Gradient coding: Avoiding stragglers in
+        distributed learning,” in International Conference on Machine Learning, 2017, pp. 3368–3376.
+[124]   N. Raviv, R. Tandon, A. Dimakis, and I. Tamo, “Gradient coding from cyclic mds codes and ex-
+        pander graphs,” in International Conference on Machine Learning, 2018, pp. 4305–4313.
+[125]   S. Dutta, V. Cadambe, and P. Grover, “Short-dot: Computing large linear transforms distributedly
+        using coded short dot products,” in Advances In Neural Information Processing Systems, 2016,
+        pp. 2100–2108.
+[126]   C. Karakus, Y. Sun, S. Diggavi, and W. Yin, “Straggler mitigation in distributed optimization through
+        data encoding,” in Advances in Neural Information Processing Systems, 2017, pp. 5434–5442.
+[127]   Z. Zheng, S. Xie, H. Dai, X. Chen, and H. Wang, “An overview of blockchain technology: Archi-
+        tecture, consensus, and future trends,” in 2017 IEEE international congress on big data (BigData
+        congress), IEEE, 2017, pp. 557–564.
+[128]   S. Nakamoto, “Bitcoin: A peer-to-peer electronic cash system,” Decentralized Business Review,
+        p. 21 260, 2008.
+[129]   C. Xie, O. Koyejo, and I. Gupta, “Generalized byzantine-tolerant sgd,” arXiv preprint arXiv:1802.10116,
+        2018.
+[130]   ——, “Phocas: Dimensional byzantine-resilient stochastic gradient descent,” arXiv preprint arXiv:1805.09682,
+        2018.
+[131]   Y. Chen, L. Su, and J. Xu, “Distributed statistical machine learning in adversarial settings: Byzantine
+        gradient descent,” Proceedings of the ACM on Measurement and Analysis of Computing Systems,
+        vol. 1, no. 2, pp. 1–25, 2017.
+
+                                                      56
+[132]   J. Bernstein, J. Zhao, K. Azizzadenesheli, and A. Anandkumar, “Signsgd with majority vote is com-
+        munication efficient and fault tolerant,” in International Conference on Learning Representations,
+        2018.
+[133]   G. Damaskinos, E. M. El Mhamdi, R. Guerraoui, A. H. A. Guirguis, and S. L. A. Rouault, “Aggre-
+        gathor: Byzantine machine learning via robust gradient aggregation,” in The Conference on Systems
+        and Machine Learning (SysML), 2019, 2019.
+[134]   E.-M. El-Mhamdi, R. Guerraoui, A. Guirguis, and S. Rouault, “Sgd: Decentralized byzantine re-
+        silience,” arXiv preprint arXiv:1905.03853, 2019.
+[135]   Q. Xia, Z. Tao, Z. Hao, and Q. Li, “Faba: An algorithm for fast aggregation against byzantine attacks
+        in distributed neural networks.,” in IJCAI, 2019, pp. 4824–4830.
+[136]   Z. Yang and W. U. Bajwa, “Bridge: Byzantine-resilient decentralized gradient descent,” arXiv preprint
+        arXiv:1908.08098, 2019.
+[137]   A. Nedic and A. Ozdaglar, “Distributed subgradient methods for multi-agent optimization,” IEEE
+        Transactions on Automatic Control, vol. 54, no. 1, pp. 48–61, 2009.
+[138]   H. Yang, X. Zhang, M. Fang, and J. Liu, “Byzantine-resilient stochastic gradient descent for dis-
+        tributed learning: A lipschitz-inspired coordinate-wise median approach,” in 2019 IEEE 58th Con-
+        ference on Decision and Control (CDC), IEEE, 2019, pp. 5832–5837.
+[139]   E. M. E. Mhamdi, R. Guerraoui, and A. Guirguis, “Fast machine learning with byzantine workers
+        and servers,” arXiv preprint arXiv:1911.07537, 2019.
+[140]   R. Jin, Y. Huang, X. He, H. Dai, and T. Wu, “Stochastic-sign sgd for federated learning with theo-
+        retical guarantees,” arXiv preprint arXiv:2002.10940, 2020.
+[141]   B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. A. y Arcas, “Communication-efficient
+        learning of deep networks from decentralized data,” in Artificial intelligence and statistics, PMLR,
+        2017, pp. 1273–1282.
+[142]   S. Rajput, H. Wang, Z. Charles, and D. Papailiopoulos, “Detox: A redundancy-based framework
+        for faster and more robust gradient aggregation,” in Advances in Neural Information Processing
+        Systems, 2019, pp. 10 320–10 330.
+[143]   N. Gupta and N. H. Vaidya, “Randomized reactive redundancy for byzantine fault-tolerance in par-
+        allelized learning,” arXiv preprint arXiv:1912.09528, 2019.
+[144]   D. Yin, Y. Chen, R. Kannan, and P. Bartlett, “Byzantine-robust distributed learning: Towards optimal
+        statistical rates,” in International Conference on Machine Learning, PMLR, 2018, pp. 5650–5659.
+[145]   M. Charikar, J. Steinhardt, and G. Valiant, “Learning from untrusted data,” in Proceedings of the
+        49th Annual ACM SIGACT Symposium on Theory of Computing, 2017, pp. 47–60.
+[146]   C. Jin, R. Ge, P. Netrapalli, S. M. Kakade, and M. I. Jordan, “How to escape saddle points ef-
+        ficiently,” in Proceedings of the 34th International Conference on Machine Learning-Volume 70,
+        JMLR. org, 2017, pp. 1724–1732.
+[147]   A. Kogler and P. Traxler, “Efficient and robust median-of-means algorithms for location and regres-
+        sion,” in 2016 18th International Symposium on Symbolic and Numeric Algorithms for Scientific
+        Computing (SYNASC), IEEE, 2016, pp. 206–213.
+
+
+
+
+                                                     57
+[148]   I. Diakonikolas, G. Kamath, D. Kane, J. Li, A. Moitra, and A. Stewart, “Robust estimators in high-
+        dimensions without the computational intractability,” SIAM Journal on Computing, vol. 48, no. 2,
+        pp. 742–864, 2019.
+[149]   I. Diakonikolas, G. Kamath, D. M. Kane, J. Li, A. Moitra, and A. Stewart, “Being robust (in high
+        dimensions) can be practical,” in Proceedings of the 34th International Conference on Machine
+        Learning-Volume 70, JMLR. org, 2017, pp. 999–1008.
+[150]   Z. Yang and W. U. Bajwa, “Byrdie: Byzantine-resilient distributed coordinate descent for decen-
+        tralized learning,” IEEE Transactions on Signal and Information Processing over Networks, vol. 5,
+        no. 4, pp. 611–627, 2019.
+[151]   L. Su and N. H. Vaidya, “Fault-tolerant distributed optimization (part iv): Constrained optimization
+        with arbitrary directed networks,” arXiv preprint arXiv:1511.01821, 2015.
+[152]   ——, “Fault-tolerant multi-agent optimization: Optimal iterative distributed algorithms,” in Pro-
+        ceedings of the 2016 ACM symposium on principles of distributed computing, 2016, pp. 425–434.
+[153]   S. Bulusu, Q. Li, and P. K. Varshney, “On convex stochastic variance reduced gradient for adver-
+        sarial machine learning,” in 2019 IEEE Global Conference on Signal and Information Processing
+        (GlobalSIP), IEEE, 2019, pp. 1–5.
+[154]   D. Ding, X. Wei, and M. R. Jovanović, “Distributed robust statistical learning: Byzantine mirror
+        descent,” in 2019 IEEE 58th Conference on Decision and Control (CDC), IEEE, 2019, pp. 1822–
+        1827.
+[155]   S. Bubeck, “Convex optimization: Algorithms and complexity,” Foundations and Trends® in Ma-
+        chine Learning, vol. 8, no. 3-4, pp. 231–357, 2015.
+[156]   E.-M. El-Mhamdi, R. Guerraoui, and S. Rouault, “Distributed momentum for byzantine-resilient
+        learning,” arXiv preprint arXiv:2003.00010, 2020.
+[157]   G. Baruch, M. Baruch, and Y. Goldberg, “A little is enough: Circumventing defenses for distributed
+        learning,” in Advances in Neural Information Processing Systems, 2019, pp. 8632–8642.
+[158]   C. Xie, O. Koyejo, and I. Gupta, “Fall of empires: Breaking byzantine-tolerant sgd by inner product
+        manipulation,” in Uncertainty in Artificial Intelligence, PMLR, 2020, pp. 261–270.
+[159]   D. Data, L. Song, and S. Diggavi, “Data encoding for byzantine-resilient distributed optimization,”
+        IEEE Transactions on Information Theory, 2020.
+[160]   E. J. Candes and T. Tao, “Decoding by linear programming,” IEEE transactions on information
+        theory, vol. 51, no. 12, pp. 4203–4215, 2005.
+[161]   G. Damaskinos, R. Guerraoui, R. Patra, M. Taziki, et al., “Asynchronous byzantine machine learning
+        (the case of sgd),” in International Conference on Machine Learning, PMLR, 2018, pp. 1145–1154.
+[162]   R. Jin, X. He, and H. Dai, “Distributed byzantine tolerant stochastic gradient descent in the era
+        of big data,” in ICC 2019-2019 IEEE International Conference on Communications (ICC), IEEE,
+        2019, pp. 1–6.
+[163]   C. Xie, S. Koyejo, and I. Gupta, “Zeno++: Robust fully asynchronous sgd,” in International Con-
+        ference on Machine Learning, PMLR, 2020, pp. 10 495–10 503.
+[164]   Y.-R. Yang and W.-J. Li, “Basgd: Buffered asynchronous sgd for byzantine learning,” arXiv preprint
+        arXiv:2003.00937, 2020.
+
+
+                                                    58
+[165]   E.-M. El-Mhamdi, R. Guerraoui, A. Guirguis, L. N. Hoang, and S. Rouault, “Genuinely distributed
+        byzantine machine learning,” in Proceedings of the 39th Symposium on Principles of Distributed
+        Computing, 2020, pp. 355–364.
+[166]   E.-M. El-Mhamdi, R. Guerraoui, A. Guirguis, L. N. Hoang, and S. Rouault, “Collaborative learning
+        as an agreement problem,” arXiv preprint arXiv:2008.00742, 2020.
+[167]   D. P. Bertsekas and J. N. Tsitsiklis, Parallel and distributed computation: numerical methods. Pren-
+        tice hall Englewood Cliffs, NJ, 1989, vol. 23.
+[168]   S. Liu, N. Gupta, and N. H. Vaidya, “Redundancy in cost functions for byzantine fault-tolerant
+        federated learning,” in Proceedings of the First Workshop on Systems Challenges in Reliable and
+        Secure Federated Learning, 2021, pp. 4–6.
+[169]   P. Kairouz, H. B. McMahan, B. Avent, A. Bellet, M. Bennis, A. N. Bhagoji, K. Bonawitz, Z. Charles,
+        G. Cormode, R. Cummings, et al., “Advances and open problems in federated learning,” Founda-
+        tions and Trends® in Machine Learning, vol. 14, no. 1–2, pp. 1–210, 2021.
+
+
+
+
+                                                    59

@@ -1,0 +1,196 @@
+{
+  "method": "fedprox",
+  "metric_name": "f1",
+  "audit_log_path": "outputs/blockchain/audit_log.json",
+  "original_metrics_path": "outputs/results/fedprox_metrics.json",
+  "tampered_metrics_path": "outputs/blockchain/tampered_metrics_demo.json",
+  "tamper_info": {
+    "tampered_metrics_path": "outputs/blockchain/tampered_metrics_demo.json",
+    "changed_round": 20,
+    "old_metric": 0.7063805759457933,
+    "new_metric": 1.0
+  },
+  "original_check": {
+    "checked_count": 20,
+    "match_count": 20,
+    "mismatch_count": 0,
+    "matches": [
+      {
+        "round": 1,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 2,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 3,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 4,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 5,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 6,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 7,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 8,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 9,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 10,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 11,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 12,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 13,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 14,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 15,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 16,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 17,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 18,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 19,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 20,
+        "client_id": "fedprox_global"
+      }
+    ],
+    "mismatches": []
+  },
+  "tampered_check": {
+    "checked_count": 20,
+    "match_count": 19,
+    "mismatch_count": 1,
+    "matches": [
+      {
+        "round": 1,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 2,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 3,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 4,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 5,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 6,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 7,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 8,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 9,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 10,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 11,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 12,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 13,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 14,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 15,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 16,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 17,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 18,
+        "client_id": "fedprox_global"
+      },
+      {
+        "round": 19,
+        "client_id": "fedprox_global"
+      }
+    ],
+    "mismatches": [
+      {
+        "round": 20,
+        "client_id": "fedprox_global",
+        "problem": "local_record_changed",
+        "local_model_hash": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "chain_model_hash": "0xfd3f4e4fd3990bbbee7933101d5d84356b68711e417b8df9cbb13ba279ba68b5",
+        "local_validation_metric": 10000,
+        "chain_validation_metric": 7064
+      }
+    ]
+  },
+  "conclusion": "tampering_detected"
+}

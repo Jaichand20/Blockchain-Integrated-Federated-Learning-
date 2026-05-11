@@ -1,0 +1,1315 @@
+IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024                                                                                            7339
+
+
+
+
+       Federated Learning for Healthcare Applications
+                                    Ahmad Chaddad , Yihang Wu , and Christian Desrosiers
+
+
+
+   Abstract—Due to the fast advancement of artificial intelligence                sufficient data with complex features that can adequately
+(AI), centralized-based models have become critical for health-                   describe the patient’s symptoms.
+care tasks like in medical image analysis and human behavior                         In addition, with the implementation of rigorous laws, such
+recognition. Although these models exhibit suitable performance,
+they are frequently constrained by privacy concerns. To attenuate                 as the United States Consumer Privacy Bill of Rights and the
+this, a centralized learning strategy cannot be used in cases where               European Commission’s general data protection regulations
+there is a risk of data privacy breach, particularly in healthcare                (GDPRs), which aim to safeguard individuals’ privacy [4],
+centers. Federated learning (FL) is a technique that allows                       AI models are now unable to directly access source data
+for training a global model without sharing data by training                      for training purposes. Instead, they must adhere to strict
+distributed local models and aggregating them. By implementing
+FL throughout the training process, we can obtain a model with                    limitations and regulatory requirements.
+comparable generalization abilities to centralized learning while                    Federated learning (FL), which offers a novel distributed AI
+maintaining data privacy. This survey provides an introduction                    paradigm aimed at addressing concerns related to healthcare
+to the fundamental concepts and categories of FL, highlights                      data privacy and management [5], has emerged as a popular
+the limitations of the centralized healthcare model, and discusses                subject of discussion in recent years [6]. Google first intro-
+how FL can address these constraints. We also provide a detailed
+overview of the healthcare applications using FL models, along                    duced FL in 2015 [7]. Essentially, FL is a distributed AI
+with commonly used evaluation metrics and public data sets. In                    methodology that involves training several local models and
+this context, we have implemented a case study to demonstrate                     aggregating them to derive a global model without the need
+how FL can be applied in the healthcare field. Furthermore, we                    for data sharing.
+outline the key challenges and future trends in FL.                                  FL can be specifically applied in the following situations.
+   Index Terms—Artificial intelligence (AI), data privacy, feder-                    Nonidentically Distributed (non-IID) Data: In the realm
+ated learning (FL), healthcare, medical imaging.                                  of traditional machine learning, it is common practice to
+                                                                                  assume that data is independently and identically distributed
+                                                                                  (IID). However, it is important to note that in the majority
+                          I. I NTRODUCTION                                        of practical scenarios and circumstances, this assumption is
+   N LIGHT of modern artificial intelligence (AI), various                        not met. For instance, each individual client exhibits a unique
+I  state-of-the-art AI techniques, including deep learning (DL)
+and the Internet of Medical Things (IoMT), have made
+                                                                                  set of behaviors, resulting in the collection of biased data that
+                                                                                  may differ from that of other participants [8]. This, in turn,
+their way into the healthcare industry. This leads to improve                     can lead to the emergence of Non-IID or heterogeneous data,
+the diagnosis and treatment of various conditions, such as                        which can pose a challenge for machine learning models.
+COVID-19 [1] and autism spectrum disorder (ASD) [2].                                 Unbalanced Data Distribution: An unbalanced data distri-
+   However, existing intelligent healthcare AI models need to                     bution occurs when certain participants in the training data
+be truly intelligent, and some have been criticized for pro-                      set possess a disproportionate amount of pertinent data. For
+viding ineffective and unsafe treatment recommendations [3].                      example, in a scenario where the training participants include
+Several factors may have caused deficiencies in existing                          both hospitals and individuals, hospitals are likely to have
+systems. A significant issue is the difficulty of obtaining                       significantly larger sample sizes than individuals. Additionally,
+                                                                                  data relevant to the same disease can vary substantially
+   Manuscript received 9 May 2023; revised 12 September 2023 and 3 October        between hospitals due to differences in equipment, personnel,
+2023; accepted 16 October 2023. Date of publication 19 October 2023; date
+of current version 21 February 2024. This work was supported in part by           and other factors. This can create challenges for machine
+the National Natural Science Foundation of China under Grant 82260360;            learning models, especially when attempting to generalize to
+in part by the Guilin Innovation Platform and Talent Program under Grant          new and diverse data sets.
+20222C264164; in part by the National Innovation Training Program for
+College Students under Grant 202310595083; and in part by the Guangxi                Data Privacy Protection: In recent years, the enactment
+Science and Technology Base and Talent Project under Grant 2022AC18004            of multiple data privacy protection laws, especially in the
+and Grant 2022AC21040. (Corresponding author: Ahmad Chaddad.)                     medical domain, has made it extremely difficult to acquire
+   Ahmad Chaddad is with the School of Artificial Intelligence, Guilin
+University of Electronic Technology, Guilin 541004, China, and also               large amounts of data in a single batch for modeling training
+with the Laboratory for Imagery, Vision and Artificial Intelligence, Ecole        purposes. Such data frequently contain confidential patient
+de Technologie Superieure, Montreal, QC H3C 1K3, Canada (e-mail:                  information, making it essential to limit access to the actual
+ahmad8chaddad@gmail.com).
+   Yihang Wu is with the School of Artificial Intelligence, Guilin University     data and only provide access to the model’s parameters.
+of Electronic Technology, Guilin 541004, China.                                   However, this poses a significant challenge for machine
+   Christian Desrosiers is with the Laboratory for Imagery, Vision and            learning models, which rely heavily on a vast and diverse
+Artificial Intelligence, Ecole de Technologie Superieure, Montreal, QC H3C
+1K3, Canada.                                                                      data set to learn patterns effectively and make accurate
+   Digital Object Identifier 10.1109/JIOT.2023.3325822                            predictions.
+                      2327-4662 
+                                c 2023 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                    See https://www.ieee.org/publications/rights/index.html for more information.
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7340                                                                                     IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+                                                                                     5) We outline the key challenges and future directions of
+                                                                                         FL in the healthcare domain.
+                                                                                     Our work offers a thorough examination of FL models used
+                                                                                  within the healthcare field. It includes a detailed analysis of
+                                                                                  their limitations with distinctive contributions. Furthermore,
+                                                                                  we present a case study demonstrating the application of FL
+                                                                                  with medical images to illustrate its relevance in healthcare.
+                                                                                  Additionally, we focus on FL challenges that are both common
+                                                                                  and unique to this domain. The structure of this article is as fol-
+                                                                                  lows. In Section II, we provide a comprehensive definition of
+                                                                                  FL and explain the key differences between FL and traditional
+                                                                                  learning (TL). We also highlight the different applications of
+                                                                                  FL in various domains. The main steps involved in FL and its
+                                                                                  different categories are presented in Section III. In Section IV,
+Fig. 1. Examples of FL applications in healthcare, including drug devel-
+opment, HAR, remote health monitoring, electronic health data recording,
+                                                                                  we delve into the details of applying FL in the healthcare
+medical image analysis, and assisted expert diagnosis. These are some of the      sector. Additionally, we provide information on the commonly
+most common use cases for FL in the healthcare field.                             used data sets and evaluation metrics for FL in healthcare
+                                                                                  in Section V. Section VI focuses on the critical challenges
+                                                                                  associated with FL. We then discuss the future trends of FL in
+                                                                                  healthcare in Section VII. Finally, we offer concluding remarks
+                                                                                  in Section VIII.
+
+                                                                                                              II. BACKGROUND
+                                                                                     This section begins with a formal definition of FL, followed
+                                                                                  by a comparison between FL and traditional machine learning
+                                                                                  methodologies. The section concludes with a discussion of
+                                                                                  the challenges faced by the healthcare field and the increasing
+                                                                                  need for FL to overcome these challenges.
+Fig. 2. This example illustrates the results of a search query conducted on
+the PubMed and Google Scholar databases. The search query was formulated
+using the keywords “Federated” AND ( (medical) OR (healthcare) ), and the         A. Definition of Federated Learning
+bars show the number of publications indexed on each platform that matched
+the search criteria related to the topics discussed in this review.                  Assuming a group of N participants denoted by {Fi }N       i=1 ,
+                                                                                  each with their own data set {Di }Ni=1 , TL merges all data into a
+   FL has emerged as a particularly promising methodology                         single data set D = D1 ∪ D2 , . . . , ∪DN , which is then used to
+for smart healthcare, as it enables multiple hospitals to train                   train a model MSUM . In contrast, FL allows each participant
+AI models collaboratively without compromising the confiden-                      to train their own local model on their own data set, without
+tiality of their raw data [9]. The healthcare industry can take                   sharing their data, and then obtain an aggregation model in a
+advantage of FL for a wide range of applications, including                       global server, denoted by MFED . If we use VSUM and VFED
+expert diagnosis, drug development, medical image analysis,                       to represent the performance metrics (such as accuracy, recall,
+electronic health data collection, human activity recognition                     precision, etc.) of MSUM and MFED , respectively, we say that
+(HAR), and remote health monitoring. The broad applicability                      the FL model MFED has a performance loss of δ if it satisfies
+of FL in the healthcare sector is illustrated in Fig. 1. The                      the following inequality:
+outstanding potential of FL in healthcare has generated a
+growing interest in the research community. This can be                                                       VSUM − VFED < δ                            (1)
+observed in Fig. 2, which shows the number of research                            where δ is a nonnegative constant that represents the maximum
+publications on FL in the healthcare sector on PubMed and                         amount of performance loss that can be tolerated in the FL
+Google Scholar over the years.                                                    model compared to the traditional approach.
+   The contribution of our work is summarized as follows.                            Based on the above statements, we can see that the
+   1) We provide a detailed definition of FL and present its                      performance of FL depends largely on the aggregation algo-
+       various categories.                                                        rithm. Formally, the final goal of FL is the optimization of the
+   2) We identify the limitations of existing traditional health-                 following objective function [10]:
+       care models and demonstrate how FL can address those
+       issues.                                                                                                             
+                                                                                                                           N
+
+   3) We offer a comprehensive explanation of how FL can                                                min L(ω) =               fi Li (ω)               (2)
+                                                                                                          ω
+       be applied in healthcare, including an evaluation of the                                                            i=1
+
+       performance of different FL methods.                                       where ω is the weights of local models, L(ω) is the global
+   4) We describe the commonly used evaluation metrics and                        loss, while Li (ω) is the local loss. fi indicates the importance
+       data sets for FL in healthcare.                                            of the clients who participated in the training.
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                              7341
+
+
+                               TABLE I
+                             TL V ERSUS FL
+
+
+
+
+B. Traditional Learning Versus Federated Learning
+   When it comes to TL, data is typically shared and used
+collaboratively to develop a model. However, if the data                         Fig. 3.      Flowchart of FL model for healthcare. The process involves
+                                                                                 several steps, including model initialization and client selection (Left), local
+contains personally identifiable information, there may be                       training and parameter upload (Middle), and model aggregation and parameter
+privacy concerns and potential data leaks that could disrupt the                 download (Right). 1) Global model is initialized and clients are selected to
+training process. In contrast, FL allows for the training of local               participate in the FL process. 2) Second step involves local training on client
+                                                                                 data and the upload of updated model parameters to the server. 3) Finally,
+models and their subsequent aggregation into a global model                      the updated parameters from all clients are aggregated to create a new global
+without directly accessing each other’s data. This approach                      model, which is transmitted back to the clients for the next round of training.
+can lead to highly accurate models without compromising data                     This approach enables the training of models using decentralized data while
+                                                                                 preserving data privacy.
+privacy. For further information on the differences between TL
+and FL, please refer to Table I.
+                                                                                 strategies were used to address data privacy leakage issues. As
+C. Limitations of the Existing AI-Based Healthcare Models                        data privacy laws continue to become more stringent, FL is
+   Most current AI-based healthcare applications, such as clas-                  expected to play a crucial role in the smart healthcare industry.
+sification [11], [12] and segmentation [13], [14], are related                      Reduce Training Consumption: The FL technique can
+to TL approaches. We summarize the limitations of TL as                          distribute data efficiently to each edge server, leading to
+follows.                                                                         a reduction in communication usage, network transmission
+   Privacy Leakage Issues: As discussed previously, traditional                  latency, and costs. Sharing model parameters through FL
+AI-based smart healthcare requires the sharing of raw data. As                   typically requires much less energy compared to exchanging
+some of these records contain private patient information, this                  raw data. For example, the size of parameter gradients is
+leads to privacy compromise issues. For instance, a third-party                  significantly smaller than the actual data in the data set, as
+service can modify data patterns without user consent [15].                      stated in [19]. This makes FL an energy-efficient solution for
+   Data Limitation: Although machine learning, especially DL,                    distributed machine learning.
+is becoming the primary approach in many industries, this                           Large Amount of Training Data: FL provides strategies,
+approach requires large and diverse data sets for training [16].                 such as FedAvg [20], that allows for the merging of multiple
+Unfortunately, in reality, only some medical institutions have                   clients when the number of clients is sufficient. This merging
+sufficient data for training the model. For example, a small                     of clients promotes the availability of training data and can
+research center may desire to build an AI model using                            alleviate the problem of requiring a large quantity of data
+limited data sets. This leads to a trained model with poor                       to train AI models. Thus, FL is a powerful technique for
+generalizability.                                                                distributed machine learning, especially when there is a large
+   Communication Consumption for Model Training: The                             number of clients available.
+transfer of large amounts of data in TL-based smart healthcare
+models can lead to network latency issues, as noted in [17].                     III. C ATEGORIES AND E SSENTIAL S TAGES OF F EDERATED
+This poses a significant challenge for medical institutions                                    L EARNING IN H EALTHCARE
+and network connectivity, particularly with respect to energy                       In this section, we will provide an overview and explanation
+consumption.                                                                     of the essential phases of FL, followed by an explanation of
+                                                                                 the categories of FL.
+D. Federated Learning: Appropriate Approach to Address
+Current Challenges                                                               A. How the Principles of Federated Learning Apply to
+   Given the various challenges discussed previously, FL can                     Healthcare
+be viewed as a potential solution to the many issues present in                     In Fig. 3, we present a flowchart outlining the major steps
+modern smart healthcare, particularly in the following aspects.                  of FL in healthcare. Additionally, we provide pseudo-code for
+   Protection of Data Privacy: FL ensures data privacy by                        the key steps of FL in Algorithm 1.
+allowing clients to share only model parameters, not the raw                        Model Initialization and Client Selection: The process
+data, as mentioned in the previous section. This approach is                     begins by defining a task in the healthcare domain, such as
+highly effective in protecting data privacy. In a study cited                    medical image classification, segmentation, or HAR. Next, the
+in [18], homomorphic encryption-based privacy-preserving                         parameters of the global server are artificially initialized, and
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7342                                                                                    IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+Algorithm 1 Key Stages Involved in FL, Where ω Represents
+the Model’s Parameters, D Denotes the Local Data Set Held by
+Individual Clients, and the Method Pertains to the Aggregation
+Approach
+   Initialization: Clients = {}, ωglobal = 0, The number
+   of clients N, Initial parameters ωpretrained , Communication
+   round C.
+                                                                                 Fig. 4. Various types of FL utilized in the healthcare field can be illustrated
+   procedure Initialization & Selection (ωpretrained , N)                        through three categories. The first category, represented on the left, is HFL,
+        Clients = Select_clients(N)                                              which involves the same feature space but different sample spaces. The second
+        ωglobal = ωpretrained                                                    category, shown in the middle, is VFL, where there are distinct feature spaces
+                                                                                 but the same sample spaces. The third category, depicted on the right, is FTL,
+   end procedure                                                                 which is characterized by disparate feature and sample spaces. The blue and
+   procedure Local_training & Upload (ωglobal , Clients)                         green colors represent the different types of samples, while the gray circles
+        ωclient = ωglobal                                                        indicate the feature types.
+        ωlocalnew = Local_training(ωclient , Clients, D)
+        UploadPara(Client, ωlocalnew )
+   end procedure                                                                 technique in privacy-sensitive fields, such as healthcare and
+   procedure Aggregation & Download (ωlocalnew , Clients)                        mobile services. This technique is made possible through the
+        ωglobal = Aggregation(ωlocalnew , method)                                use of HFL, as described in [22]. To be specific, HFL can be
+        DownloadPara(Clients, ωglobal )                                          defined as
+   end procedure                                                                            X i = X j , Y i = Y j , Ii  = Ij ∀ D i , D j , i  = j         (3)
+   for c = 1 to C do Local_training & Upload (ωglobal , Clients)
+        Aggregation & Download (ωlocalnew , Clients)                             where I denotes the sample space, while X and Y refer to the
+        if performance meets requirement do                                      feature space and the label space, respectively. The data sets
+             Break                                                               owned by the ith and jth clients are represented by Di and Dj ,
+        endif                                                                    respectively.
+   endfor                                                                           2) Vertical Federated Learning: Feature-Partitioned FL,
+                                                                                 also referred to as VFL according to the source [23], operates
+                                                                                 within the FL framework where the sample space remains
+clients are then selected by the global server to participate in                 the same, but the feature space differs. The goal of VFL is
+the training.                                                                    to create a shared machine learning model collaboratively,
+   Local Training and Parameters Upload: Once the participat-                    utilizing all the features gathered by the participating clients.
+ing clients are identified, the global server distributes the initial            An instance of this is the federated data network (FDN) [24],
+model and its parameters to each client. In every subsequent                     which integrates anonymous data from a prominent social
+communication round, each client trains its own data set and                     network service, thus allowing for the inclusion of a vast
+uploads the parameters of its local model on the global server                   majority of user samples from other data holders, such as bank
+for aggregation.                                                                 customers. Formally, the VFL can be defined as follows:
+   Model Aggregation and Parameters Download: After all                                     X i  = X j , Y i  = Y j , Ii = Ij ∀ D i , D j , i  = j       (4)
+participating clients have completed uploading their updated
+parameters, the global server combines them to compute a                         where X again represents feature space and Y the label space.
+new global model. This updated model is then distributed to                      I is sample space and D is the data sets owned by each
+each client for the next training session. The process of FL                     healthcare client.
+continues until the loss function of the global server converges                    3) Federated Transfer Learning: HFL and VFL require all
+or meets the performance requirements.                                           clients to have the same feature space or sample space, but
+                                                                                 this assumption does not hold in more practical situations.
+                                                                                 Transfer learning is a technique that attempts to improve the
+B. Federated Learning Approaches in Healthcare
+                                                                                 performance of target learners on target domains by transfer-
+   This section classifies FL into three distinct types, namely,                 ring knowledge from distinct, but related source domains [25].
+horizontal FL (HFL [21]), vertical FL (VFL), and federated                       Thus, FTL aims to solve the case where both the sample
+transfer learning (FTL). Fig. 4 provides a clear illustration of                 space and feature space are different while using a TL method
+these categories.                                                                to minimize the data distribution discrepancy between each
+   1) Horizontal Federated Learning: Sample-Partitioned FL,                      local data set. In healthcare, for example, FTL can assist in
+also referred to as HFL, involves healthcare clients with data                   disease diagnosis with data from different patients (different
+sets that share the same feature space but have different sample                 sample spaces) in multiple hospitals with different therapeutic
+spaces. In this scenario, each participant can use the same                      programs (different feature spaces) [26]. Hence, FTL can be
+model to train on its data and then upload it to the global                      defined as
+server. The integration of data from the same feature space
+that is spread across multiple clients is a commonly used                                   Xi = Xj , Yi = Yj , Ii = Ij ∀ Di , Dj , i = j.              (5)
+
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                         7343
+
+
+                                                                  TABLE II
+                                          S UMMARY OF R ECENT S TUDIES ON FL M ODELS IN H EALTHCARE
+
+
+
+
+Xi being the ith feature space and Yi the ith label space. Ii is                A. Classification-Based Federated Learning
+ith sample space and Di , Dj are the data sets owned by the                        Classification (and/or detection/prediction) is a very com-
+ith and jth healthcare clients, respectively.                                   mon problem of FL. Integrating FL is an important step
+                                                                                in enhancing the robustness of medical models due to the
+            IV. H EALTHCARE A PPLICATIONS OF                                    complexity of medical data. In healthcare, FL models have
+                  F EDERATED L EARNING                                          been proposed for a broad range of classification tasks,
+   As TL has many limitations, various studies have been                        including cancer diagnosis [27], [28], [29], [30], [31], [32],
+conducted to evaluate the usefulness of FL within the field of                  [33], [34], [35], COVID-19 detection and Pneumonia diag-
+healthcare. This section provides an overview of how FL has                     nosis [36], [37], [38], [39], epileptic seizure detection [40],
+been specifically applied in this field. The section covers the                 and HAR [41], [42], [43], identifying functional connectivity
+application of FL in classification and segmentation, as well                   biomarkers of major depressive disorder (MDD) [44], autistic
+as in other tasks. The healthcare applications of FL in 2022                    spectrum disorder prediction [45] and surgical phases recogni-
+are summarized in Table II.                                                     tion [46]. We report in Table III the performance of different
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7344                                                                                     IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+                             TABLE III
+       S UMMARY OF THE P ERFORMANCE OF E ACH FL A LGORITHM                        of their model degrades when the number of clients is high
+                                                                                  (32 clients), with an accuracy of less than 60% in this case.
+                                                                                  This limitation prohibits the implementation of the model in
+                                                                                  large-scale collaborative environments.
+                                                                                     Heterogeneous data is a common challenge in FL that can
+                                                                                  cause local and global drift, affecting the performance of the
+                                                                                  model [28]. To address this issue, Jiang et al. [28] introduced
+                                                                                  an FL framework called HarmoFL, which aims to harmonize
+                                                                                  local and global drifts simultaneously using magnitude nor-
+                                                                                  malization. For addressing local drift, magnitudes are limited
+                                                                                  to a specific range to generate a coordinated feature space
+                                                                                  across local clients. They also used client weight perturbation
+                                                                                  based on the generated feature space to guide the local target
+                                                                                  near a globally optimal solution which reduces global drift.
+                                                                                  Specifically, it considered both local and global update drifts
+                                                                                  in FL on heterogeneous medical images. They tested their
+                                                                                  approach on the Camelyon17 data set [49] that consists of
+                                                                                  450 000 breast cancer images.
+                                                                                     Curriculum learning (CL) has gained significant attention in
+                                                                                  the academic community, as evidenced by recent [50], [51].
+                                                                                  CL is a training approach that gradually introduces more chal-
+                                                                                  lenging examples throughout the training process, following
+                                                                                  a proper pedagogical sequence observed in human educa-
+                                                                                  tion [52]. The work in [29] proposes a novel memory-aware
+                                                                                  CL approach for FL that rescales the priority of training sam-
+                                                                                  ples based on their scores to improve effectiveness. Authors of
+                                                                                  this work use CL for the purpose of classifying medical images
+                                                                                  across multiple sites. This approach also employs unsupervised
+                                                                                  domain adaptation to maintain data privacy and minimize
+                                                                                  data distribution discrepancy. The proposed approach was
+                                                                                  evaluated on a breast cancer data set [49] and showed superior
+                                                                                  performance compared to traditional FL methods. However,
+                                                                                  the FL model was only tested on a single breast cancer
+                                                                                  classification data set, which raises concerns about potential
+                                                                                  bias and the generalizability of this model to other tasks.
+                                                                                     In [30], a solution was proposed to alleviate the instability
+                                                                                  arising from data diversity in a setup known as FL with Shared
+                                                                                  Label Distribution. This approach employs a weighted cross-
+                                                                                  entropy loss, which optimizes the relevance of each sample to
+                                                                                  the local target by taking into account the label distribution in
+                                                                                  each client. However, it is assumed that clients can share the
+                                                                                  number of samples in each class, which may result in privacy
+                                                                                  leakage if this information is valuable. The proposed approach
+                                                                                  achieved improved test accuracy on the OrganMNIST data
+                                                                                  set [53]. Yet, these studies performed experiments on limited
+FL methods proposed for classification in healthcare, and                         types of data sets, and further analyzes on more varied and
+summarize these methods below.                                                    complex medical data sets are warranted.
+   Cancer Diagnosis: Recent studies have shown the feasibility                       The work in [31] introduces a novel self-supervised pre-
+and benefits of applying FL technology to cancer diagnostic                       training FL approach which utilizes the vision transformer
+tasks [27], [28], [29], [30], [31], [32], [33], [34], [35], [39],                 (ViT) as the underlying network architecture. This approach
+[47]. For instance, Adnan et al. [27] proposed a differentially                   performs local model pretraining on each client data set to
+private FL framework that employs Bag Preparation and                             overcome data heterogeneity concerns. Experiments conducted
+multiple instance learning (MIL) to perform a classification                      on a Dermatology data set related to skin cancer showed
+task on a Lung cancer data set. Tomczak et al. [48] conducted                     the method to achieve notable improvements in test accu-
+experiments on their hand-crafted data set derived from The                       racy [54], [55], [56]. In contrast to previous studies, authors
+Cancer Genome Atlas (TCGA) and demonstrate that their FL                          of this work perform three classification tasks in both sim-
+model performs better than non-FL models while also address-                      ulated and real-world scenarios, providing a more thorough
+ing medical data privacy concerns. However, the performance                       assessment of reliability. However, their experiments only
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                          7345
+
+
+
+consider a limited number of clients (five clients), which raises                true positive cases among all positive cases is insufficient. The
+worries regarding possible bias and the approach’s ability to                    F1 score of the model is also poor, with a value of approx-
+effectively handle a larger number of clients.                                   imately 33%. Furthermore, limited information was given on
+   To address the issue of non-IID data across different clients,                the parameters of training optimizers, such as learning rate and
+the approach in [32] trains personalized models using chan-                      weight decay, and the number of clients was limited to 10.
+nelwise assignment instead of the layerwise personalization                         COVID-19 Detection and Pneumonia Diagnosis: Recent
+techniques of previous studies [57], [58], [59], [60]. In this                   studies have also investigated the use of FL for COVID-19
+method, the global model is decoupled at the channel level                       detection and pneumonia diagnosis [36], [37], [38], [39],
+to enable personalization. To further improve the decoupling                     [62]. Since COVID-19 is a worldwide epidemic, incorpo-
+effect, a new cyclic distillation technique is introduced for                    rating more clients to create a robust global model can be
+reducing divergence. Experiments conducted on the colorec-                       beneficial for patients and physicians. The study in [36]
+tal cancer HISTO-FED data set, demonstrated the proposed                         leverages customized local models for healthcare personaliza-
+approach’s effectiveness in handling non-IID data. However,                      tion, employing distinct local batch normalization to optimize
+the approach was only tested using three clients and it is                       model generalizability while maintaining a high specificity for
+unclear if a robust performance can be achieved in challenging                   each patient. Experimental results on the COVID-19 chest x-
+scenarios with more clients.                                                     ray data set [63] showed promising performance and rapid
+   Most existing approaches focus on optimizing the average                      convergence of the method. Experiments involving 100 clients
+aggregation loss, which often results in bias, where the global                  showed the method achieves an average classification accuracy
+model performs well on many clients but poorly on others [33].                   of 75%, which indicates its robustness under a large number
+To address this issue and reduce the performance gap of                          of clients.
+the global model on different clients, an FL paradigm called                        In [37], two FL techniques are proposed for different
+proportionally fair FL is proposed in [33]. This approach                        active learning scenarios: 1) labeling efficient federated active
+aims to improve model fairness by optimizing a new objective                     learning (LEFAL) and 2) training efficient federated active
+function that allows the global model to have better general-                    learning (TEFAL). LEFAL aims to enhance the effectiveness
+ization ability across different clients. The primary objective                  of feature learning by taking into account data uncertainty
+of proportionally fair FL is to enhance poorly performing                        and diversity, while TEFAL improves client efficiency by
+models by allowing the global model to dynamically adjust                        employing a discriminator to assess the amount of useful
+the network parameters based on the actual performance of                        information a client can provide. Zhang et al. [64] conducted
+the training clients. The experiments conducted on TCGA data                     experiments on the COVID-19 data set and showed their
+set [48] demonstrate that this method achieves good results.                     approach achieves high accuracy and F1 scores in a limited
+Yet, the stability of the training loss is lower in comparison                   number of iterations. For example, their model obtained
+to FedAvg, and there is a noticeable fluctuation in the testing                  an average accuracy of 0.9 and an average F1 score of
+accuracy during the training procedure.                                          0.95 with only 50 iterations. Additionally, the experiments
+   Compared to previous methods, the approach presented                          covered two scenarios, involving a small hospital and a
+in [34] focuses on improving the generalization ability of                       large hospital, providing a more practical assessment of the
+the local-specific model instead of the global model. In this                    performance of the FL model in complex settings. However,
+approach, the global model only acts as a feature extractor                      the maximum number of clients was limited to five in this
+to assist the local model in extracting pertinent information.                   study.
+Evaluated on the task of skin legion classification using the                       The work in [38] presents an FL approach utilizing gen-
+HAM10000 data set [61], the proposed approach achieved an                        erative adversarial networks (GANs) to mitigate the risk
+accuracy of 62.8 ± 2.0% when eight clients participated in                       of data privacy leakage. In this approach, a convolutional
+the training. While improvements were also observed when                         neural network (CNN) was used as a generator to produce
+increasing the client number to 32, the performance of their                     synthetic COVID-19 images, enabling the discriminator to
+model did not improve for 64 clients, with an accuracy rate                      learn and replicate the actual distribution of COVID-19
+of approximately 60% in this case.                                               data. Additionally, a blockchain-based Differential Privacy
+   A semi-supervised FL method is introduced in [35] to                          Protection technique was implemented to enhance the data
+handle scenarios where clients solely have unlabeled data,                       privacy protection. Experiments on the DarkCOVID data
+whereas the global server holds only a small amount of labeled                   set [65] and the ChestCOVID data set [66] indicated that
+data. This method employs a dynamic bank learning tech-                          this approach could outperform state-of-the-art FL methods
+nique to support client training by utilizing class proportion                   on these data sets. Results on the DarkCOVID data set reveal
+information. The technique distils class scale information by                    that the classification accuracy for COVID and normal cases
+establishing dynamic banks, which enables the model to learn                     is 99%, however, the performance in predicting pneumonia
+the scale distribution knowledge via subbanks. The result                        is relatively lower with an accuracy of 80%. Furthermore,
+of the experiments achieves an area under the ROC (AUC)                          the proposed method requires a large number of epochs,
+of 77.47% for skin lesion diagnosis in dermoscopy images                         typically around 200, to achieve optimal results, which is time-
+of the HAM10000 data set. Nonetheless, the sensitivity of                        consuming.
+the proposed models is relatively low at approximately 37%,                         Zhou et al. [62] used cyclic homomorphic encryption to
+indicating that its ability to accurately detect the proportion of               improve the privacy-preserving capabilities of their FL method
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7346                                                                                    IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+by encrypting the aggregation process. Adversarial attacks are                   this method could outperform most existing classification
+also simulated to evaluate the model’s resilience. However,                      techniques based on FL. Nevertheless, the experiments did not
+their privacy protection technique is only effective when there                  include the results obtained using a centralized model. Instead,
+are more than two clients. In other words, when there are fewer                  the authors only compared their results with those of six recent
+than three participating clients, the model’s privacy-preserving                 FL methods. Thus, this comparison does not adequately reflect
+ability is almost nonexistent. Experimental results based on the                 the differences in performance between TL and FL.
+RAD-ChestCT data set showed their approach to achieve an                            In [41], the limitations of existing wearable devices, such
+average accuracy of 94%, which is similar to the performance                     as data privacy, service integrity, and network structure
+of TL (95%) [67]. However, the maximum number of clients                         adaptability, have led authors to create an adaptive network
+used in this work is limited to 5. Moreover, the GPU memory                      for intelligent wearables based on the distributed structural
+usage of the method exceeds 26 GB, which may restrict the                        features of the fog-IoT network. The proposed FL platform
+choice of computational device. One advantage is the training                    integrates blockchain technology to enhance data privacy
+time is shorter compared to centralized training, shedding light                 protection. When tested on a HAR task using smartphone
+on training efficient FL models.                                                 data [74], this approach achieved good performance in terms of
+   In [39], a practical FL scenario called intermittent client                   privacy preservation and classification accuracy. However, the
+participation is presented, where some clients are consistently                  maximum number of clients was set to 10 in this work, which
+involved in the training while others leave due to Internet                      is not practical for device-based FL due to the larger number
+connectivity issues. The method in this work achieves an                         of devices compared to institutions in real-life scenarios.
+accuracy of 80.29% for pneumonia diagnosis on the chest                             Another study proposed a transfer learning-based person-
+X-ray image data set [68]. However, this study only considers                    alized FL framework to tackle issues of heterogeneous data
+whether there is one client leaving or not, which fails to                       and data privacy [43]. This framework aims to enhance model
+provide a comprehensive reflection of the overall impact of                      performance by reducing the need for localized training and
+clients leaving. Additionally, the maximum number of clients                     using multidomain knowledge to lessen disparities between
+is limited to 10.                                                                the data. The performance of the framework was evaluated on
+   Epileptic Seizure Detection: According to the World Health                    a custom data set, with results showing it achieves more than
+Organization, epilepsy symptoms affect approximately 50 mil-                     90% precision on a five-category HAR task. Unfortunately,
+lion individuals globally [69]. As a result, the detection of                    the optimizer parameters, such as the learning rate, choice of
+epileptic seizures is critical for preoperative evaluations [70].                the optimizer, and batch size, are not mentioned in the study,
+Detecting epileptic seizures usually involves accessing sensi-                   making it difficult to reproduce its results. Furthermore, the
+tive patient data, such as EEG recordings. The diversity of data                 absence of a publicly available benchmark may not adequately
+obtained from different EEG devices further complicates the                      reflect the actual performance of the proposed model.
+training of a reliable model, which drives the need for FL. A                       MDD Disease Diagnosis: MDD, a prevalent, severe, and
+recent study proposed a real-time personalized FL framework                      expensive mental disorder worldwide, causes depressed mood,
+for detecting epileptic seizures on mobile platforms, based on                   reduced interest, and impaired cognitive function. Detecting
+a deep neural network [40]. The authors explored personalized                    functional connectivity biomarkers and early intervention is
+FL, which enabled the model to learn patient-specific seizure                    important for managing MDD. The privacy concerns related
+features from local data. The study also showed this approach                    to patients’ information and data require the utilization
+achieves greater energy efficiency and performance using the                     of FL to train a large global model. In a recent study
+EPILEPSIAE data set [71]. Yet, the model’s sensitivity is not                    Liu et al. [44] developed a federated joint estimator to detect
+robust, as it exhibits a substantial decrease (−8.5%) when                       these biomarkers by training a multilayer Bayesian network
+compared to the centralized model. In addition, experiments                      based on continuous optimization. To enhance personalized
+were limited to a total of four clients.                                         models, they utilized group fused lasso penalty during training
+   HAR: The development of IoT technology has enabled                            and proposed an alternating direction method of multipliers
+HAR to play a critical role in assisting medical profes-                         (ADMMs) technique to aid in processing neuroimaging data.
+sionals with collecting patient data for diagnosing chronic                      The proposed method incorporated information-sharing strate-
+illnesses [72]. However, HAR is susceptible to privacy viola-                    gies to improve the learning of local models. Experiments on
+tions and data dissimilarity issues. FL is a potential solution                  rs-fMRI data set [75] demonstrated the superior effectiveness
+for implementing robust models with numerous clients, as it                      and precision of this method.
+effectively addresses the previous issues. In a recent study                        ASD Prediction: ASD, a disorder that is part of the autism
+Zhang et al. [42] concluded that privacy regulations would not                   spectrum, has a substantial impact on the prevalence of mental
+be violated if a label with natural language is specified when                   illnesses, which can harm a child’s mental health devel-
+sharing data. The study considered the classification problem                    opment [76]. CNN [77], [78] and recurrent neural network
+as a matching process between data and class representa-                         (RNN) [79], [80] are frequently employed to detect ASD early
+tion, and transformed the classifier into a data and category                    on for prediction purposes. Although these techniques have
+encoder to facilitate this process. Additionally, it used the class              achieved good results, they mostly disregarded the correlations
+names as a reference point to ensure category representation                     and connections between subjects in the population [45].
+in the label encoder through natural language. Experiments                       Recent research has shown that graph neural networks can
+conducted on the PAMAP2 data set [73] demonstrated that                          effectively overcome this limitation [81]. This approach
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                         7347
+
+
+
+employs graph GANs to complete the missing information                          instead of full image annotations. Zhu et al. [90] proposed
+in the local network and uses network in painting and                           a first federated weakly supervised segmentation (FedWSS)
+interinstitutional data to enhance the edge predictor [45]. The                 method to learn a segmentation task from multiple data sources
+method’s effectiveness was demonstrated through experiments                     wile minimizing the impact of data drift. To address local and
+on two neuroimaging data sets, ABIDE [82] and ADNI [83].                        global data drift, the authors introduced two strategies, based
+For the ADNI data set, the performance of the FL model                          on cooperative annotation calibration (CAC) and hierarchical
+remains the same when increasing the number of clients                          gradient de-confliction (HGD). CAC reduces local drift using a
+beyond 8. However, this performance continues to improve for                    Monte Carlo sampling technique that customizes a distal peer
+the ABIDE data set, suggesting that the model’s potential may                   and proximal peer for each client, and accurately distinguishes
+not be fully attained when faced with more clients.                             between clean and noisy labels. Meanwhile, the HGD strategy
+   Surgical Phases Recognition: Surgical phase recognition                      mitigates global data drift by using primary gradient data to aid
+serves a crucial clinical purpose by accurately identifying the                 clients in subsequent training cycles [90]. Experimental results
+current phase without future information from the surgical                      on the PROMISE12 data set [91] showed the method to outper-
+video [84]. Despite its importance, the field continues to                      form previous approaches for FL-based prostate segmentation.
+face challenges due to the sensitive nature of medical data.                    Yet, this method primarily involves sharing models between
+This restricts collaborations between multiple institutions and                 clients to detect noisy labels, which may lead to increased
+limits the deployment of traditional deep models in real-                       data transmission costs. Moreover, the sharing process may be
+world settings. Kassem et al. [46] introduced the first FL                      vulnerable to malicious attacks, which could potentially lead
+strategy that employs semi-supervised learning to enhance                       to the recurrence of privacy breaches. Additional encryption
+the generalization capability of the surgical phase recognition                 techniques should hence be incorporated into the sharing
+model using both labeled and unlabeled data present in the data                 process.
+set. The experimental results demonstrated that this approach                      The work in [92] addressed the challenge of client drift to
+can learn better features and exhibit a feasible generalization                 reduce the generalization gap between FL and TL models. It
+performance in unknown domains. The MultiChole2022 data                         proposed a new FL framework based on ensemble learning
+set used in this study was created from the Cholec80 data                       and introduced a novel personalization technique that aims to
+set [85].                                                                       update model parameters by interpolating the local optima of
+   Summary: The existing FL classification models are still                     the current client with those of other clients. Experimental
+restricted to a limited number of clients. Furthermore, bench-                  results on three medical image segmentation tasks (retinal disc
+mark data sets are needed to compare the performance of                         and cup segmentation, 2-D fundus image segmentation, and
+the same tasks (e.g., COVID-19 diagnostics). To ensure an                       prostate segmentation from 3-D MRI) [91], [93], [94], [95],
+objective evaluation of these FL (classification) models, future                [96] demonstrated the effectiveness of the proposed method.
+collaboration is encouraged for expanding the data sets.                        Additionally, the proposed approach demonstrated comparable
+                                                                                outcomes to the centralized model, indicating considerable
+                                                                                potential when compared to FedAvg and FedProx.
+B. Application of Federated Learning Segmentation in                               Chen et al. [97] proposed a personalized FL paradigm
+Healthcare Tasks                                                                to address the challenges of performance degradation and
+   Medical imaging applications using FL may also involve                       unbalanced label distribution. The proposed method lever-
+various segmentation tasks, for example, to delineate tumors                    ages progressive Fourier aggregation on the global server
+and other lesions in the prostate [28], [90], [92], [97], [98],                 side and enhanced transfer on the client side to learn the
+brain [104], [107], [108], [128], breast [100], skin [100], or                  parameters of individual client models and transfer local
+liver [110]. Table III presents a summary FL-based techniques                   knowledge to the global model more effectively. To address
+for segmentation and their reported performance.                                the problem of label distribution imbalance, it also intro-
+   Prostate Tumor Segmentation: The accurate segmentation                       duces a new loss function called conjoint prototype aligned
+prostate regions in MRI is a crucial step in numerous medical                   (CPA) loss. This loss evaluates the global conjoint objective
+imaging applications for detecting prostate cancer, character-                  based on the global imbalance and modifies the local client-
+izing its aggressiveness, predicting its recurrence, assessing                  side training via prototype-aligned refinement to eliminate
+the effectiveness of treatment [129]. The work in [28] trains                   the imbalance gap with a balanced objective. Experimental
+an FL-based segmentation model using a multisite prostate                       results on PROMISE12 data set [91] and ISBI data set [95]
+data set [89], which comprises 79 samples from six different                    showed the method’s superior performance compared to
+sites. Results showed this model to achieve an average Dice                     recent approaches. However, this method has a local training
+of 94.28%. Compared to FedAvg and FedBN, the proposed                           time twice longer than standard FL, which could potentially
+method shows enhanced stability with increased local training                   increase the communication load when using edge devices.
+epochs. However, this study did not evaluate the performance                    Moreover, the absence of a comparison with the centralized
+improvement or decrease brought by using FL, compared to                        model does not sufficiently explain the potential of using FL
+centralized approaches.                                                         for prostate tumor segmentation.
+   Weakly supervised learning has emerged as popular                               Breast Tumor Segmentation: Breast cancer, which is the
+approach to alleviate the burden of labeling data [130]. In this                most prevalent type of cancer in women, can be fatal if not
+approach, incomplete but easier-to-obtain annotations are used                  detected early [131]. In order to simulate an FL model, in
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7348                                                                                   IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+a recent study [100], a novel label-agnostic supervised FL                      allowed for a thorough evaluation of the performance of FL
+method called FedMix was proposed. FedMix trains each                           in various situations. However, a relatively small number of
+client by utilizing both strong and weak labels with an adaptive                clients was employed (i.e., three clients).
+weight adjustment strategy, which allows for dynamic weight                        In [108], a straightforward FL method called heterogeneity-
+adaptation during the FL training process to learn better feature               aware FL is proposed, which improves the generalization of
+representations. This method breaks the restriction of only                     the model over the target domain by splitting the network
+using one type of label for training. FedMix was tested on                      and concatenating feature maps. Unlike other methods, this
+three breast tumor segmentation data sets: 1) BUS [101];                        approach does not require complex tuning and optimization
+2) BUSIS [102]; and 3) UDIAT [103]. Experimental results                        strategies. Experiments conducted on the BraTS 2017 data
+showed it outperforms most current approaches. Nevertheless,                    set [109] indicate that this method can achieve an average
+the performance of this technique relies heavily on the choice                  Dice score of 84.60%. The robustness of the model was also
+of hyperparameters, which needs extensive fine-tuning to avoid                  examined, and the results of the assessments demonstrated
+degradation in performance. Additionally, it is assumed that                    that this approach had the most favorable outcomes compared
+rich label clients exhibit higher training loss, indicating a                   to CWT [134] and FedAvg+SD [135] when the network
+greater amount of information available for model training.                     architecture was changed from Resnet34 to MobileNet-v2.
+However, the presence of noisy or corrupted labels can lead                     Although the method effectively addresses statistical hetero-
+to a substantial rise in the loss, and their model is unable                    geneity issues, it neglects model heterogeneity [136], device
+to effectively differentiate these labels. Consequently, the                    heterogeneity [137], behavior heterogeneity [138], and other
+performance of the model in this particular scenario may be                     factors. As a result, the model’s potential for tackling hetero-
+negatively impacted.                                                            geneity problems is not fully demonstrated.
+   Skin Tumor Segmentation: Skin cancer is a com-                                  Neuroimaging Anomaly Labeling: A technique called
+mon disease that affects both men and women [132].                              Federated Disentangled Representation Learning is proposed
+Similarly to their experiments on breast tumor segmentation,                    for performing unsupervised brain disease segmentation [128].
+Wicaksana et al. [100] also evaluated their FedMix method on                    This technique decomposes the parameter space into a global
+a skin tumor data set [61]. This data set includes approximately                space, allowing the model to take advantage of generic
+10 015 samples from four different sources. According to                        anatomical features while also protecting client-specific con-
+the experimental results, FedMix achieved an average Dice                       trast information. The approach was tested on three data sets,
+score of 86.93%. A comparison with the centralized model is                     namely, OASIS-3 [139], ADNI [83], and an internal data
+however missing.                                                                set (KRI), and the results showed significant improvement
+   Brain Tumor Segmentation: The accurate identification of                     in anomaly segmentation when compared to locally trained
+tumor regions in medical images is crucial for effective clinical               models without annotations or sharing of private local data.
+treatment of brain cancer, and brain tumor segmentation plays                   Specifically, the proposed method achieved a 99.74% improve-
+a key role in this process [131], [133]. However, the need                      ment for multiple sclerosis and a 40.45% improvement for
+for FL models has risen due to the huge workload associated                     tumors [128].
+with annotating images for medical professionals. In [104], a                      Liver Tumor Segmentation: The segmentation of liver cancer
+distributed network framework based on is proposed for FL                       using computed tomography (CT) volumes is important due
+that operates in real-time using the message queuing telemetry                  to its high-mortality rate [140]. Proper segmentation is nec-
+transport (MQTT) protocol. It uses a modified version of                        essary for the accurate diagnosis of this common malignancy.
+the U-Net model train with data from daily clinical practice.                   However, incomplete annotations in individual data sets, such
+Two commonly used data sets, BraTS 2018 [105] and BraTS                         as those found in [47], can pose a challenge. FL offers an
+2020 [106] are used to investigate the tradeoff between training                interesting solution for tackling these problems. In [110], an
+accuracy and latency. The results show, for the first time,                     FL segmentation algorithm is introduced to address this issue.
+the primary advantages of the MQTT protocol in terms of                         The algorithm consolidates the acquired knowledge into a
+reliability, bandwidth efficiency, and scalability.                             meta-global model through learning to segment data sets with
+   The work in [107] presents an FL-based framework address-                    various incomplete annotations. The experiments conducted
+ing the issues of non-IID data and privacy leakage. The                         on the MSD data set [93] and BTCV data set [111] this
+proposed solution utilizes unlabeled public data for offline,                   model achieved impressive results on distributed data sets
+one-way knowledge distillation to extract local knowledge                       that have disjoint and incomplete annotations. The model sets
+through ensemble attention distillation, enabling global model                  up a prototype for creating a unified multitask segmentation
+learning while maintaining privacy. This approach was tested                    model with clinical relevance using fragmented data sets
+on the BraTS 2018 data set [105] and BraTS 2020 data                            with incomplete annotations. Yet, further experimentation is
+set [106]. Results showed highly competitive performance                        required to evaluate the performance the method’s in practical
+along with more effective privacy protection. The experiments                   FL settings (e.g., clients may leave and join the training
+conducted in this work covered wide a range of FL scenarios,                    procedure) and with more challenging data sets.
+including local data from different institutions, local data                       Pneumothorax Segmentation: The accuracy of clinical diag-
+of varying sizes, and public data from different domains,                       nosis for Pneumothorax, a common lung disease, largely
+combined with local data, and public data with modalities                       depends on the precision of segmentation from chest X-ray
+different from the local data. This comprehensive analysis                      images [141]. In [112], a patch permutation approach was
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                         7349
+
+
+
+employed by incorporating permutation into a patch embedder                     model also has lower computational and inference times
+layer and using ViT as the backbone for multitask FL. This                      compared with other reconstruction methods [118], [146],
+approach led to a decrease in communication consumption                         which is more practical for real-life settings. Nonetheless, it is
+between clients and the global server, as well as an improve-                   critical to conduct further research in order to systematically
+ment in model performance. Experimental results on the                          validate the method and assess its anatomical accuracy on a
+SIIM-ACR data set [113] showed the proposed technique to                        wider range of patients.
+achieve an average Dice score of 80.8%, outperforming the                          In [118], it was noted that domain-specific information,
+centralized model by 0.7%. However, the small number of                         which can contain valuable information for local reconstruc-
+clients considered in this study (i.e., only two) constitutes a                 tion, should not be ignored while other FL techniques focus on
+limitation.                                                                     improving the generalization of global models. To address this,
+   Vertebral Body Segmentation: When it comes to clinical                       a specificity-preserving FL algorithm was proposed, consisting
+applications, manual segmentation is widely applied. However,                   of an encoder to learn a global generalization representation
+it is not practical for spinal body segmentation due to time                    and a client-specific decoder to retain domain-specific features.
+limitations [142]. To address time constraints and improve                      Weight contrast regularization was also employed during the
+the availability of data for decreasing manual segmentation,                    training process. It achieved an average PSNR of 39.21% and
+it is necessary to collaborate with a larger number of clients.                 Structural Similarity Index (SSIM) of 0.970 using the fastMRI
+In [114], a new FL-based framework was proposed for                             data set [119]. In addition, the model outperforms FedAvg,
+vertebral body segmentation. The framework utilized a local                     FedBN, and FedProx in terms of achieving higher SSIM and
+Dual Attention Gates-based attention mechanism to improve                       PSNR values within a few epochs. It also exhibits a consistent
+the performance of the model. This method was capable of                        curve for PSNR and SSIM during training.
+enhancing the performance of vertebral segmentation models                         Medical Relation Extraction: Relational extraction, which
+using the SpineSagT2Wdataset3 data set [115]. Nevertheless,                     is a critical approach to acquiring knowledge in AI, is
+there remains a difference in performance between FL and TL,                    gaining traction in the healthcare industry [147]. However,
+with FL experiencing fluctuations during training that make it                  heterogeneity issues also exist in the texts from various
+less stable compared to centralized approaches.                                 institutions. In [120], a new concept called major classification
+   Summary: The same issue of having a very small number of                     vectors is proposed, which consists of a set of class vectors
+clients is also present in segmentation tasks. Despite the fact                 obtained through an ensemble learning method. A contrastive
+that there are a number of segmentation tasks (e.g., prostate                   learning method is employed to facilitate local training and
+cancer) that have limited high-quality data, increasing the                     minimize the risk of local models overfitting. Additionally,
+number of clients will only lead to a few or no sam-                            the proposed method effectively prevents the leakage of
+ples for each client, thus significantly decreasing the global                  original data, features, and label distribution. The experiments
+performance. It is thus challenging to acquire more high-                       conducted on the 2010 i2b2/VA challenge data set [121],
+quality data.                                                                   BioCreative VI: chemical-protein interaction data set [148],
+                                                                                and phenotype-gene relations corpus data set [149] show that
+                                                                                the proposed method yields decent results, especially in terms
+C. Applications of Federated Learning in Healthcare for                         of a more efficient convergence rate. The experimental results
+Various Tasks                                                                   indicate that the method exhibits reduced training fluctuations
+   FL can be applied beyond image classification and                            in comparison to FedAvg and FedRS. It is important to note,
+segmentation, with potential applications, including MRI                        however, that the study does not include a comparison with
+reconstruction [116], [118], medical relation extraction [120],                 non-FL techniques.
+medical knowledge graphs [143], mortality prediction [122],                        Mortality Prediction: The lack of labeling in electronic
+lifespan prediction [124], and mental health detection [126].                   medical records and the distributed nature of the data make
+For a summary of each method’s performance, please refer to                     it difficult to train an AI model that can achieve optimal
+Table III.                                                                      performance [122]. To address the challenge of privacy while
+   MRI Reconstruction: The lengthy MRI acquisition times                        also requiring additional assistance for successful resolution,
+caused by modern technology have become problematic for                         a model-agnostic meta-learning algorithm called Reptile was
+both patients and doctors, leading to an increase in pop-                       recently proposed [150]. Despite the development of such
+ularity for reconstructed high-quality MRI [144]. However,                      approach, this field still suffers from distributed data issues.
+previous FL methods for MRI reconstruction were based                           In [122], a dynamic variant of the neural graph based on
+on conditional reconstruction models and had poor gener-                        the reptile algorithm is introduced, which enables semi-
+alization ability, making them unsuitable for a wide range                      supervised learning by integrating unlabeled data into the
+of acceleration rates [116]. To address this issue, a novel                     training phase and simultaneously conducting metric learning
+image reconstruction method based on unconditional GANs                         on labeled and unlabeled neighborhoods. Experiments carried
+was proposed in [116]. The method utilized cross-site learning                  out using the MIMIC-III data set [123] demonstrate the effec-
+to generate images and included a new mapper subnetwork                         tiveness of the proposed method, particularly when constrained
+to maintain specificity by creating site-specific latent. This                  to limited supervision. The method displayed comparable
+method improved performance on multi-institutional data sets,                   performance to the centralized model, but had a slower
+including IXI [117], fastMRI [119], and BRATS [145]. The                        loss convergence rate compared to FedAvg. Additionally, this
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7350                                                                                   IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+work lacked a thorough investigation into privacy-preserving                       Summary: The limited number of clients is not a major
+techniques. This raises concerns about the robustness of the                    issue when it comes to medical tasks based on FL, such as
+proposed model’s performance against malicious attacks or                       identifying relationships between medical entities and knowl-
+when employing encryption methods, such as differential                         edge graphs. However, these tasks are highly valuable for
+privacy or secure multiparty computation.                                       physicians in providing accurate diagnoses. Furthermore, the
+   Lifespan Prediction: There has been a recent increase                        reconstruction of MRI data requires high-quality data, which
+in studies related to predicting life expectancy [124], [151].                  needs FL to combine more data to train a robust model. It is
+The Cox model is a well-known standard technique in this                        suggested that more research be conducted to address these
+field [152]. In [124], a federated Cox model is proposed                        issues.
+based on the Cox model. This model accounts for the effects
+of time-varying covariates by relaxing the proportional risk                        V. F EDERATED L EARNING M ODELS P ERFORMANCE
+assumption, which ensures data privacy and reduces upfront                         This section initially outlines the metrics typically employed
+investment costs for organizations compared to previous                         for FL tasks in healthcare. Subsequently, it presents an
+methods. Experiments done on three clinical data sets –                         overview of the commonly used data sets with their descrip-
+METABRIC [153], SUPPORT [154], and GBSG [125] –                                 tions. It is important to mention that, due to the unavailability
+show that the FL model can perform equally well to the                          of a standardized test data set at present, a uniform
+traditional model. However, this study mainly focuses on                        performance comparison is not provided.
+the heterogeneity resulting from label stratification, while
+neglecting other forms of heterogeneity, such as covariate                      A. Commonly Used Evaluating Metrics
+shifts [155], which are commonly observed in image-based
+survival predictions.                                                              The metrics that are typically utilized for image segmenta-
+   Medical Knowledge Graph: In the healthcare field, knowl-                     tion tasks include the Dice coefficient (Dice) and IoU [157].
+edge graphs, which are data networks comprising entities                        Similarly, for classification/prediction tasks in FL, widely used
+represented by nodes and relationships represented by edges,                    metrics are the Accuracy (ACC), Precision (PREC), Recall
+have become a popular topic of discussion [156]. In order                       (REC), Specificity (SPEC), F1 score, and the AUC [158]. In
+to enhance collaboration with additional institutions and                       the case of other healthcare-related tasks, such as MRI recon-
+experts, in [143], a framework is proposed to build on-                         struction, common metrics include PSNR and SSIM [159],
+demand knowledge graphs with specific tasks for FL. The                         while for lifespan prediction, IBSs are typically used [160].
+framework is designed to be findable, accessible, interoper-
+able, and reusable (FAIR) for creating biological knowledge                     B. Benchmark Data Sets Used in Federated Learning
+graphs while maintaining the source data’s provenance.                             In this section, we will discuss the healthcare benchmark
+This framework is among the first to standardize the pro-                       data sets that have been used in FL. As there is currently no
+cess of constructing knowledge graphs, rather than their                        unified benchmark data set for FL in healthcare, we present an
+representation.                                                                 overview of the data sets that have been used in the majority
+   Mental Health Assessment: Early detection of mental illness                  of published works in Table IV.
+is challenging due to its insidious nature and the lack of avail-                  Retina: The Retina data set comprises approximately 35 126
+able resources. Mental illness is the most widespread mental                    images related to Diabetic Retinopathy Disease. The data set
+health issue globally. To address global mental health issues,                  encompasses five classes, namely, normal, mild, moderate,
+a potential approach involves using FL to train a large-scale                   severe, and proliferating. The images in the data set have
+model that can be universally applied. In [126], an FL-based                    been captured using various cameras and from different
+model for mental health detection is proposed. The model uti-                   angles [166].
+lizes a hypergraph and a sentiment vocabulary approach, which                      MedMNIST: The MedMNIST data set is composed
+is word-represented, to learn a low-dimensional vector rep-                     of roughly 718 067 images related to ten subdomains,
+resentation for detection while preserving semantic relevance                   which include PathMNIST, ChestMNIST, DermaMNIST,
+to the greatest extent possible. An attention-displacement                      OCTMNIST, BreastMNIST, among others. The amount of
+mechanism is also incorporated to assist in the instructional                   medical images available in each subdata set ranges from 100
+process. Experiments conducted on a data set gathered from                      to 100 000. Furthermore, the data set comprises 12 2-D subdata
+websites and forums [127] achieved an AUC-ROC of 0.86                           sets and six 3-D subdata sets [53].
+using long short-term memory architecture. However, the                            Camelyon17: Camelyon17 data set contains 450 000 images
+study has certain limitations. For instance, it fails to take                   about breast cancer. A total of five centers contributed data to
+into account extra variables, such as the patient’s geographical                this data set [49].
+location, cultural and religious background, as well as social                     PolypGen: PolypGen data set is a multicenter polyp detec-
+context. Moreover, in some cases during training, there may                     tion and segmentation data set.It incorporates more than
+be situations where the performance of a single class is poor                   300 patients [167]. This data set has both single frame and
+(e.g., AUC = 0.2). Despite the overall performance being                        sequence data, containing about 6282 samples.
+acceptable, the model fails when confronted with particular                        HAM10000: HAM10000 data set consists of 10 015 der-
+categories. Additionally, there is a lack of comparison with                    matoscopic images about skin disease from two different sites
+the centralized model.                                                          with seven categories [61].
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                          7351
+
+
+                          TABLE IV                                                                          TABLE V
+        C OMMONLY U SED DATA S ETS FOR FL IN H EALTHCARE                         T OP P ERFORMANCE M ETRICS OF F EDERATED /C ENTRALIZED L EARNING
+                                                                                               M ODELS U SING THE T ESTING S AMPLES
+
+
+
+
+                                                                                    BraTS: BraTS is a brain tumor segmentation data set which
+                                                                                 includes 285 brain tumor MRI scans with four MRI modalities
+                                                                                 as T1, T1ce, T2, and Flair for each scan [105], [106], [109].
+                                                                                 In addition, the data set consists of complete masks for brain
+                                                                                 tumors with labels for edema/invasion, enhancement tumor,
+                                                                                 and necrosis regions.
+                                                                                    ABIDE: The ABIDE data set includes 1112 samples, 539
+                                                                                 of which are from individuals with ASD and 559 from
+                                                                                 normal/healthy controls (ages 7–64 years, median 14.7 years
+                                                                                 across groups) [82].
+                                                                                    ADNI: The ADNI data set contains 911 samples (378
+   Premier Healthcare: Premier healthcare data set is one of                     AD patients and 536 mild cognitive impairment subjects.). It
+the largest database collecting data from 415 hospitals in the                   has three different domains, including ADNI-1, ADNI-2, and
+USA [162]. This data set consists of 1 271 733 electronic                        ADNI-GO [83].
+health record (EHR) for mortality prediction.
+   MIT BIH: MIT BIH data set includes 109 446 samples of
+EHR for predicting arrhythmia. This data set contains ECG                        C. Case Study of Federated Learning in Healthcare
+data for 47 individuals between 1975-1979 [161].                                    We use a supervised FL algorithm for medical image
+   Multisite Prostate: Multisite prostate data set is a data                     classification as an example to demonstrate the application
+set which contains 79 prostate T2-weighted MRI from three                        of FL in healthcare classification tasks. The procedure of
+different centers [89]. It is mainly used for the segmentation                   this FL technique can be described as follows. We use a
+tasks.                                                                           large-scale data set consisting of COVID-19 and pneumo-
+   Multi-Institutional Pancreas: Multi-institutional Pancreas                    nia diagnoses [177], covering three distinct subtypes of the
+data set consists of about 393 CT samples about pan-                             disease, namely, normal, pneumonia, and COVID-19. The
+creas [168], [169], [170], [171]. It is used for the segmentation                client number is set to 5. Each client has 20% of the total
+tasks.                                                                           357 518 samples, and the testing set consists of 33 781 sam-
+   eICU Synergetic: eICU synergetic data set is mainly for                       ples. After successfully allocating the data, local training is
+intensive care unit (ICU)-based mortality prediction, which                      conducted, followed by the aggregation of weights to generate
+contains more than 200 000 samples [165].                                        a global model. This global model is then evaluated on the
+   COVID-19: COVID-19 data set is a data set for EHR-based                       testing set. The training procedure finished after 100 federated
+COVID-19 patients mortality prediction [164]. It includes                        rounds.
+4029 samples from five different hospitals.                                         We employ the ResNet34 architecture for both local and
+   Multi-Institutional Livers: Multi-institutional Livers data set               global model, using the Adam optimizer [178], [179] with
+consists of 428 CT images about liver tumor diagnosis [172],                     a learning rate of 0.0002, a weight decay of 0.0005, and a
+[173], [174], [175], [176]. These data sets are derived from                     batch size of 16. We also use FedAvg as the aggregation
+five different centers.                                                          technique, along with cross-entropy loss to optimize the local
+   Chest Xray Image: Chest Xray image data set has 16 148                        model [20], [180]. Fig. 5 illustrates the testing in function with
+cases (both positive and negative) from 20 client-sites [163].                   epochs, and Table V reports the performance of the compared
+These data sets are used for predicting the future oxygen                        methods.
+requirements of patients. While the Chest Xray image 2 is a                         Our simulation indicates that the FL method can result in
+Chest Xray image 2 data sets contains about 207 130 OCT                          a large drop of 10. 96% in accuracy when comparing the
+images from 4686 patients with four classes [68]. It is mainly                   global model with the centralized model. Furthermore, the FL
+related to pneumonia diagnosis.                                                  method suffers from fluctuations during the testing phase as
+   Cancer Genome Atlas: Cancer Genome Atlas data set is a                        illustrated in Fig. 5. It may be necessary to apply techniques,
+large cancer data set that contains breast, lung, Colon, and                     such as domain adaptation before implementing an FL model,
+rectal cancer, etc. [48]. It has more than 20 000 samples.                       as suggested in [16].
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7352                                                                                     IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+
+                                                                                  Fig. 6. Examples of the main challenges facing FL in healthcare. (Left)
+                                                                                  The challenge relates to potential malicious attacks where a hacker infiltrates
+                                                                                  the global model to make parameter adjustments that cause the local model
+                                                                                  to learn erroneous parameters, ultimately reducing the model’s performance.
+                                                                                  (Middle) The challenge pertains to fairness in FL. To ensure fairness,
+                                                                                  the parameters are evaluated after each communication cycle before being
+                                                                                  downloaded and uploaded. (Right) The challenge illustrates data heterogeneity
+                                                                                  in FL. As the acquisition of equipment varies from hospital to hospital, it leads
+                                                                                  to different data distributions, making the learning process more challenging.
+
+
+
+                                                                                  can be a severe security vulnerability that deceives the back-
+                                                                                  doored global model into misclassifying all backdoored inputs
+                                                                                  as belonging to the targeted false label, while functioning
+                                                                                  correctly for regular inputs. FL is then highly vulnerable
+                                                                                  to Byzantine attacks, as malicious users can manipulate the
+                                                                                  learning process by creating fraudulent data, which degrades
+                                                                                  the global model’s performance [182]. Moreover, in [183],
+                                                                                  it was noted that Local Environment Poisoning Attacks can
+                                                                                  impair the model’s performance by contaminating the local
+                                                                                  training environment. Furthermore, in [184], they pointed out
+                                                                                  that the integrity of the learning model in FL was susceptible
+                                                                                  to adversarial attacks.
+
+
+                                                                                  B. Fairness of Federated Learning
+                                                                                     FL may produce biased results in the learning process due
+                                                                                  to the varying amounts of data available for each participating
+                                                                                  client. Therefore, it is crucial for the global model to ensure
+                                                                                  fairness and not discriminate against any group during training.
+                                                                                  Failure to achieve fairness can cause some participants to drop
+                                                                                  out, leading to a decrease in model performance. In [185],
+                                                                                  the Gini coefficient was used to minimize the gap between
+Fig. 5. Performance metrics of the federated/centralized learning model           each client and improve the fairness of FL. FL based on an
+using the testing sample are measured across different epochs. C1 through C5      entropy-based aggregation method to enhance fairness during
+denote Client 1 to Client 5, respectively.
+                                                                                  the training process is also investigated [186].
+
+             VI. K EY C HALLENGES IN F EDERATED
+                                                                                  C. Heterogeneity of Data
+                 L EARNING FOR H EALTHCARE
+                                                                                     The use of diverse scanning technologies across medical
+   This section outlines the main challenges that FL faces in
+                                                                                  institutions worldwide creates data heterogeneity for the same
+the healthcare field. Fig. 6 provides a visual representation of
+                                                                                  symptom, leading to significant accuracy loss in many dis-
+some critical obstacles.
+                                                                                  tributed training of deep neural networks due to non-IID
+                                                                                  data [187]. In [188], an FL model uses a cross-correlation
+A. Potential Malicious Attacks                                                    matrix to learn a generalizable representation to address
+  Although FL is effective in ensuring data privacy, it faces a                   heterogeneous data issues. Similarly, in [28], it introduced
+security risk when transmitting communication between local                       client weight perturbation and magnitude normalization to
+and global servers via the Internet. In [181], backdoor attacks                   resolve this problem.
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                          7353
+
+
+
+D. Lack of Unified Benchmark Data Sets
+   While current FL models exhibit impressive performance,
+they often employ inconsistent data sets, which hinders objec-
+tive assessment of performance metrics. Even when using
+the same database, some algorithms require a subset of the
+data for their training, often involving human intervention
+and subjective evaluation [92]. Therefore, the creation of a
+standardized benchmark test set is crucial to ensure objective
+evaluation of FL models.
+
+E. Data Ownership Management and Allocation
+   The limited availability of certain medical data necessitates                Fig. 7. Showcases some expected advancements in FL within the healthcare
+making decisions regarding the selection of data for model                      domain. The left panel displays blockchain-driven FL, which relies on
+                                                                                blockchain technology to enable cryptographic operations that enhance data
+training and the distribution of data among participants [189].                 privacy. The middle panel depicts the role of FL in the healthcare metaverse,
+Moreover, there are costs involved in managing a significant                    demonstrating how this approach can maintain data privacy and facilitate the
+amount of medical data, and it is imperative to protect the                     development of a large-scale healthcare metaverse without any leakage issues.
+                                                                                The right panel illustrates next-generation-driven FL, which capitalizes on
+integrity of the data [190].                                                    the high-bandwidth service provided by next-generation networks to alleviate
+                                                                                communication pressure between local and global servers.
+F. Medical Data Quality
+   Poor data quality, small data set size, and incomplete                       B. Federated Learning-Driven Healthcare Metaverse
+labeling can prevent model training, especially in medical
+domains where acquiring labeled data is challenging [191].                         The metaverse, a virtual world concept seen as the successor
+Moreover, providing false or harmful data to decrease the                       to the mobile Internet [194], has gained significant attention
+model’s performance is also a critical problem.                                 from both academic and industrial environments. Researchers
+                                                                                in the healthcare sector are particularly interested in the
+                                                                                metaverse due to its potential to enable remote assistance,
+G. Federated Learning Under Multiclient Scenario                                medical simulations, and virtual comparisons of scans [194].
+   Our analysis revealed that the number of clients for most                    However, ensuring data privacy remains a challenge in the
+FL methods is generally small [30], [31]. This reduced range                    use of the metaverse for clinical purposes. Adherence to
+of clients may not be practical given the current situation. In                 appropriate privacy regulations, such as the United States’
+cases in which a hospital has limited data, particularly fewer                  Health Insurance Portability and Accountability Act, is critical
+than ten samples, it may be challenging to train a robust model.                to guarantee data security [194]. Additionally, the medical
+Robust models often need access to thousands of data samples,                   data obtained from the metaverse may still suffer from het-
+which require many clients to participate. In such scenarios,                   erogeneity and data dispersion issues. By leveraging FL, there
+it is worth considering whether these techniques would still                    is potential for unlocking new opportunities in the realm of
+yield impressive results. Furthermore, recent development in                    intelligent healthcare metaverse.
+IoT enable numerous devices to collaborate in training a global
+model with the participation of multiple devices, a scenario                    C. Blockchain-Driven Federated Learning in Healthcare
+which is typically named Cross-device FL [192]. This scenario
+presents a challenge in the healthcare field.                                      Blockchains can be described as a publicly accessible
+                                                                                ledger that documents all executed transactions, with the chain
+                                                                                expanding as additional blocks are added. Decentralization,
+                     VII. F UTURE T RENDS                                       persistence, anonymity, and audibility are among the key
+   This section outlines the possible future directions of FL in                properties of blockchain technology. These advantages make
+the healthcare sector. Furthermore, a set of these trends are                   it an effective solution for addressing data privacy concerns.
+illustrated in Fig. 7.                                                          The integration of blockchain technology into FL can enhance
+                                                                                data privacy protection, and this combination has already been
+A. Federated Learning With Next Generation Networks                             implemented in some instances [195].
+   As previously mentioned, communication exchange
+between local and global servers is a key challenge in FL.                      D. Contrastive Learning and Federated Learning: Solving
+The emergence of 6G networks, which are projected to offer                      the Data Unlabeled Problem
+wireless connection speeds up to 1000 times faster than                            Recently, contrastive learning has become a popular
+5G, presents a potential solution to this challenge [193]. By                   research topic for learning unlabeled data representa-
+leveraging the increased network bandwidth of 6G technology,                    tions [196]. This involves training an FL model on unlabeled
+FL implementations could achieve more efficient and effective                   data to learn the similarities and differences between sam-
+communication between local and global servers, improving                       ples, allowing the model to adapt easily to data that lacks
+overall FL performance in the healthcare sector.                                labels [196]. Contrastive learning has the potential to enhance
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7354                                                                                    IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+the performance of FL models, especially in cases where                          be widely used in both academia and hospitals in the near
+data sources are widely dispersed, and some data lack labels.                    future. With the aid of advances in science and technology,
+For instance, contrastive learning was used to reduce the                        we anticipate that FL can be further enhanced to provide more
+difference between identical images and increase the discrep-                    effective support to patients in the healthcare sector.
+ancy between different images, resulting in improved model
+performance [197].
+                                                                                                                R EFERENCES
+E. Lifelong Federated Learning                                                     [1] A. Chaddad and C. Tanougast, “CNN approach for predicting survival
+                                                                                       outcome of patients with COVID-19,” IEEE Internet Things J., vol. 10,
+   While FL models have shown great success, they tend to                              no. 15, pp. 13742–13753, Aug. 2023.
+be task-specific, meaning that a model works well for one                          [2] J. T. Megerian et al., “Evaluation of an artificial intelligence-based
+task may not work as well for another. Lifelong learning                               medical device for diagnosis of autism spectrum disorder,” NPJ Digit.
+                                                                                       Med., vol. 5, no. 1, p. 57, 2022.
+aims to overcome this limitation by using a single model that                      [3] L. Mearian, Did IBM Overhype Watson Health’s AI Promise,
+can continuously improve and adapt to multiple tasks. For                              Computerworld, Framingham, MA, USA, 2019.
+instance, a federated lifelong learning approach was proposed                      [4] J. Andrew and M. Baker, “The general data protection regulation in the
+                                                                                       age of surveillance capitalism,” J. Bus. Ethics, vol. 168, pp. 567–578,
+for landmark localization in medical imaging, which achieved                           Jan. 2021.
+high performance with a mean distance error of 7.81 on                             [5] A. Rauniyar et al., “Federated learning for medical applications:
+the BraTS data set [198]. This approach shows promise for                              A taxonomy, current trends, challenges, and future research direc-
+                                                                                       tions,” 2022, arXiv:2208.03392.
+improving the versatility and efficiency of FL models in
+                                                                                   [6] C. Zhang, Y. Xie, H. Bai, B. Yu, W. Li, and Y. Gao, “A survey
+medical applications.                                                                  on federated learning,” Knowl.-Based Syst., vol. 216, Mar. 2021,
+                                                                                       Art. no. 106775.
+                                                                                   [7] J. Konečnỳ, H. B. McMahan, D. Ramage, and P. Richtárik, “Federated
+F. Generative Pretrained Language Model-Based Smart                                    optimization: Distributed machine learning for on-device intelli-
+Healthcare Under Federated Supervision                                                 gence,” 2016, arXiv:1610.02527.
+                                                                                   [8] M. F. Criado, F. E. Casado, R. Iglesias, C. V. Regueiro, and S. Barro,
+  Researchers have recently shown great interest in using                              “Non-IID data and continual learning processes in federated learning:
+ChatGPT in the healthcare sector to generate patient reports                           A long road ahead,” Inf. Fusion, vol. 88, Dec. 2022, pp. 263–280.
+and complementary diagnoses [199]. However, to train                               [9] M. G. Crowson et al., “A systematic review of federated learning
+                                                                                       applications for biomedical data,” PLOS Digit. Health, vol. 1, no. 5,
+ChatGPT effectively, a large amount of data is required, which                         2022, Art. no. e0000033.
+can lead to potential privacy risks. Therefore, exploring ways                    [10] B. Liu, N. Lv, Y. Guo, and Y. Li, “Recent advances on federated
+to train a general ChatGPT model using FL methods for                                  learning: A systematic survey,” 2023, arXiv:2301.01299.
+healthcare applications that are both reliable and feasible could                 [11] A. Chaddad, L. Hassan, Y. Katib, and A. Bouridane, “Deep survival
+                                                                                       analysis with clinical variables for COVID-19,” IEEE J. Transl. Eng.
+be a valuable avenue for further research.                                             Health Med., vol. 11, pp. 223–231, Mar. 2023.
+                                                                                  [12] O. N. Manzari, H. Ahmadabadi, H. Kashiani, S. B. Shokouhi, and
+                                                                                       A. Ayatollahi, “MedViT: A robust vision transformer for generalized
+G. Explainable Federated Learning in Healthcare                                        medical image classification,” Comput. Biol. Med., vol. 157, May 2023,
+  The increasing attention given to the explainability of deep                         Art. no. 106791.
+                                                                                  [13] J. Wu, “Medical SAM adapter: Adapting segment anything model for
+models like CNNs is driven by concerns that if these models                            medical image segmentation,” 2023, arXiv:2304.12620.
+correctly predict a disease but do not focus on abnormal                          [14] H.-Y. Zhou et al., “nnFormer: Volumetric medical image segmenta-
+regions, it may result in a lack of trust in AI among doctors and                      tion via a 3D transformer,” IEEE Trans. Image Process., vol. 32,
+                                                                                       pp. 4036–4045, 2023.
+patients. FL also requires a global model that is explainable
+                                                                                  [15] J.-J. Yang, J.-Q. Li, and Y. Niu, “A hybrid solution for privacy
+and capable of providing reliable predictions, especially in the                       preserving medical data sharing in the cloud environment,” Future
+healthcare sector [16].                                                                Gener. Comput. Syst., vols. 43–44, pp. 74–86, Feb. 2015.
+                                                                                  [16] A. Chaddad et al., “Explainable, domain-adaptive, and federated
+                                                                                       artificial intelligence in medicine,” IEEE/CAA J. Automatica Sinica,
+                        VIII. C ONCLUSION                                              vol. 10, no. 4, pp. 859–876, Apr. 2023.
+                                                                                  [17] D. C. Nguyen, P. N. Pathirana, M. Ding, and A. Seneviratne,
+   In this article, we discuss the limitations of TL in protecting                     “BEdgeHealth: A decentralized architecture for edge-based IoMT
+data privacy in the healthcare sector. FL is presented as a                            networks using blockchain,” IEEE Internet Things J., vol. 8, no. 14,
+potential solution to address privacy concerns by developing                           pp. 11743–11757, Jul. 2021.
+                                                                                  [18] L. Zhang, J. Xu, P. Vijayakumar, P. K. Sharma, and U. Ghosh,
+a global model through local training and model aggregation                            “Homomorphic encryption-based privacy-preserving federated learning
+on decentralized data sets without sharing raw data. However,                          in IoT-enabled healthcare system,” IEEE Trans. Netw. Sci. Eng.,
+FL in healthcare faces its own set of challenges, such as                              vol. 10, no. 5, pp. 2864–2880, Sep./Oct. 2023.
+                                                                                  [19] L. U. Khan et al., “Federated learning for edge networks: Resource
+poor data quality, data heterogeneity, and data allocation and                         optimization and incentive mechanism,” IEEE Commun. Mag., vol. 58,
+management. We also compare FL with TL and highlight the                               no. 10, pp. 88–93, Oct. 2020.
+advantages of the former approach. The critical steps of FL                       [20] B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. A. y Arcas,
+                                                                                       “Communication-efficient learning of deep networks from decentral-
+are explained in detail, and FL is categorized based on sample                         ized data,” in Proc. Artif. Intell. Stat., 2017, pp. 1273–1282.
+and feature space. The applications of FL in healthcare are                       [21] S. Wan et al., “How global observation works in federated learning:
+summarized and categorized, along with typical evaluation                              Integrating vertical training into horizontal federated learning,” IEEE
+metrics and commonly used medical data sets. The reported                              Internet Things J., vol. 10, no. 11, pp. 9482–9497, Jun. 2023.
+                                                                                  [22] J. Xu, B. S. Glicksberg, C. Su, P. Walker, J. Bian, and F. Wang,
+case study also sheds light on the importance of FL in                                 “Federated learning for healthcare informatics,” J. Healthcare Inform.
+healthcare. It is expected that FL techniques will continue to                         Res., vol. 5, pp. 1–19, Mar. 2021.
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                             7355
+
+
+
+[23] P. Kairouz et al., “Advances and open problems in federated learn-           [46] H. Kassem, D. Alapatt, P. Mascagni, A. Karargyris, and N. Padoy,
+     ing,” Found. Trends   R Mach. Learn., vol. 14, nos. 1–2, pp. 1–210,              “Federated cycling (FedCy): Semi-supervised federated learning of sur-
+     2021.                                                                             gical phases,” IEEE Trans. Med. Imag., vol. 42, no. 7, pp. 1920–1931,
+[24] Y. Liu, T. Fan, T. Chen, Q. Xu, and Q. Yang, “FATE: An industrial                 Jul. 2023.
+     grade platform for collaborative learning with data protection,” J. Mach.    [47] P. Kulkarni, A. Kanhere, P. H. Yi, and V. S. Parekh, “Surgical aggre-
+     Learn. Res., vol. 22, no. 1, pp. 10320–10325, 2021.                               gation: A federated learning framework for harmonizing distributed
+[25] F. Zhuang et al., “A comprehensive survey on transfer learning,” Proc.            datasets with diverse tasks,” 2023, arXiv:2301.06683.
+     IEEE, vol. 109, no. 1, pp. 43–76, Jan. 2021.                                 [48] K. Tomczak, P. Czerwińska, and M. Wiznerowicz, “Review the
+[26] Y. Otoum, Y. Wan, and A. Nayak, “Federated transfer learning-based                cancer genome atlas (TCGA): An immeasurable source of knowl-
+     IDS for the Internet of Medical Things (IoMT),” in Proc. IEEE                     edge,” Współczesna Onkologia, vol. 2015, no. 1, pp. 68–77, 2015.
+     Globecom Workshops (GC Wkshps), 2021, pp. 1–6.                               [49] P. Bandi et al., “From detection of individual metastases to classifi-
+[27] M. Adnan, S. Kalra, J. Cresswell, G. W. Taylor, and H. R. Tizhoosh,               cation of lymph node status at the patient level: The CAMELYON17
+     “Federated learning and differential privacy for medical image analy-             challenge,” IEEE Trans. Med. Imag., vol. 38, no. 2, pp. 550–560,
+     sis,” Sci. Rep., vol. 12, no. 1, p. 1953, 2022.                                   Feb. 2019.
+[28] M. Jiang, Z. Wang, and Q. Dou, “HarmoFL: Harmonizing local and               [50] H. Kong, G.-H. Lee, S. Kim, and S.-W. Lee, “Pruning-guided cur-
+     global drifts in federated learning on heterogeneous medical images,” in          riculum learning for semi-supervised semantic segmentation,” in Proc.
+     Proc. AAAI Conf. Artif. Intell., vol. 36, 2022, pp. 1087–1095.                    IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV), Jan. 2023,
+[29] A. Jiménez-Sánchez, M. Tardy, M. A. González Ballester, D. Mateus,                pp. 5914–5923.
+     and G. Piella, “Memory-aware curriculum federated learning for breast        [51] Y. Chang, M. Chen, C. Yu, Y. Li, L. Chen, and L. Yan, “Direction
+     cancer classification,” Comput. Methods Programs Biomed., vol. 229,               and residual awareness curriculum learning network for rain streaks
+     Feb. 2023, Art. no. 107318.                                                       removal,” IEEE Trans. Neural Netw. Learn. Syst., early access, Jan. 11,
+[30] J. Luo and S. Wu, “FedSLD: Federated learning with shared label                   2023, doi: 10.1109/TNNLS.2022.3227730.
+     distribution for medical image classification,” in Proc. IEEE 19th Int.
+                                                                                  [52] Y. Bengio, J. Louradour, R. Collobert, and J. Weston, “Curriculum
+     Symp. Biomed. Imag. (ISBI), 2022, pp. 1–5.
+                                                                                       learning,” in Proc. Int. Conf. Mach. Learn., 2009, pp. 41–48.
+[31] R. Yan et al. “Label-efficient self-supervised federated learn-
+     ing for tackling data heterogeneity in medical imaging,” 2022,               [53] J. Yang, R. Shi, and B. Ni, “MedMNIST classification decathlon: A
+     arXiv:2205.08576.                                                                 lightweight AutoML benchmark for medical image analysis,” in Proc.
+[32] Y. Shen, Y. Zhou, and L. Yu, “CD2-pFed: Cyclic distillation-guided                IEEE 18th Int. Symp. Biomed. Imag. (ISBI), 2021, pp. 191–195.
+     channel decoupling for model personalization in federated learn-             [54] N. C. F. Codella et al., “Skin lesion analysis toward melanoma detec-
+     ing,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR),              tion: A challenge at the 2017 international symposium on biomedical
+     Jun. 2022, pp. 10041–10050.                                                       imaging (ISBI), hosted by the international skin imaging collaboration
+[33] S. M. Hosseini, M. Sikaroudi, M. Babaie, and H. R. Tizhoosh,                      (ISIC),” in Proc. IEEE 15th Int. Symp. Biomed. Imag. (ISBI), 2018,
+     “Proportionally fair hospital collaborations in federated learning of             pp. 168–172.
+     histopathology images,” IEEE Trans. Med. Imag., vol. 42, no. 7,              [55] M. Combalia et al., “BCN20000: Dermoscopic lesions in the
+     pp. 1982–1995, Jul. 2023.                                                         wild,” 2019, arXiv:1908.02288.
+[34] J. Wicaksana, Z. Yan, X. Yang, Y. Liu, L. Fan, and K.-T. Cheng,              [56] V. Rotemberg et al., “A patient-centric dataset of images and metadata
+     “Customized federated learning for multi-source decentralized medical             for identifying melanomas using clinical context,” Sci. Data, vol. 8,
+     image classification,” IEEE J. Biomed. Health Inform., vol. 26, no. 11,           no. 1, p. 34, 2021.
+     pp. 5596–5607, Nov. 2022.                                                    [57] X. Ma, J. Zhang, S. Guo, and W. Xu, “Layer-wised model aggregation
+[35] M. Jiang, H. Yang, X. Li, Q. Liu, P.-A. Heng, and Q. Dou, “Dynamic                for personalized federated learning,” in Proc. IEEE/CVF Conf. Comput.
+     bank learning for semi-supervised federated image diagnosis with class            Vis. Pattern Recognit. (CVPR), Jun. 2022, pp. 10092–10101.
+     imbalance,” in Proc. 25th Int. Conf. Medical Image Comput. Comput.           [58] H. Wang, M. Yurochkin, Y. Sun, D. Papailiopoulos, and Y. Khazaeni,
+     Assist. Intervent., 2022, pp. 196–206.                                            “Federated learning with matched averaging,” 2020, arXiv:2002.06440.
+[36] W. Lu et al., “Personalized federated learning with adaptive batchnorm       [59] S. Ek, F. Portet, P. Lalanda, and G. Vega, “A federated learning aggrega-
+     for healthcare,” IEEE Trans. Big Data, early access, May 23, 2022,                tion algorithm for pervasive computing: Evaluation and comparison,” in
+     doi: 10.1109/TBDATA.2022.3177197.                                                 Proc. IEEE Int. Conf. Pervasive Comput. Commun. (PerCom), 2021,
+[37] X. Wu et al., “Federated active learning for multicenter collabora-               pp. 1–10.
+     tive disease diagnosis,” IEEE Trans. Med. Imag., vol. 42, no. 7,             [60] S. Ek, F. Portet, P. Lalanda, and G. Vega, “Evaluation and compar-
+     pp. 2068–2080, Jul. 2023.                                                         ison of federated learning algorithms for human activity recognition
+[38] D. C. Nguyen, M. Ding, P. N. Pathirana, A. Seneviratne, and                       on smartphones,” Pervasive Mobile Comput., vol. 87, Dec. 2022,
+     A. Y. Zomaya, “Federated learning for COVID-19 detection with                     Art. no. 101714.
+     generative adversarial networks in edge cloud computing,” IEEE               [61] P. Tschandl, C. Rosendahl, and H. Kittler, “The HAM10000 dataset,
+     Internet Things J., vol. 9, no. 12, pp. 10257–10271, Jun. 2022.                   a large collection of multi-source dermatoscopic images of common
+[39] J. Sáinz-Pardo Díaz and Á. L. García, “Study of the performance and               pigmented skin lesions,” Sci. Data, vol. 5, no. 1, pp. 1–9, 2018.
+     scalability of federated learning for medical imaging with intermittent      [62] J. Zhou et al., “Personalized and privacy-preserving federated heteroge-
+     clients,” Neurocomputing, vol. 518, pp. 142–154, Jan. 2023.                       neous medical image analysis with PPPML-HMI,” medRxiv preprint.
+[40] S. Baghersalimi, T. Teijeiro, D. Atienza, and A. Aminifar,
+                                                                                  [63] U. Sait et al., “Curated dataset for COVID-19 posterior-anterior chest
+     “Personalized real-time federated learning for epileptic seizure detec-
+                                                                                       radiography images (X-Rays),” Mendeley Data, vol. 1, 2020.
+     tion,” IEEE J. Biomed. Health Inform., vol. 26, no. 2, pp. 898–909,
+     Feb. 2022.                                                                   [64] K. Zhang et al., “Clinically applicable ai system for accurate diagnosis,
+[41] M. J. Baucas, P. Spachos, and K. N. Plataniotis, “Federated learning              quantitative measurements, and prognosis of COVID-19 pneumonia
+     and blockchain-enabled Fog-IoT platform for wearables in predictive               using computed tomography,” Cell, vol. 181, no. 6, pp. 1423–1433,
+     healthcare,” IEEE Trans. Comput. Social Syst., vol. 10, no. 4,                    2020.
+     pp. 1732–1741, Aug. 2023.                                                    [65] T. Ozturk et al., “Automated detection of COVID-19 cases using deep
+[42] J. Zhang, X. Zhang, X. Zhang, D. Hong, R. K. Gupta, and                           neural networks with X-ray images,” Comput. Biol. Med., vol. 121,
+     J. Shang, “Federated learning with client-exclusive classes,” 2023,               Jun. 2020, Art. no. 103792.
+     arXiv:2301.00489.                                                            [66] P. Afshar, S. Heidarian, F. Naderkhani, A. Oikonomou,
+[43] K. Zhang, X. Liu, X. Xie, J. Zhang, B. Niu, and K. Li, “A cross-domain            K. N. Plataniotis, and A. Mohammadi, “COVID-CAPS: A capsule
+     federated learning framework for wireless human sensing,” IEEE Netw.,             network-based framework for identification of COVID-19 cases
+     vol. 36, no. 5, pp. 122–128, Sep./Oct. 2022.                                      from X-ray images,” Pattern Recognit. Lett., vol. 138, pp. 638–643,
+[44] S. Liu, X. Guo, S. Qi, H. Wang, and X. Chang, “Learning personalized              Oct. 2020.
+     brain functional connectivity of MDD patients from multiple sites via        [67] R. L. Draelos et al., “Machine-learning-based multiple abnormality
+     federated Bayesian networks,” 2023, arXiv:2301.02423.                             prediction with large-scale chest computed tomography volumes,” Med.
+[45] L. Peng, N. Wang, N. Dvornek, X. Zhu, and X. Li, “FedNI: Federated                Image Anal., vol. 67, Jan. 2021, Art. no. 101857.
+     graph learning with network inpainting for population-based disease          [68] D. S. Kermany et al., “Identifying medical diagnoses and treat-
+     prediction,” IEEE Trans. Med. Imag., vol. 42, no. 7, pp. 2032–2043,               able diseases by image-based deep learning,” Cell, vol. 172, no. 5,
+     Jul. 2023.                                                                        pp. 1122–1131, 2018.
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7356                                                                                     IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+ [69] Epilepsy: A Public Health Imperative. This Report Provides an                [93] M. Antonelli et al., “The medical segmentation decathlon,” Nat.
+      Overview of the Challenges of Epilepsy Diagnosis and Treatment                    Commun., vol. 13, no. 1, p. 4128, 2022.
+      Throughout the World, Highlighting the Gaps Between High-Income              [94] G. Lemaître, R. Martí, J. Freixenet, J. C. Vilanova, P. M. Walker, and
+      and Low-Income Countries, World Health Org., Geneva, Switzerland,                 F. Meriaudeau, “Computer-aided detection and diagnosis for prostate
+      2020.                                                                             cancer based on mono and multi-parametric MRI: A review,” Comput.
+ [70] L. Duan, Z. Wang, Y. Qiao, Y. Wang, Z. Huang, and B. Zhang,                       Biol. Med., 60, pp. 8–31, May 2015.
+      “An automatic method for epileptic seizure detection based on deep           [95] “NCI ISBI dataset,” Accessed: Mar. 18, 2023. [Online]. Available:
+      metric learning,” IEEE J. Biomed. Health Inform., vol. 26, no. 5,                 https://www.cancerimagingarchive.net/
+      pp. 2147–2157, May 2022.                                                     [96] 2022, “Prostatex dataset,” Accessed: Mar. 18, 2023. [Online].
+ [71] M.      Ihle    et   al.,   “EPILEPSIAE—A          European      epilepsy         Available: https://prostatex.grand-challenge.org/
+      database,” Comput. Methods Programs Biomed., vol. 106, no. 3,                [97] Z. Chen, C. Yang, M. Zhu, Z. Peng, and Y. Yuan, “Personalized
+      pp. 127–138, 2012.                                                                retrogress-resilient federated learning toward imbalanced medical
+ [72] Y. Li, G. Yang, Z. Su, S. Li, and Y. Wang, “Human activity recog-                 data,” IEEE Trans. Med. Imag., vol. 41, no. 12, pp. 3663–3674,
+      nition based on multienvironment sensor data,” Inf. Fusion, vol. 91,              Dec. 2022.
+      pp. 47–63, Mar. 2023.                                                        [98] N. Wagner, M. Fuchs, Y. Tolkach, and A. Mukhopadhyay, “Federated
+ [73] A. Reiss and D. Stricker, “Introducing a new benchmarked dataset for              stain normalization for computational pathology,” in Proc. 25th Int.
+      activity monitoring,” in Proc. 16th Int. Symp. Wearable Comput., 2012,            Conf. Med. Image Comput. Comput. Assist. Intervent., 2022, pp. 14–23.
+      pp. 108–109.                                                                 [99] W. Bulten et al., “Epithelium segmentation using deep learning in
+ [74] D. Anguita et al., “A public domain dataset for human activity                    H&E-stained prostate specimens with immunohistochemistry as refer-
+      recognition using smartphones,” in Proc. ESANN, vol. 3, 2013, p. 3.               ence standard,” Sci. Rep., vol. 9, no. 1, p. 864, 2019.
+ [75] S. C. Tanaka et al., “A multi-site, multi-disorder resting-state magnetic   [100] J. Wicaksana et al., “FedMix: Mixed supervised federated learning for
+      resonance image database,” Sci. Data, vol. 8, no. 1, p. 227, 2021.                medical image segmentation,” IEEE Trans. Med. Imag., vol. 42, no. 7,
+ [76] M. Solmi et al., “Incidence, prevalence, and global burden of autism              pp. 1955–1968, Jul. 2023.
+      spectrum disorder from 1990 to 2019 across 204 countries,” Mol.             [101] W. Al-Dhabyani, M. Gomaa, H. Khaled, and A. Fahmy, “Dataset
+      Psychiat., vol. 27, no. 10, pp. 4172–4180, 2022.                                  of breast ultrasound images,” Data Brief , vol. 28, Feb. 2020,
+ [77] Z. Tang et al., “Interpretable classification of Alzheimer’s disease              Art. no. 104863.
+      pathologies with a convolutional neural network pipeline,” Nat.             [102] Y. Zhang et al., “BUSIS: A benchmark for breast ultrasound image
+      Commun., vol. 10, no. 1, p. 2173, 2019.                                           segmentation,” Healthcare, vol. 10, no. 4, p. 729, 2022.
+ [78] J. Deng, M. R. Hasan, M. Mahmud, M. M. Hasan, K. A. Ahmed, and              [103] M. H. Yap et al., “Automated breast ultrasound lesions detection
+      M. Z. Hossain, “Diagnosing autism spectrum disorder using ensemble                using convolutional neural networks,” IEEE J. Biomed. Health Inform.,
+      3D-CNN: A preliminary study,” in Proc. IEEE Int. Conf. Image                      vol. 22, no. 4, pp. 1218–1226, Jul. 2018.
+      Process. (ICIP), 2022, pp. 3480–3484.                                       [104] B. C. Tedeschini et al., “Decentralized federated learning for healthcare
+ [79] H. Li and Y. Fan, “Brain decoding from functional MRI using long                  networks: A case study on tumor segmentation,” IEEE Access, vol. 10,
+      short-term memory recurrent neural networks,” in Proc. 21st Int. Conf.            pp. 8693–8708, 2022.
+      Med. Image Comput. Comput. Assist. Intervent., 2018, pp. 320–328.           [105] S. Bakas et al., “Advancing the cancer genome atlas glioma MRI
+ [80] V. P. Sudha and M. S. Vijaya, “Recurrrent neural network based model              collections with expert segmentation labels and radiomic features,” Sci.
+      for autism spectrum disorder prediction using codon encoding,” J. Inst.           Data, vol. 4, no. 1, pp. 1–13, 2017.
+      Eng. B, vol. 103, pp. 599–605, Sep. 2021.                                   [106] S. Bakas et al., “Identifying the best machine learning algorithms for
+ [81] H. Zhang et al., “Classification of brain disorders in rs-fMRI via local-         brain tumor segmentation, progression assessment, and overall survival
+      to-global graph neural networks,” IEEE Trans. Med. Imag., vol. 42,                prediction in the BRATS challenge,” 2018, arXiv:1811.02629.
+      no. 2, pp. 444–455, Feb. 2023.                                              [107] X. Gong et al., “Federated learning with privacy-preserving ensem-
+ [82] A. Di Martino et al., “The autism brain imaging data exchange:                    ble attention distillation,” IEEE Trans. Med. Imag., vol. 42, no. 7,
+      Towards a large-scale evaluation of the intrinsic brain architecture in           pp. 2057–2067, Jul. 2023.
+      autism,” Mol. Psychiat., vol. 19, no. 6, pp. 659–667, 2014.                 [108] M. Zhang, L. Qu, P. Singh, J. Kalpathy-Cramer, and D. L. Rubin,
+ [83] “Alzheimer’s disease neuroimaging initiative (ADNI),” Accessed: Mar.              “SplitAVG: A heterogeneity-aware federated deep learning method for
+      18, 2023. [Online]. Available: https://adni.loni.usc.edu                          medical imaging,” IEEE J. Biomed. Health Inform., vol. 26, no. 9,
+ [84] X. Ding and X. Li, “Exploring segment-level semantics for online                  pp. 4635–4644, Sep. 2022.
+      phase recognition from surgical videos,” IEEE Trans. Med. Imag.,            [109] “Miccai brats,” 2017. Accessed: Mar. 18, 2023. [Online]. Available:
+      vol. 41, no. 11, pp. 3309–3319, Nov. 2022.                                        https://sites.google.com/site/braintumorsegmentation/
+ [85] A. P. Twinanda, S. Shehata, D. Mutter, J. Marescaux, M. de Mathelin,        [110] A. U. Kanhere, P. Kulkarni, P. H. Yi, and V. S. Parekh, “SegViz: A
+      and N. Padoy, “EndoNet: A deep architecture for recognition tasks                 federated learning framework for medical image segmentation from
+      on laparoscopic videos,” IEEE Trans. Med. Imag., vol. 36, no. 1,                  distributed datasets with different and incomplete annotations,” 2023,
+      pp. 86–97, Jan. 2017.                                                             arXiv:2301.07074.
+ [86] X. Wang, Y. Peng, L. Lu, Z. Lu, M. Bagheri, and R. M. Summers,              [111] “Synapse | Sage bionetworks,” Accessed: Mar. 18, 2023. [Online].
+      “ChestX-ray8: Hospital-scale chest X-ray database and benchmarks on               Available: https://www.synapse.org
+      weakly-supervised classification and localization of common thorax          [112] S. Park and J. C. Ye, “Multi-task distributed learning using vision
+      diseases,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit., 2017,              transformer with random patch permutation,” IEEE Trans. Med. Imag.,
+      pp. 2097–2106.                                                                    vol. 42, no. 7, pp. 2091–2105, Jul. 2023.
+ [87] J. Irvin et al., “CheXpert: A large chest radiograph dataset with           [113] 2018, “Pneumothorax dataset,” Accessed: Mar. 18, 2023.
+      uncertainty labels and expert comparison,” in Proc. AAAI Conf. Artif.             [Online]. Available: https://www.kaggle.com/competitions/siim-acr-
+      Intell., vol. 33, 2019, pp. 590–597.                                              pneumothorax-segmentation/overview
+ [88] Z. Liu et al., “Contribution-aware federated learning for smart             [114] J. Liu et al., “Federated learning-based vertebral body segmentation,”
+      healthcare,” in Proc. AAAI Conf. Artif. Intell., vol. 36, 2022,                   Eng. Appl. Artif. Intell., vol. 116, Nov. 2022, Art. no. 105451.
+      pp. 12396–12404.                                                            [115] 2019, “MRI_dataset,” Accessed: Mar. 18, 2023. [Online]. Available:
+ [89] Q. Liu, Q. Dou, L. Yu, and P. A. Heng, “MS-Net: Multi-site network for            https://www.kaggle.com/datasets/dutianze/mri-dataset
+      improving prostate segmentation with heterogeneous MRI data,” IEEE          [116] G. Elmas et al., “Federated learning of generative image priors
+      Trans. Med. Imag., vol. 39, no. 9, pp. 2713–2724, Sep. 2020.                      for MRI reconstruction,” IEEE Trans. Med. Imag., vol. 42, no. 7,
+ [90] M. Zhu, Z. Chen, and Y. Yuan, “FedDM: Federated weakly                            pp. 1996–2009, Jul. 2023.
+      supervised segmentation via annotation calibration and gradient de-         [117] “IXI dataset,” Accessed: Mar. 18, 2023. [Online]. Available: http://
+      conflicting,” IEEE Trans. Med. Imag., vol. 42, no. 6, pp. 1632–1643,              brain-development.org/ixi-dataset/
+      Jun. 2023.                                                                  [118] C.-M. Feng, Y. Yan, S. Wang, Y. Xu, L. Shao, and H. Fu, “Specificity-
+ [91] G. Litjens et al., “Evaluation of prostate segmentation algorithms for            preserving federated learning for MR image reconstruction,” IEEE
+      MRI: The PROMISE12 challenge,” Med. Image Anal., vol. 18, no. 2,                  Trans. Med. Imag., vol. 42, no. 7, pp. 2010–2021, Jul. 2023.
+      pp. 359–373, 2014.                                                          [119] F. Knoll et al., “fastMRI: A publicly available raw k-space and DICOM
+ [92] A. Xu et al., “Closing the generalization gap of cross-silo federated             dataset of knee images for accelerated MR image reconstruction
+      medical image segmentation,” in Proc. IEEE/CVF Conf. Comput. Vis.                 using machine learning,” Radiol. Artif. Intell., vol. 2, no. 1, 2020,
+      Pattern Recognit. (CVPR), Jun. 2022, pp. 20866–20875.                             Art. no. e190007.
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+CHADDAD et al.: FEDERATED LEARNING FOR HEALTHCARE APPLICATIONS                                                                                                7357
+
+
+
+[120] C. Du, H. He, and Y. Jin, “Contrast with major classifier vectors           [144] B. Zhou et al., “DSFormer: A dual-domain self-supervised trans-
+      for federated medical relation extraction with heterogeneous label                former for accelerated multi-contrast MRI reconstruction,” in Proc.
+      distribution,” 2023, arXiv:2301.05376.                                            IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV), Jan. 2023,
+[121] Ö. Uzuner, B. R. South, S. Shen, and S. L. DuVall, “i2b2/VA challenge             pp. 4966–4975.
+      on concepts, assertions, and relations in clinical text,” J. Amer. Med.     [145] B. H. Menze et al., “The multimodal brain tumor image segmentation
+      Inform. Assoc., vol. 18, no. 5, pp. 552–556, 2011.                                benchmark (BRATS),” IEEE Trans. Med. Imag., vol. 34, no. 10,
+[122] A. Thakur, P. Sharma, and D. A. Clifton, “Dynamic neural graphs                   pp. 1993–2024, Oct. 2015.
+      based federated reptile for semi-supervised multi-tasking in healthcare     [146] P. Guo, P. Wang, J. Zhou, S. Jiang, and V. M. Patel,
+      applications,” IEEE J. Biomed. Health Inform., vol. 26, no. 4,                    “Multi-institutional collaborations for improving deep learning-based
+      pp. 1761–1772, Apr. 2022.                                                         magnetic resonance image reconstruction using federated learn-
+[123] A. E. W. Johnson et al., “MIMIC-III, a freely accessible critical care            ing,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit., 2021,
+      database,” Sci. Data, vol. 3, no. 1, pp. 1–9, 2016.                               pp. 2423–2432.
+[124] D. K. Zhang, F. Toni, and M. Williams, “A federated Cox model               [147] H. Wang, K. Qin, R. Y. Zakari, G. Lu, and J. Yin, “Deep neural
+      with non-proportional hazards,” in Multimodal AI in Healthcare: A                 network-based relation extraction: An overview,” Neural Comput.
+      Paradigm Shift in Health Intelligence. Cham, Switzerland: Springer,               Appl., vol. 34, pp. 4781–4801, Jan. 2022.
+      2022, pp. 171–185.                                                          [148] M. Krallinger et al., “Overview of the BioCreative VI chemical-protein
+[125] “GBSG dataset,” Accessed: Mar. 18, 2023. [Online]. Available: https://            interaction track,” in Proc. 6th BioCreative Challenge Eval. Workshop,
+      www.gbg.de/en/                                                                    vol. 1, 2017, pp. 141–146.
+[126] U. Ahmed, J. C.-W. Lin, and G. Srivastava, “Hyper-graph                     [149] D. Sousa, A. Lamurias, and F. M. Couto, “A silver standard corpus of
+      attention based federated learning method for mental health detec-                human phenotype-gene relations,” in Proc. Conf. North Assoc. Comput.
+      tion,” IEEE J. Biomed. Health Inform., vol. 27, no. 2, pp. 768–777,               Linguist., 2019, pp. 1487–1492.
+      Feb. 2023.                                                                  [150] A. Nichol, J. Achiam, and J. Schulman, “On first-order meta-learning
+[127] S. K. Mukhiya, U. Ahmed, F. Rabbi, K. I. Pun, and Y. Lamo,                        algorithms,” 2018, arXiv:1803.02999.
+      “Adaptation of IDPT system based on patient-authored text data using        [151] R. T. Zarinkamar and R. V. Mayorga, “Lifespan prediction for lung
+      NLP,” in Proc. IEEE 33rd Int. Symp. Comput.-Based Med. Syst.                      and bronchus cancer patients via machine learning techniques,” Int. J.
+      (CBMS), 2020, pp. 226–232.                                                        Mach. Learn. Comput., vol. 12, no. 5, pp. 245–251, 2022.
+[128] C. I. Bercea, B. Wiestler, D. Rueckert, and S. Albarqouni,                  [152] D. R. Cox, “Regression models and life-tables,” J. Royal Stat. Soc. B,
+      “Federated disentangled representation learning for unsupervised brain            Methodol., vol. 34, no. 2, pp. 187–202, 1972.
+      anomaly detection,” Nat. Mach. Intell., vol. 4, no. 8, pp. 685–695,         [153] J. L. Katzman, U. Shaham, A. Cloninger, J. Bates, T. Jiang, and
+      2022.                                                                             Y. Kluger, “DeepSurv: Personalized treatment recommender system
+[129] D. I. Zaridis et al., “Region-adaptive magnetic resonance image                   using a Cox proportional hazards deep neural network,” BMC Med.
+      enhancement for improving CNN-based segmentation of the prostate                  Res. Methodol., vol. 18, no. 1, pp. 1–12, 2018.
+      and prostatic zones,” Sci. Rep., vol. 13, no. 1, p. 714, 2023.              [154] A. F. Connors et al., “A controlled trial to improve care for seriously
+[130] Z.-H. Zhou, “A brief introduction to weakly supervised learning,” Nat.            iII hospitalized patients: The study to understand prognoses and
+      Sci. Rev., vol. 5, no. 1, pp. 44–53, 2018.                                        preferences for outcomes and risks of treatments (SUPPORT),” JAMA,
+[131] F. Piccialli, V. Di Somma, F. Giampaolo, S. Cuomo, and G. Fortino, “A             vol. 274, no. 20, pp. 1591–1598, 1995.
+      survey on deep learning in medicine: Why, how and when?” Inf.               [155] A. Ramezani-Kebrya, F. Liu, T. Pethick, G. Chrysos, and V. Cevher,
+      Fusion, vol. 66, pp. 111–137, Feb. 2021.                                          “Federated learning under covariate shifts with generalization guaran-
+[132] H. C. Reis, V. Turk, K. Khoshelham, and S. Kaya, “InSiNet:                        tees,” 2023, arXiv:2306.05325.
+      A deep convolutional approach to skin cancer detection and                  [156] A. Hogan et al., “Knowledge graphs,” ACM Comput. Surveys, vol. 54,
+      segmentation,” Med. Biol. Eng. Comput., vol. 60, pp. 1–20,                        no. 4, pp. 1–37, 2021.
+      Jan. 2022.                                                                  [157] G. Csurka, D. Larlus, F. Perronnin, and F. Meylan, “What is a
+[133] A. Chaddad, L. Hassan, and Y. Katib, “A texture-based method for                  good evaluation measure for semantic segmentation?” in Proc. BMVC,
+      predicting molecular markers and survival outcome in lower grade                  vol. 27, 2013, pp. 1–10.
+      glioma,” Appl. Intell., vol. 53, pp. 24724–24738, Jul. 2023.                [158] “Metrics and scoring: Quantifying the quality of predictions.” 2023.
+[134] K. Chang et al., “Distributed deep learning networks among institutions           [Online].         Available:       https://scikit-learn.org/stable/modules/
+      for medical imaging,” J. Amer. Med. Inform. Assoc., vol. 25, no. 8,               model_evaluation.html#classification-metrics
+      pp. 945–954, 2018.                                                          [159] A. Hore and D. Ziou, “Image quality metrics: PSNR vs. SSIM,” in
+[135] Y. Zhao, M. Li, L. Lai, N. Suda, D. Civin, and V. Chandra, “Federated             Proc. 20th Int. Conf. Pattern Recognition, 2010, pp. 2366–2369.
+      learning with non-IID data,” 2018, arXiv:1806.00582.                        [160] E. Graf, C. Schmoor, W. Sauerbrei, and M. Schumacher, “Assessment
+[136] Y. Tan et al., “Fedproto: Federated prototype learning across hetero-             and comparison of prognostic classification schemes for survival
+      geneous clients,” in Proc. AAAI Conf. Artif. Intell., vol. 36, 2022,              data,” Stat. Med., vol. 18, nos. 17–18, pp. 2529–2545, 1999.
+      pp. 8432–8440.                                                              [161] A. Raza, K. P. Tran, L. Koehl, and S. Li, “Designing ECG monitoring
+[137] A. M. Abdelmoniem and M. Canini, “Towards mitigating device                       healthcare system with federated transfer learning and explainable
+      heterogeneity in federated learning via adaptive model quantization,” in          AI,” Knowl.-Based Syst., vol. 236, Jan. 2022, Art. no. 107763.
+      Proc. 1st Workshop Mach. Learn. Syst., 2021, pp. 96–103.                    [162] R. Kerkouche, G. Acs, C. Castelluccia, and P. Genevès, “Privacy-
+[138] A. M. Abdelmoniem, C.-Y. Ho, P. Papageorgiou, and M. Canini, “A                   preserving and bandwidth-efficient federated learning: An application
+      comprehensive empirical study of heterogeneity in federated learn-                to in-hospital mortality prediction,” in Proc. Conf. Health, Inference,
+      ing,” IEEE Internet Things J., vol. 10, no. 16, pp. 14071–14083,                  Learn., 2021, pp. 25–35.
+      Aug. 2023.                                                                  [163] M. Flores et al., “Federated learning used for predicting outcomes in
+[139] P. J. LaMontagne et al., “OASIS-3: Longitudinal neuroimaging,                     SARS-COV-2 patients,” Research Square, preprint.
+      clinical, and cognitive dataset for normal aging and Alzheimer dis-         [164] A. Vaid et al., “Federated learning of electronic health records improves
+      ease,” MedRxiv, preprint.                                                         mortality prediction in patients hospitalized with COVID-19,” MedRxiv,
+[140] F. Lyu, A. J. Ma, T. C.-F. Yip, G. L.-H. Wong, and P. C. Yuen,                    preprint.
+      “Weakly supervised liver tumor segmentation using Couinaud segment          [165] T. K. Dang, K. C. Tan, M. Choo, N. Lim, J. Weng, and M. Feng,
+      annotation,” IEEE Trans. Med. Imag., vol. 41, no. 5, pp. 1138–1149,               “Building ICU in-hospital mortality prediction model with feder-
+      May 2022.                                                                         ated learning,” in Federated Learning: Privacy and Incentive. Cham,
+[141] Y. Wang et al., “DeepSDM: Boundary-aware pneumothorax segmenta-                   Switzerland: Springer, 2020, pp. 255–268.
+      tion in chest X-ray images,” Neurocomputing, vol. 454, pp. 201–211,         [166] “Kaggle diabetic retinopathy detection.” 2017. Accessed:
+      Sep. 2021.                                                                        Mar. 18, 2023. [Online]. Available: https://www.kaggle.com/
+[142] J. Huang et al., “Spine explorer: A deep learning based fully automated           competitions/diabetic-retinopathy-detection/data
+      program for efficient and reliable quantifications of the vertebrae and     [167] S. Ali et al., “PolypGen: A multi-center polyp detection and segmenta-
+      discs on sagittal lumbar spine MR images,” Spine J., vol. 20, no. 4,              tion dataset for generalisability assessment,” 2021, arXiv:2106.04463.
+      pp. 590–599, 2020.                                                          [168] A. L. Simpson et al., “A large annotated medical image dataset for
+[143] S. Lobentanzer et al., “Democratizing knowledge representation with               the development and evaluation of segmentation algorithms,” 2019,
+      biocypher,” Nat. Biotechnol., vol. 41, pp. 1056–1059, Jun. 2023.                  arXiv:1902.09063.
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.
+7358                                                                                     IEEE INTERNET OF THINGS JOURNAL, VOL. 11, NO. 5, 1 MARCH 2024
+
+
+
+[169] H. R. Roth et al., “DeepOrgan: Multi-level deep convolutional               [184] N. Rodríguez-Barroso, D. Jiménez-López, M. V. Luzón, F. Herrera, and
+      networks for automated pancreas segmentation,” in Proc. Int.                      E. Martínez-Cámara, “Survey on federated learning threats: Concepts,
+      Conf. Med. Image Comput. Computer-Assist. Intervent., 2015,                       taxonomy on attacks and defences, experimental study and chal-
+      pp. 556–564.                                                                      lenges,” Inf. Fusion, vol. 90, pp. 148–173, Feb. 2023.
+[170] B. Landman, Z. Xu, J. Igelsias, M. Styner, T. Langerak, and A. Klein,       [185] X. Li, S. Zhao, C. Chen, and Z. Zheng, “Heterogeneity-aware fair
+      “MICCAI multi-atlas labeling beyond the cranial vault–workshop and                federated learning,” Inf. Sci., vol. 619, pp. 968–986, Jan. 2023.
+      challenge,” in Proc. MICCAI Multi-Atlas Labeling Beyond Cranial             [186] L. Wang, Z. Wang, and X. Tang, “FedEBA+: Towards fair and effective
+      Vault Workshop Challenge, vol. 5, 2015, p. 12.                                    federated learning via entropy-based model,” 2023, arXiv:2301.12407.
+[171] Y. Xia et al., “Auto-FedAvg: learnable federated averaging for multi-       [187] X. Ma, J. Zhu, Z. Lin, S. Chen, and Y. Qin, “A state-of-the-art survey
+      institutional medical image segmentation,” 2021, arXiv:2104.10195.                on solving non-IID data in federated learning,” Future Gener. Comput.
+[172] P. Bilic et al., “The liver tumor segmentation benchmark (LiTS),” Med.            Syst., vol. 135, pp. 244–258, Oct. 2022.
+      Image Anal., vol. 84, Feb. 2023, Art. no. 102680.                           [188] W. Huang, M. Ye, and B. Du, “Learn from others and be yourself in
+[173] T. Heimann et al., “Comparison and evaluation of methods for liver                heterogeneous federated learning,” in Proc. IEEE/CVF Conf. Comput.
+      segmentation from CT datasets,” IEEE Trans. Med. Imag., vol. 28,                  Vis. Pattern Recognit. (CVPR), Jun. 2022, pp. 10143–10153.
+      no. 8, pp. 1251–1265, Aug. 2009.                                            [189] T. Li, M. Sanjabi, A. Beirami, and V. Smith, “Fair resource allocation
+[174] A. E. Kavur et al., “CHAOS challenge—Combined (CT-MR) healthy                     in federated learning,” 2019, arXiv:1905.10497.
+      abdominal organ segmentation,” Med. Image Anal., vol. 69, Apr. 2021,        [190] C. L. Stergiou, K. E. Psannis, and B. B. Gupta, “InFeMo: Flexible
+      Art. no. 101950.                                                                  big data management through a federated cloud system,” ACM Trans.
+[175] “Kooperative gesundheitsforschung in der region augsburg                          Internet Technol., vol. 22, no. 2, pp. 1–22, 2021.
+      (KORA).” 2005. Accessed: Mar. 18, 2023. [Online]. Available: https://       [191] E. R. Pfaff et al., “Synergies between centralized and federated
+      www.helmholtz-muenchen.de/en/kora/index.html                                      approaches to data quality: A report from the national COVID
+[176] T. Bernecker et al., “FedNorm: Modality-based normalization                       cohort collaborative,” J. Amer. Med. Informat. Assoc., vol. 29, no. 4,
+      in federated learning for multi-modal liver segmentation,” 2022,                  pp. 609–618, 2022.
+      arXiv:2205.11096.                                                           [192] D. Chen et al., “FS-Real: Towards real-world cross-device federated
+[177] H. Gunraj, L. Wang, and A. Wong, “COVIDNet-CT: A tailored                         learning,” 2023, arXiv:2303.13363.
+      deep convolutional neural network design for detection of COVID-19          [193] X. You et al., “Towards 6G wireless communication networks: Vision,
+      cases from chest CT images,” Front. Med., vol. 7, p. 1025,                        enabling technologies, and new paradigm shifts,” Sci. China Inf. Sci.,
+      Dec. 2020.                                                                        vol. 64, Jan. 2021, Art. no. 110301.
+[178] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for image      [194] G. Wang et al., “Development of metaverse for intelligent health-
+      recognition,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit., 2016,           care,” Nat. Mach. Intell., vol. 4, pp. 922–929, Nov. 2022.
+      pp. 770–778.                                                                [195] H. Xiong et al., “On the design of blockchain-based ECDSA
+[179] D. P. Kingma and J. Ba, “Adam: A method for stochastic                            with fault-tolerant batch verification protocol for blockchain-enabled
+      optimization,” 2014, arXiv:1412.6980.                                             IoMT,” IEEE J. Biomed. Health Inform., vol. 26, no. 5, pp. 1977–1986,
+[180] P.-T. De Boer, D. P. Kroese, S. Mannor, and R. Y. Rubinstein, “A                  May 2022.
+      tutorial on the cross-entropy method,” Ann. Oper. Res., vol. 134,           [196] P. H. Le-Khac, G. Healy, and A. F. Smeaton, “Contrastive repre-
+      pp. 19–67, Feb. 2005.                                                             sentation learning: A framework and review,” IEEE Access, vol. 8,
+[181] X. Gong, Y. Chen, Q. Wang, and W. Kong, “Backdoor attacks and                     pp. 193907–193934, 2020.
+      defenses in federated learning: State-of-the-art, taxonomy, and future      [197] F. Kong et al., “Federated contrastive learning models for prostate
+      directions,” IEEE Wireless Commun., vol. 30, no. 2, pp. 114–121,                  cancer diagnosis and Gleason grading,” 2023, arXiv:2302.06089.
+      Apr. 2023.                                                                  [198] G. Zheng, M. A. Jacobs, V. Braverman, and V. S. Parekh,
+[182] S. Hu, J. Lu, W. Wan, and L. Y. Zhang, “Challenges and approaches                 “Asynchronous decentralized federated lifelong learning for landmark
+      for mitigating Byzantine attacks in federated learning,” 2021,                    localization in medical imaging,” 2023, arXiv:2303.06783.
+      arXiv:2112.14468.                                                           [199] M. Cascella, J. Montomoli, V. Bellini, and E. Bignami, “Evaluating the
+[183] E. Ma and R. Etesami, “Local environment poisoning attacks on                     feasibility of ChatGPT in healthcare: An analysis of multiple clinical
+      federated reinforcement learning,” 2023, arXiv:2303.02725.                        and research scenarios,” J. Med. Syst., vol. 47, no. 1, pp. 1–5, 2023.
+
+
+
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:28:42 UTC from IEEE Xplore. Restrictions apply.

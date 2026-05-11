@@ -1,0 +1,1309 @@
+2438                                        IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+
+
+
+     DeepChain: Auditable and Privacy-Preserving
+    Deep Learning with Blockchain-Based Incentive
+       Jiasi Weng , Jian Weng , Member, IEEE, Jilian Zhang, Ming Li , Yue Zhang , and Weiqi Luo
+
+       Abstract—Deep learning can achieve higher accuracy than traditional machine learning algorithms in a variety of machine learning
+       tasks. Recently, privacy-preserving deep learning has drawn tremendous attention from information security community, in which
+       neither training data nor the training model is expected to be exposed. Federated learning is a popular learning mechanism, where
+       multiple parties upload local gradients to a server and the server updates model parameters with the collected gradients. However,
+       there are many security problems neglected in federated learning, for example, the participants may behave incorrectly in gradient
+       collecting or parameter updating, and the server may be malicious as well. In this article, we present a distributed, secure, and fair deep
+       learning framework named DeepChain to solve these problems. DeepChain provides a value-driven incentive mechanism based on
+       Blockchain to force the participants to behave correctly. Meanwhile, DeepChain guarantees data privacy for each participant and
+       provides auditability for the whole training process. We implement a prototype of DeepChain and conduct experiments on a real
+       dataset for different settings, and the results show that our DeepChain is promising.
+
+       Index Terms—Deep learning, privacy-preserving training, blockchain, incentive
+                                                                                       Ç
+
+1      INTRODUCTION
+     ECENT advances in deep learning based on artificial neu-                              the parameter server) on her local data individually, and
+R    ral networks have witnessed unprecedented accuracy in
+various tasks, e.g., speech recognition [1], image recognition
+                                                                                           uploads intermediate gradients to the parameter server.
+                                                                                           Upon receipt of the gradients from all the parties, the
+[2], drug discovery [3] and gene analysis for cancer research                              parameter server aggregates those gradients and updates
+[4], [5]. In order to achieve even higher accuracy, huge                                   the learning model parameters accordingly, after which
+amount of data must be fed to deep learning models, incur-                                 each of the parties downloads the updated parameters from
+ring excessively high computational overhead [6], [7]. This                                the server and continues to train her model on the same
+problem, however, can be solved by employing distributed                                   local data again with the downloaded parameters. This
+deep learning technique that has been investigated exten-                                  training process repeats until the training error is smaller
+sively in recent years. Unfortunately, privacy issue worsens                               than the pre-specified threshold.
+in the context of distributed deep learning, as compared to                                    This federated learning framework, however, cannot pro-
+conventional standalone deep learning scenario.                                            tect the privacy of the training data, even the training data is
+   Privacy-preserving deep learning thus arises to deal with                               divided and stored separately. Some researchers show that
+privacy concerns in deep learning, and various models                                      the intermediate gradients can be used to infer important
+have been around in the past few years [8], [9], [10], [11],                               information about the training data [17], [18], for example.
+[12], [13], [14], [15], [16]. Among these existing work, feder-                            Shokri et al. [11] applied differential privacy technique by
+ated learning is the widely adopted system context. Feder-                                 adding noises in the gradients to upload, achieving a trade-
+ated learning, also known as collaborative learning and                                    off between data privacy and training accuracy. Hitaj et al.
+distributed learning, is essentially the combination of deep                               [19] pointed out that Shokri’s work failed to protect data pri-
+learning and distributed computation, where there is a                                     vacy and demonstrated that a curious parameter server can
+server, called parameter server, maintaining a deep learning                               learn private data through GAN (Generative Adversarial
+model to train and multiple parties that take part in the dis-                             Network) learning. Orekondy et al. [20] exploited the inter-
+tributed training process. First, the training data is parti-                              mediate gradients to launch linkability attack on training
+tioned and stored at each of the parties. Then, each party                                 data, since the gradients contain sufficient data features.
+trains a deep learning model (the same one as maintained at                                    Phong et al. [21] proposed to use homomorphic encryp-
+                                                                                           tion technique to protect training data privacy from curious
+                                                                                           parameter server. The drawback of their scheme is that they
+   The authors are with the College of Information Science and Technology,
+    Jinan University, and Guangdong/Guangzhou Key Laboratory of Data
+                                                                                           assumed the collaborative participants are honest but not
+    Security and Privacy Preserving, and National-Local Joint Engineering                  curious, hence their scheme may fail in scenario where
+    Research Center of Cyber Security Detection and Protection Technology,                 some participants are curious. To prevent curious partici-
+    Guangzhou 510632, China. E-mail: {wengjiasi, cryptjweng, limjnu,                       pants, Bonawitz et al. [14] employed a secret sharing and
+    zyueinfosec}@gmail.com, jilian.z.2007@smu.edu.sg, lwq@jnu.edu.cn.
+                                                                                           symmetric encryption mechanism to ensure confidentiality
+Manuscript received 4 Oct. 2018; revised 31 Mar. 2019; accepted 11 Oct.                    of the gradients of participants. They assumed that (1) par-
+2019. Date of publication 8 Nov. 2019; date of current version 1 Sept. 2021.
+(Corresponding author: Jian Weng.)                                                         ticipants and parameter server cannot collude at all, and (2)
+Digital Object Identifier no. 10.1109/TDSC.2019.2952332                                    the aggregated gradients in plain text reveal nothing about
+                                   1545-5971 © 2019 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                                 See ht_tps://www.ieee.org/publications/rights/index.html for more information.
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                 2439
+
+
+                                                                                 is not symmetric to that of her counterparts. It is worth not-
+                                                                                 ing that Blockchain, originated from decentralized currency-
+                                                                                 system, enables distrustful nodes to share a common
+                                                                                 transaction ledger without the need of a trusted third party,
+                                                                                 by employing a consensus protocol and financial incentives.
+                                                                                 This motivates us to introduce a payment-based incentive
+                                                                                 mechanism that guarantees public authority and fairness.
+                                                                                    In this paper, we propose DeepChain, a secure and decen-
+                                                                                 tralized framework based on Blockchain incentive mecha-
+                                                                                 nism and cryptographic primitives for privacy-preserving
+                                                                                 distributed deep learning, which can provide data confi-
+Fig. 1. The left corresponds to traditional distributed deep training frame-
+work, while the right is our DeepChain. Here, Trading Contract and Proc-
+                                                                                 dentiality, computation auditability, and incentives for par-
+essing Contract are smart contract in DeepChain, together guiding the            ties to participate in collaborative training. The system
+secure training process, while Tx refers to transaction.                         models of traditional distributed deep learning and our
+                                                                                 DeepChain are given in Fig. 1. Specifically, DeepChain can
+the participants’ local data. The second assumption, unfor-                      securely aggregate local intermediate gradients from untrus-
+tunately, is no longer valid since membership inference                          ted parties through launching transactions, while local train-
+attack on aggregated location data is now available [22].                        ing and parameter updating are performed by workers (an
+    Despite the fact that extensive research is underway on                      entity in DeepChain that will be defined shortly) who are
+distributed deep learning, there are two serious problems                        incented to process the transactions. To summarize, in this
+that receive less attention so far. The first one is that existing               paper we made the following contributions:
+work generally considered privacy threats from curious
+parameter server, neglecting the fact that there exist other                            We propose DeepChain, a collaborative training
+security threats from dishonest behaviors in gradient collect-                           framework with an incentive mechanism that
+ing and parameter updating that may disrupt the collabora-                               encourages parties to jointly participate in deep
+tive training process. For example, the parameter server                                 learning model training and share the obtained local
+may drop gradients of some parties deliberately, or wrongly                              gradients.
+update model parameters on purpose. Recently, Bagdasaryan                            DeepChain preserves the privacy of local gradients
+et al. [23] demonstrated the existence of this problem that dis-                         and guarantees auditability of the training process.
+honest parties can poison the collaborative model by replac-                             By employing incentive mechanism and transac-
+ing the updating model with its exquisitely designed one.                                tions, participants are pushed to behave honestly,
+Therefore, it is crucial for distributed deep learning frame-                            particularly in gradient collecting and parameter
+work to guarantee not only the confidentiality of gradients,                             updating, thus maintaining fairness during collabo-
+but also the auditability of the correctness of gradient collect-                        ration training.
+ing and parameter updating.                                                          We implement DeepChain prototype and evaluate
+    The second problem is that in existing schemes the par-                              its performance in terms of cipher size, throughput,
+ties are assumed to have enough local data for training and                              training accuracy and training time. We believe that
+are willing to cooperate in the first place, which are not                               DeepChain can benefit AI and machine learning
+always true in real applications. For example, in healthcare                             communities, for example, it can audit the collabora-
+applications, companies or research institutes are usually                               tive training process and the trained model, which
+facing the difficulty in collecting enough personal medical                              represents the learned knowledge. Well-trained
+data, due to privacy regulations such as HIPAA [24], peo-                                models can be used for paid services when the
+ple’s unwillingness to share and malicious attacks like iden-                            model-based pricing market is mature. In addition,
+tifying inference attacks against HCUPnet [25]. As a                                     making the best use of this learned knowledge by
+consequence, lack of training data will result in poor deep                              combining transfer learning technique can improve
+learning models in general [26]. On the other hand, in busi-                             both the learning efficiency and accuracy.
+ness applications some companies may be reluctant to par-                           The rest of the paper is organized as follows. In Section 2,
+ticipate in collaborative training, because they are very                        we give a brief introduction of Blockchain and deep learn-
+concerned about possible disclosure of their valuable data                       ing model training. Then, we describe the threat model and
+during distributed training [11]. Thus, it is vital to ensure                    security requirements in Section 3. In Section 4, we present
+data privacy and bring in some incentive mechanism for                           our DeepChain, a framework for auditable and privacy-pre-
+distributed deep learning, so that more parties can actively                     serving deep learning, and analyze security properties of
+involved in collaborating training.                                              DeepChain in Section 5. We give implementation details of
+    Traditional incentive mechanisms include reputation-                         DeepChain in Section 6, and conduct extensive experiments
+based [27], tit-for-tat [28] and payment-based mechanism                         to evaluate its performance. Finally, we conclude the paper
+[29], [30]. Usually, these mechanisms, except for tit-for-tat,                   in Section 7.
+need a trusted centralized authority to audit participant
+behaviors and arbitrate their payoff. Unfortunately, they fail
+to provide public auditability and decision fairness [28].                       2       BACKGROUND
+Although there is no trusted centralized party in tit-for-tat, it                Our work is closely related to Blockchain and deep learning
+is not suitable for our setting, because a party’s contribution                  training, and we give background knowledge in this section.
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2440                                     IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+
+2.1 Blockchain Technology                                                       multiple hidden layers, where the number of layers is called
+Blockchain has arisen a surge of interests both in research                     depth of the model. Each hidden layer can have certain num-
+community and industry [31]. It is an emerging technology                       ber of neurons, and neurons at different layers can learn hier-
+as a decentralized, immutable, sharing and time-ordered                         archical features of the input training data, which represents
+ledger. Transactions are stored in blocks that contain time-                    different levels of abstraction. Each neuron has multiple
+stamps and references (i.e., the hash of previous block),                       inputs and a single output. Generally, the output of neuron i
+which are maintained as a chain of blocks. In Bitcoin, trans-                   at layer l  1 connects to the input of each neuron at layer l.
+actions which imply money transfers are created by pseu-                        For the connection between two neurons, there is a weight
+donymous participants and competitively collected to build                      assigned to it. For example, wi;j is a weight assigned to the
+a new block by an entity called worker. The worker who gen-                     connection between neuron i at layer l  1 and neuron j at
+erates a new and valid block can gain some amount of                            layer l. Each neuron i also has a bias bi . These weights and
+rewards, hence the chain is continuously lengthened by                          bias are called model parameters, which need to be learned
+workers. To achieve this, proof of work (PoW)-based con-                        during the training.
+sensus protocol and incentive mechanism are required.                               Back-Propagation (BP) [42] is the most popular learning
+   There are a wide variety of consensus protocols, such as                     method for deep learning, which consists of feed forward
+proof of stake (PoS)-based, byzantine fault tolerance (BFT)-                    step and back-propagation step. Specifically, in feed for-
+based and hybrid protocols. In general, when introducing a                      ward step, the outputs at each layer are calculated based on
+new consensus protocol for a Blockchain setting, one needs                      parameters at previous layer and current layer, respectively.
+to consider six problems: (1) leader selection, i.e., how to select                 A key component in deep neural network training is
+a new block leader in each round; (2) network model, i.e., the                  called activation, which is the output of each neuron. Activa-
+message communication mode, such as asynchronous, syn-                          tion is used to learn non-linear features of inputs via func-
+chronous and semi-synchronous; (3) system model, i.e., per-                     tion ActðÞ. To compute the output value of a neuron i at
+missioned or permissionless system model, explaining                            layer l, ActðÞ takes all the n inputs of i from layer l  1 as
+whether a party can join the system freely; (4) communication                   the input. In addition, we assume that weight wj;i is associ-
+complexity, reflecting the communication cost to propagate a                    ated with the connection between neurons j at layer l  1
+new block to all parties in the system in each round; (5) adver-                and neurons i at layer l, and bi is the bias of neuron i. Then,
+sary assumption, defining the probability of tolerating fault                   the value of neuron i at layer l can be obtained by Acti ðlÞ ¼
+parties in the system; (6) consensus property, corresponding to                 Acti ðSnj¼1 ðwj;i  Actj ðl  1ÞÞ þ bi Þ.
+the Agreement-Validity-Termination properties defined in                            The back-propagation step employs gradient descent
+classic consensus protocols [32].                                               method, which gradually reduces the model error Etotal , i.e.,
+   The latest Algorand protocol [33], [34] is a hybrid consen-                  the gap between model output value Voutput and the target
+sus protocol based on PoS and BFT. Different from PoW-                          value Vtarget . Assume that there are n output units at the out-
+based consensus protocol, Algorand can guarantee consen-                        put layer. Then, the gap can be calculated by Etotal ¼ 12 Sni¼1
+sus finality with overwhelming probability in terms of con-                     ðVtargeti  Voutputi Þ2 . Once Etotal is available, weights wj;i can
+sensus property. Here, consensus finality means that a valid
+                                                                                be updated through wj;i ¼ wj;i  h  @E       @wj;i , where h is the
+                                                                                                                               total
+block appended to the chain will never be removed in the
+future, which is especially suitable for our problem. With-                     learning rate and @Etotal
+                                                                                                   @wj;i is the partial derivative of Etotal with
+out block data abandonment, we avoid spending excessive                         respect to wj;i . This is the main idea of gradient descent
+time and computation power to retrain a huge model. Also,                       method. The learning process repeats until the pre-specified
+Algorand protocol works in permissioned environment                             number of iterations to train is reached.
+with the assumption of a synchronous network, which can
+be adapted to our setting.                                                      2.2.2 Distributed Deep Learning
+   Some latest Blockchain techniques, such as Ethereum
+                                                                                When training a complex and multi-layer deep learning
+and Hyperledger, introduce smart contract that supports
+                                                                                model, the aforementioned training procedure requires high
+Turing-complete programmability. These techniques are
+                                                                                computational overhead. To alleviate this problem, distrib-
+used to solve specific security issues in different application
+                                                                                uted deep learning training has been proposed recently, and
+scenarios such as software-update management [35], cloud
+                                                                                some research work [43], [44], [45], [46], [47] and system
+storage [36], [37] and machine learning [38]. On the other
+                                                                                implementations have been around, such as DistBelief [48],
+hand, a series of work on transaction privacy apply crypto-
+                                                                                Torch [49], DeepImage [50] and Purine [51]. Generally, there
+graphic tools in Blockchain, such as Zerocash [39], Zerocoin
+                                                                                are two approaches for distributed training, namely, model
+[40] and Hawk [41]. In general, consensus protocol and
+                                                                                parallelism and data parallelism, where the former partitions
+incentive mechanism in Blockchain are key ingredients for
+                                                                                a training model among multiple machines and the latter
+us to solve our problems, i.e., absence of incentive function
+                                                                                splits up the whole training dataset.
+and collaboration fairness guarantee.
+                                                                                   Our work focuses on the data parallelism approach, i.e.,
+                                                                                we have multiple machines and each machine maintains a
+2.2 Deep Learning and Distributed Deep Learning                                 copy of the training model while keeping a subset of the
+2.2.1 Deep Learning                                                             whole dataset as model input. These machines share the
+Deep learning enables a deep learning model to learn the                        same parameters of the training model, by uploading/
+abstractive representations of data. A typical deep learning                    downloading parameters to/from a centralized parameter
+model consists of three layers, namely input layer, hidden                      server. Then, machines upload their local training gradients,
+layer and output layer. A deep learning model can contain                       based on which the training model is updated by using SGD
+         Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                               2441
+
+
+(Stochastic Gradient Descent). They download updated                           results are guaranteed to be correct only if at least 23 workers
+parameters from the parameter server and continue to train                     are honest. After parameters are updated, participants
+the local model. This process repeats until machines obtain                    download and collaboratively decrypt the parameters by
+the final trained model.                                                       providing their decryption shares and corresponding proofs
+                                                                               for correctness verification. Again, any third party can audit
+                                                                               whether the decryption shares are correct or not.
+3   THREATS AND SECURITY GOALS                                                    Security Goal 2: Fairness Guarantee for Participants. Deep-
+In this section, we discuss threats to collaborative learning,                 Chain provides fairness for participants through timeout-
+and security goals that DeepChain can achieve to tackle                        checking and monetary penalty mechanism. Specifically, for
+those threats.                                                                 each function with smart contracts DeepChain defines a time
+    Threat 1: Disclosure of Local Data and Model. Although in                  point for it. At the time point after function execution, results
+distributed deep training each party only uploads her local                    of the function are verified. If the verification failed, it means
+gradients to the parameter server, adversaries still can infer                 that (1) there exist participants not being punctual by the time
+through those gradients important information about the                        point, and (2) some participants may incorrectly execute
+party’s local data by initiating an inference attack or mem-                   the function. For either of the two cases, DeepChain applies
+bership attack [18]. On the other hand, based on the gra-                      the monetary penalty mechanism, revoking the pre-frozen
+dients, adversaries may also launch parameter inferring                        deposit of dishonest participants and re-allocating it to the
+attack to obtain sensitive information of the model [19].                      honest participants. Therefore, fairness can be achieved,
+    Security Goal: Confidentiality of Local Gradients. Assume                  because penalty will never be imposed on honest participants
+that participants do not expose their own data and at least t                  who behave punctually and correctly, and they will be com-
+participants are honest (i.e., no more than t participants col-                pensated if there exist dishonest participants.
+luded to disclose parameters). Then each party’s local gra-
+dients cannot be exposed to anyone else, unless at least t                     4     THE DEEPCHAIN MODEL
+participants collude. In addition, if in any circumstance par-
+ticipants do not disclose the downloaded parameters from                       In this section, we present DeepChain, a secure and decen-
+the collaborative model, then adversaries could not gain any                   tralized framework for privacy-preserving deep learning.
+information about the parameters. To achieve this goal, in                     DeepChain achieves collaborative training by introducing
+DeepChain each participant individually encrypts and then                      incentive mechanism and transaction processing. In the pro-
+uploads gradients obtained from her local model. All gra-                      cess of collaborative training, data confidentiality and audit-
+dients are used to update parameters of the collaborative                      ability are guaranteed by using cryptographic techniques.
+model encrypted collaboratively by all participants, who
+then obtain updated parameters via collaborative decryption                    4.1 System Overview
+in each iteration. Here, collaborative decryption means                        Before introducing DeepChain, we give definitions of
+that at least t participants provide their secret shares to                    related concepts and terms used in DeepChain.
+decrypt a cipher.                                                                  Party. In DeepChain, a party is the same entity as defined
+    Threat 2: Participants with Inappropriate Behaviors. Con-                  in traditional distributed deep learning model, who has simi-
+sider a situation that participants may have malicious                         lar needs but unable to perform the whole training task alone
+behaviors during collaborative training. They may choose                       due to resource constraints such as insufficient computa-
+their inputs at will and thus generate incorrect gradients,                    tional power or limited data.
+aiming to mislead the collaborative training process. As a                         Trading. When a party gets her local gradients, she sends
+consequence, when updating parameters of collaborative                         out the gradients by launching a transaction to a smart con-
+model using the uploaded gradients, it is inevitable that we                   tract called trading contract to DeepChain. This process is
+will get erroneous results. On the other hand, in collabora-                   called trading. Those contracts can be downloaded to process
+tive decryption phase dishonest participants may give a                        by worker (an entity in DeepChain that will be defined
+problematic decryption share and they may be selfish,                          shortly).
+aborting local training process early to save their cost for                       Cooperative Group. A cooperative group is a set of parties
+training. In addition, dishonest participants may delay trad-                  who have the same deep learning model to train.
+ing or terminate a contract for her own benefit, which makes                       Local Model Training. Each party trains her local model
+the honest ones suffer losses. All these malicious behaviors                   independently, and at the end of a local iteration the party
+may fail the collaborative training task.                                      generates a transaction by attaching her local gradients to
+    Security Goal 1: Auditability of Gradient Collecting and                   the contract.
+Parameter Updating. In DeepChain, assume that majority of                          Collaborative Model Training. Parties of a cooperative
+the participants and at least 23 of the workers are honest in                  group train a deep learning model collaboratively. Specifi-
+gradient collecting and parameter updating, respectively.                      cally, after deciding a same deep learning model and param-
+During gradient collecting, participants’ transactions contain                 eter initialization, the model is trained in an iterative
+encrypted gradients and correctness proofs, allowing the                       manner. In each iteration, all parties trade their gradients,
+third party to audit whether a participant gives a correctly                   and workers download and process the gradients. The proc-
+encrypted construction of gradients. For parameter updat-                      essed gradients are then sent out by workers to the smart
+ing, on the other hand, workers claim computation results                      contract called processing contract. These correctly processed
+through transactions that will be recorded in DeepChain.                       gradients are used to update parameters of the collaborative
+These transactions are auditable as well, and computation                      model by the leader selected from the workers. Parties
+        Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2442                                     IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+
+download the updated parameters of the collaborative                            the collaborative learning in DeepChain. The main proce-
+model and update their local models accordingly. After that                     dures of collaborative learning will be introduced in the next
+parties begin the next iteration of model training.                             subsection.
+    Worker. Similar to miners in BitCoin, workers are incented
+to process transactions that contain training weights for col-
+laborative model update. Workers compete to work on a                           4.2.1 Incentive Mechanism
+block, and the first one finishes the job is a leader. The                      An incentive acts as a driving force for participants to
+leader will gain block rewards that can be consumed in the                      actively and honestly take part in a collaborative training
+future, for example, she may use rewards to pay for usage                       task, and the goal of incentive mechanism is to produce and
+fee of trained models in DeepChain.                                             distribute value, so that a participant gets rewards or penal-
+    Iteration. Deep learning model training consists of multi-                  ties based on her contribution. The introduction of incentive
+ple steps called iterations, where at the end of each iteration                 mechanism is crucial for collaborative deep learning, due to
+all the weights of neurons of the model are updated once.                       the following reasons. First, for those parties who want a
+    Round. In DeepChain, a round refers to the process of the                   deep learning model but have insufficient data to train the
+creation of a new block.                                                        model on their own, incentive can motivate them to join the
+    DeepCoin. DeepCoin, denoted as $Coin, is a kind of asset                    collaborative training with their local data. Second, with
+in DeepChain. In particular, for each newly generated block                     reward and penalty, incentive mechanism ensures that (1)
+DeepChain will generate certain amount of $Coin as                              parties behave honestly in local model training and gradient
+rewards. Participants in DeepChain consist of parties and                       trading, and (2) workers behave honestly in processing par-
+workers, where the former gain $Coin for their contribu-                        ties’ transactions.
+tions to local model training, and the latter are rewarded                          For ease of understanding the incentive mechanism, we
+with $Coin for helping parties update training models.                          give an example consisting of two parties. These two parties
+Meanwhile, a well-trained model will cost $Coin for those                       contribute their data to collaborative training by launching
+who have no capability to train the model by themselves                         transactions. Suppose the data possessed by the two parties
+and want to use the model. This setting is reasonable                           is not equal in quantity. Each party can launch transactions
+because recent work on model-based pricing for machine                          and pay transaction fee based on the amount of data she
+learning has found applications in some scenarios [38], [52].                   owned. Generally, the larger amount of data a party has,
+We define a validity value for $Coin, which essentially is the                  the less fee she will pay. The two parties agree on the total
+time interval of a round. Validity value is related to consen-                  amount of fees for collaboratively training the model. The
+sus mechanism in DeepChain, and we will discuss it in                           worker who successfully creates a new block when process-
+detail in Section 4.2.2.                                                        ing transactions can be the leader and earn the rewards.
+    DeepChain combines together Blockchain techniques                           Note that transaction issuing and processing are verifiable,
+and cryptographic primitives to achieve secure, distributed                     meaning that if some party poses an invalid transaction, the
+and privacy-preserving deep learning. Suppose there are N                       party would be punished, i.e., being fined. On the other
+parties Pj , j 2 f1; . . . ; Ng, and they agree on some pre-                    hand, if a leader incorrectly processes a transaction, she will
+defined information such as a concrete collaborative model                      be punished accordingly. When collaborative training fin-
+and initial parameters of the collaborative model. The infor-                   ished, parties themselves can benefit from the trained model
+mation is attached to a transaction Tx0co signed by all parties.                that can bring revenue for them through charged services to
+Assume that the address corresponding to transaction Tx0co                      those users who want to use the trained model.
+is pkit0 , where it0 is the initial iteration. At the end of itera-                 To give a formal description of the incentive mechanism,
+tion i, the updated model in Txico is attached to a new                         we first introduce two properties, i.e., compatibility and liven-
+address pkiti . All addresses are known to the parties.                         ess of the incentive mechanism for participants. Then, we
+    Intermediate gradients from party Pj are enveloped in                       further explain that parties and workers have incentive to
+transaction TxiPj , and all those transactions are collected by                 behave honestly. Assume that we guarantee data privacy
+a trading contract at round i. Note that intermediate gra-                      and security of the consensus protocol (explained in Section
+dients are local weights CPj ð~Wi;j Þ, where C is a cipher                      4.2.2). We use vc and vi to denote the value of the collabora-
+used by party Pj to encrypt the weights. When all transac-                      tively trained model and the trained individual model i,
+tions fTxiPj g at round i have been collected, trading contract                 respectively, and we assume that vc is greater than vi .
+                                                                                    First, we say the incentive mechanism exhibits compati-
+uploads them to DeepChain. After that, workers download                         bility if each participant can obtain the best result according
+those transactions fTxiPj g to process via processing contract.                 to their contributions. Meanwhile, it has liveness only if each
+Specifically, workers update the weights by computing                           party is willing to update her local training model with value
+                        Q
+CðWiþ1 Þ ¼ N1  CðWi Þ  N          ~
+                           j¼1 CPj ð Wi;j Þ, where CðWi Þ is                    vi by continuously launching transactions and each worker
+the encrypted weight at round i in Txico , and CðWiþ1 Þ is the                  also has incentive to update the parameters of the collabora-
+updated encrypted weights that will be attached to Txiþ1                        tive training model with value vc . Below we describe the
+                                                            co
+for updating the local models in the next round i þ 1.                          importance of these two properties with respect to partic-
+                                                                                ipant’s true contribution and the corresponding payoff. As
+                                                                                shown in Fig. 2, Let vP and vW be the contributions of a
+4.2 Building Blocks of DeepChain                                                party and a worker to the final trained model, respectively,
+DeepChain consists of two main building blocks including                        and pP and pW be their corresponding payoffs, respectively.
+incentive mechanism and consensus protocol, which support                       At first, we assume that participant’s contribution originates
+         Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                 2443
+
+
+                                                                                 the probability that a dishonest party is caught is
+                                                                                 Prvc ðP Þ ¼ Prv ðP Þ  ð1  Prc ðP ÞÞ. Once the dishonest party is
+                                                                                 caught, she is punished by forfeiting her deposit and the
+                                                                                 loss is denoted as fP , i.e, a fine.
+                                                                                    Thus, the final value according to the party’s correct
+                                                                                 behavior can be computed as
+
+                                                                                        ValueðPrc ðP ÞÞ ¼ pP  ð1  Prvc ðP ÞÞ  fP  Prvc ðP Þ
+                                                                                                           vP  Prc ðP Þ;
+
+Fig. 2. The incentive mechanism of DeepChain, where vP and vW repre-             where Prvc ðP Þ ¼ Prv ðP Þ  ð1  Prc ðP ÞÞ. The above value
+sent the contribution of a party and a worker for maintaining vc , respec-       reaches maximum only when the party behaves honestly,
+tively, and pP and pW represent their payoffs, respectively.                     i.e., Prc ðP Þ ¼ 1. Therefore, Valueð1Þ ¼ pP  vP ð1Þ holds.
+                                                                                 This indicates the importance of the incentive mechanism.
+from her correct behaviors with a high probability, and later                    Specifically, the values of Prv ðP Þ, pP , and fP can be deter-
+we will explain that this assumption is reasonable.                              mined through the following theorems.
+   Liveness. both the party and the worker have the same                         Theorem 1. If fP =pP > ð1  Prvc ðP ÞÞ=Prvc ðP Þ, where
+common interest to obtain a trained collaborative model.                          Prvc ðP Þ ¼ Prv ðP Þ  ð1  uÞ, then a party is honest at least
+Because if a party costs vi during the whole training process,                    with probability u.
+then she would gain vc in the end, which is attractive for her
+because vc is greater than vi . On the other hand, a worker will                 Proof. We need to prove that for any Prc 0 ðP Þ < u,
+process transactions for collaboratively constructing the                          ValueðPrc 0 ðP ÞÞ is smaller than ValueðuÞ. Without the loss
+training model in order to earn rewards with probability,                          of generality, we prove that for any Prc 0 ðP Þ < u, we have
+with which she could pay for the deep learning services in                         ValueðPrc 0 ðP ÞÞ < 0. In other words, we have Value ðPrc 0
+DeepChain. Note that the probability a worker obtains                              ðP ÞÞ ¼ pP  ð1  Prvc 0 ðP ÞÞ  fP  Prvc 0 ðP Þ  vP ðPrc 0 ðP ÞÞ < 0.
+reward depends on the quantity of rewards she has already                          When we set fP =pP > 1=Prvc 0 ðP Þ  1, then we have
+earned. The larger the quantity, the higher the probability                        pP  ð1  Prvc 0 ðP ÞÞ  fP  Prvc 0 ðP Þ < 0. Thus, ValueðPrc 0
+she can get reward. As a result, both the party and the worker                     ðP ÞÞ < 0 holds.
+are incented to build the collaborative training model.                                 Even if there are 13 fully-colluding malicious parties
+   Compatibility. the more a party contributes vP , the more                        (adapted to the security threshold of DeepChain), fP =pP
+she will gain pP . This holds for a worker too. During the col-                     still can be properly set under a practical value, i.e., no
+laborative training process, both party and worker are                              more than 2, which can refer to the implementation part
+incentivized to do their Vbest to contribute to building a                          in work [54]. Also, it is worth noting that blockchain here
+training model MaxðvP Þ MaxðvW Þ, where the maximum                                 can serve as a trust bank guaranteeing the fair distribution
+total payoff is MaxðpP Þ þ Maxðp                                                    of rewards and fines.
+                                   W W Þ. If any participant did                        For a worker, analysis of the incentive mechanism is
+not perform well, i.e.,VðvP ¼ 0Þ ðvW ¼ V      0Þ, then there is no
+reward,  i.e., ðp   ¼ 0Þ ðp     ¼ 0Þ. Here,      means ‘and’ and                    similar to the above analysis for a party, expect that the
+W                 P         W
+                                                                                    worker’s payoff is obtained with probability. We denote
+   means ‘or’. So we have
+   Payoff=                                                                          this probability by Prleader , then we could determine the
+                                                                                    relationship between the four values Prleader , Prv ðW Þ, pW ,
+                                                  V
+        MaxðpP ÞV
+                þ MaxðpW Þ If              MaxðvP ÞW MaxðvW Þ                       and fW by the following theorem, so as to encourage a
+                                                              :                     worker to be honest.                                                 u
+                                                                                                                                                         t
+        ðpP ¼ 0Þ ðpW ¼ 0Þ  If              ðvP ¼ 0Þ ðvW ¼ 0Þ
+                                                                                 Theorem 2. If fW =pW  Prleader > ð1  Prvc ðW ÞÞ=Prvc ðW Þ,
+   Next, we explain the assumption that participant’s con-                        where Prvc ðW Þ ¼ Prv ðW Þ  ð1  Þ, then a worker will be hon-
+tribution originates from her correct behaviors with a high                       est at least with probability .
+probability. We show that each party or worker is value-
+driven to behave correctly in each round so that she could                       Proof. The proof is similar to the proof of Theorem 1, so we
+obtain the highest payoff, if each of them is rational [53].                       omit it.                                                 u
+                                                                                                                                            t
+Yet, there may exist irrational malicious parties or workers
+who can behave incorrectly, but they would be punished if                        4.2.2 Consensus Protocol
+being caught. In our setting, we only consider fully-inde-                       Consensus protocol is essential in DeepChain, since it ena-
+pendent malicious behaviors. Other complex malicious                             bles all participants to make a consensus upon some event in
+behaviors can refer to the work [52]. If the probability that a                  a decentralized environment. In this section, we introduce
+party’s behavior is correct is Prc ðP Þ, then the corresponding                  blockwise-BA protocol of DeepChain, based on the work of
+value is ValueðPrc ðP ÞÞ. Clearly, if the party’s behavior is cor-               Algorand [33], [34]. The blockwise-BA protocol includes
+rect with probability Prc ðP Þ=1, then she will obtain the                       three main steps — (1) A leader who creates a new block is
+highest value, i.e., Valueð1Þ. Similarly, a worker can get                       randomly selected by using cryptographic sortition, (2) A
+value ValueðPrc ðW ÞÞ if she behaves correctly with probabil-                    committee, consisting of participants whose transactions are
+ity Prc ðW Þ. Assume that a method verifies a party’s mali-                      included in the new block, verifies and agrees on the new
+cious behavior to be correct with probability Prv ðP Þ, then                     block by executing a Byzantine agreement protocol [32], and
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2444                                       IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+
+                             TABLE 1                                              probability than her peers to be chosen as the leader.
+                         Summary of Notations                                     Through the two functions, we can randomly select a leader
+                                                                                  and all participants can also verify whether the selected
+Notation       Description
+                                                                                  leader leaderi is legitimate.
+pkpsu
+   P           a pseudo-generated public key of party P                              Committee Agreement. After leader verification, the
+skP            a secret key of the party P
+q              a randomly selected big prime                                      selected block blocki is sent to the committee. Each partici-
+G1             cyclic multiplicative cyclic groups of prime order q               pant in the committee verifies the transactions processed by
+g              a generator of group G1                                            leaderi , i.e., to verify whether weight update operations are
+Zq            {1,2, . . . , q-1}                                                 correct or not. If the committee admits that blocki is right
+H1             a collision-resistant hash function mapping any string             based on a majority voting policy, then participants sign
+               into an element in Zq
+                                                                                  blocki on behalf of the committee; otherwise, blocki is
+H2             a collision-resistant hash function mapping any string
+               into an element in G1                                              rejected. Note that blocki is valid only if more than 23 of the
+CðÞ            a cipher generated by Paillier.Encrypt algorithm                   committee members signed and agreed on it. If blocki is
+EncðÞ          the encryption by individual parties                               valid, then leaderi gains $Coins from block reward and
+modelco        collaborative deep learning model (collaborative model             transaction coins of blocki ; otherwise, blocki is discarded and
+               for short) to train
+SPK            correctness proof for a ciphertex that is indeed
+                                                                                  a new empty block is created to replace blocki in DeepChain.
+               encrypted by a party’s public key                                  This process repeats until the committee agrees on blocki .
+SCD            correctness proof for a decryption share                              Neighbor Gossip. Suppose blocki has been agreed on by the
+                                                                                  committee, then participants in the committee are responsi-
+                                                                                  ble for telling their neighbors blocki , by using the popular
+(3) Each verifier in the committee tells his neighbors the new                    gossip protocol [55], [56]. Therefore, after this step all partic-
+block by using a gossip protocol [55], [56], so that the new                      ipants arrive at a consensus in DeepChain.
+block is known to all participants in DeepChain.
+    Our consensus protocol possesses three properties, i.e.,                      4.3 Procedures of DeepChain
+safety, correctness and liveness. In particular, safety means that
+                                                                                  In order to achieve privacy-preserving collaborative learn-
+all honest parties agree on a same transaction history in Deep-
+                                                                                  ing, we introduce three procedures, namely, DeepChain
+Chain, whereas correctness requires that any transaction
+                                                                                  bootstrapping, asset statement and cooperative training.
+agreed by a honest party comes from a honest party. Liveness
+says that parties and workers are willing to continuously per-
+form in DeepChain, hence keeping DeepChain alive. Based on                        4.3.1 DeepChain Bootstrapping
+these three properties, we assume that message transmission is                    DeepChain bootstrapping consists of two steps, i.e., Deep-
+synchronous and there are no more than 13 malicious parties. In                   Coin distribution and genesis block generation. Assume
+this setting, all parties agree on a chain with the largest amount                that all parties and workers have registered (i.e., have a
+of assets. We give details of the three steps of our consensus                    valid account) in DeepChain, where each one uses an
+protocol below. Suppose block blocki is created at round ri .                     address pk that corresponds to a DeepCoin unit for launch-
+    Leader Selection. At round ri , a leader leaderi is randomly                  ing a transaction.
+chosen from workers who collect transactions and put them                            In the first step, DeepCoin distribution realizes DeepCoin
+into block blocki . To choose a leader, we invoke the sortition                   allocation among parties and workers, and initially each
+function of Algorand [33], which includes two functions                           party or worker is allocated with the same amount of Deep-
+leader selection and leader verification, as follows.                             Coins. Then in the second step, a genesis block is generated
+          Sortitionðsk; seedi ; t ¼ 1; role ¼ worker;                             at round 0, which contains initial transactions recording
+                                                                                  ownership statements for each DeepCoin.
+          w; wtotal Þ ! hhash; p; ji                                                 After the genesis block is created, a random seed seed0 is
+          VerifySortðpk; hash; p; seedi ; t; role ¼ worker;                       also publicly known, which is randomly chosen by regis-
+          w; wtotal Þ ! j:                                                        tered users through a routine for distributed random num-
+                                                                                  ber generation. When DeepChain keeps running, at round i,
+Here, sk and pk are owned by workers, and seedi is a random                       seedi1 is used for generating seedi . It is worth mentioning
+seed selected based on seedi1 , i.e., seedi ¼ Hðseedi1 jjri Þ,                  that these random seeds are crucial for DeepChain, because
+where H is a hash function. t ¼ 1 means that only one leader                      they guarantee randomness when selecting a leader to cre-
+is selected from workers role ¼ worker. w represents the                          ate a new block at each round. The idea of introducing ran-
+amount of $Coins that the participant possesses. Parameter                        dom seeds is motivated by Algorand’s cryptographic
+wtotal is the total amount of $Coins in DeepChain. It is worth                    sortition [33], [34], and details is given in Section 4:2:2.
+mentioning that w is crucial, because it is used to control the
+probability that worker can gain reward according to the
+amount of rewards she has already earned (see Section 4.2.1).                     4.3.2 Asset Statement
+    Our definition of w is different from that of Alogrand, in                    For ease of presentation, we list related cryptographic nota-
+that in our Leader Selection w only contains $Coins that                          tions used in this section in Table 1. A party needs to state
+have available validity value, while those without validity                       her asset, which enables her to find cooperators and accom-
+value are not considered. In this way, we can eliminate the                       plish her deep learning task. Asset statement does not
+phenomenon of wealth accumulation, in which a rich par-                           reveal the content of asset, since it is simply some descrip-
+ticipant may become richer because she has a higher                               tion of the asset, e.g., what kind of deep learning tasks the
+           Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                    2445
+
+
+                          TABLE 2                                                corresponding secret key skPi can be verified to ensure that
+        Example of Threshold Configuration for Maximum                           those transactions are from the same cooperative party Pi .
+                    Number of Adversaries                                           Collaborative Information Commitment. After the collabora-
+    Number of        Maximum number of                 Threshold                 tive group is formed, parties agree on the information for
+    parties              adversaries                                             securely training a deep learning model. In this step, we
+                                                                                 assume that a trusted component (e.g., a trusted hardware
+    n¼4                           1                 t 2 f2; 3; 4g
+    n¼5                           1                t 2 f2; 3; 4; 5g              like Intel SGX [58]) only takes part in the setup phase in
+    n¼6                           1               t 2 f2; 3; 4; 5; 6g            Threshold Paillier algorithm [59], and it is not involved in
+    n¼7                           2               t 2 f3; 4; 5; 6; 7g            any other process. If there does not exist such a trusted com-
+    n¼8                           2              t 2 f3; 4; 5; 6; 7; 8g          ponent, we can accomplish the setup phase by using a dis-
+                                                                                 tributed method such as the one in [60]. Parties agree on the
+                                                                                 following information.
+asset can be used for. Specifically, party P states an asset by                     (1) Number of cooperative parties, N.
+sending an asset transaction, which will be introduced later.                       (2) Index of the current round, r.
+   We recall the formation of a transaction. Note that a trans-                     (3) Parameters of Threshold Paillier algorithm.
+action is launched by a pseudo public key address pkpsuP gen-                       We have the following equation
+erated by P according to her wish in the following form.                             PKmodel ¼ ðnmodel ; gmodel ; u ¼ as; V ¼ ðv; fvi gi2½1;:::;N ÞÞ;
+                    pkpsu
+                                sk     sk                                        where modulus nmodel is the product of two selected safe
+                      P 2 fg1 ; g2 ; . . . ; gn g:
+                             P    P           skP
+                                                                                 primes, and gmodel 2 Zn2 , a; s; u; v; vi 2 Znmodel . And SKmodel ¼
+Here, n is an integer. P selects a secret key skP 2 Zq and gener-                                             model
+                     sk
+ates n public keys gi P 2 G1 , i 2 ½1; n. q and g are pre-specified             s is randomly divided into N parts, where s ¼ fðs1 þ    þ sN Þ
+parameters, and gi equals to gri , where ri is a random element                  and f is a function of secret sharing protocol (i.e., Shamir’s
+in Zq . Suppose that party P1 sends a transaction with her                      secret sharing protocol [61]). Each party owns a proportion of
+                                                                                 secure key si as well as v and fvi g, i 2 ½1; . . . ; N are public
+address pkpsu
+            P1 to state her asset data P1 as follows
+                       n                                                        verification information, where vi corresponds to si . A thresh-
+   TranP1 ¼ pkpsu          pkdata P1 ¼ gH1 ðdata P1 Þ ;                          old t 2 fN3 þ 1; . . . ; Ng is set as such that at least t parties
+                P1 !
+                                                                                together can decrypt a cipher. Specifically, we give the thresh-
+                       s j P1 ¼ ðH2 ðjÞ  gH1 ðdataj P1 Þ ÞH1 ðdata P1 Þ ;       old configuration with respect to the number of adversaries in
+                                     o                                           Table 2.
+                       “Keywords” :                                                  Note that training gradients to be encrypted are vectors
+In this transaction, the first part in the braces consists of                    with multiple elements, i.e., ~Wi;j ¼ ðw1i;j ; . . . ; wli;j Þ where
+pkdata P1 and s j P1 , which is the statement proof that party P1                the length of ~Wi;j is l, i is the index of current training itera-
+indeed possesses asset H1 ðdata P1 Þ without leaking the con-                    tion, and j 2 f1; . . . ; Ng. Due to the problem of cipher expan-
+tent of data P1 . In particular, s j P1 contains l components,                   sion, we encrypt a vector into one cipher instead of multiple
+where data P1 is divided into l blocks represented by                            ciphers with respect to multiple elements. Suppose that
+dataj P1 , j 2 ½1; l. The second part “Keywords” is the descrip-                each value w1i;j ; . . . ; wli;j is no larger than integer d, d > 0.
+tion of the asset data P1 . In our implementation, “Keywords”                    We choose a l-length super increasing sequence ~                     a ¼ ða1 ¼
+is in JSON” form that includes four fields, i.e., data size, data                1; . . . ; al Þ that simultaneously meets conditions (1)
+                                                                                 Pi1                                               Pl
+                                                                                    l¼1 al  N  d < ai ; i ¼ 2; . . . ; l, and (2)  i¼1 ai  N  d < nmodel .
+format, data topic and data description. With this transaction
+TranP1 , P1 can fulfill her asset statement. We assume that                                                                           a1              al
+                                                                                 We then compute ðg1model ; . . . ; glmodel Þ ¼ ðgmodel    ; . . . ; gmodel Þ.
+the first stated asset is authentic, which is reasonable in
+                                                                                     (4) A collaborative model modelco to be trained.
+Blockchain.
+                                                                                     For a collaborative model modelco , parties agree on the
+                                                                                 training neural network, the training algorithms, and con-
+4.3.3 Collaborative Training
+                                                                                 figurations of the network such as number of network
+Based on stated assets, parties who have similar deep learn-                     layers, number of neurons per layer, size of mini-batch and
+ing task can constitute a collaborative group, and the collab-                   number of iterations. Beside those information, they also
+orative training process consists of the following four steps.                   reach a consensus on initial weights W0 of modelco . Note
+   Collaborative Group Establishment. According to similar                       that weights Wi would be updated to Wiþ1 after the ith iter-
+“Keywords”, parties can establish a collaborative group. It is                   ation of training. They protect W0 by applying Paillier.
+worth noting that parties may get more detailed information                                                                    W
+about “Keywords” through off-line interactions and this is not                   Encrypt algorithm, i.e., CðW0 Þ ¼ gmodel
+                                                                                                                     0
+                                                                                                                           ðk0 Þnmodel , where k0
+the focus of our paper. Before forming a collaborative group,                    is randomly selected from Znmodel . Note that we compute
+parties can audit cooperators’ asset to ensure authenticity of                    W0
+                                                                                 gmodel with the help of the chosen super increasing sequence,
+the asset ownership. The auditing process can be done by                                           a1 w1 þ:::þa wl
+                                                                                        W
+using the method in [57], and we omit the details for brevity.
+                                                                                         0
+                                                                                 i.e., gmodel ¼ gmodel0 l 0
+                                                                                                            , so that we generate a cipher for
+   Suppose there are N (N > 3) parties P1 , P2 ,. . ., PN that                   weight vector W0 ¼ ðw10 ; . . . ; wl0 Þ.
+constitute a group with pseudonymity, i.e., pseudo public                            (5) A commitment on SKmodel ¼ s, with respect to
+keys pkpsu      psu            psu
+         P1 ; pkP2 ; . . . ; pkPN and their corresponding secret                 PKmodel .
+keys skP1 ; skP2 ; . . . ; skPN are kept in private, respectively.                   Commitment commitSKmodel is obtained by combining
+Since different party launches transactions using her own                        parties’ commitments on their secret shares si . Recall that r
+pseudo public key pkpsu          Pi , transactions signed by the                 is the index number of the current round. We have
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2446                                      IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+
+            commitSKmodel ¼ ðEncðs1 jjrjjSignðs1 jjrÞÞ;                          rule of majority voting. These two contracts are iteratively
+                         :::; EncðsN jjrjjSignðsN jjrÞÞÞ                         invoked, so as to accomplish the whole training process.
+                                                                                 Details of the two steps are given below.
+here, jj denotes concatenation.                                                      Gradient Collecting via Trading Contract. As shown in
+   (6) The initial weights W0;j of local model of party j.                       Algorithm 1, Trading Contract invokes six functions, i.e., line
+   Each party provides her local model’s initial weights                         1, 4, 7, 10, 13 and 16 of Algorithm 1, for training modelco . At
+that are encrypted by Paillier.Encrypt algorithm, i.e.,                          the end of each of the functions, we declare a time point Tti
+              W                                                                  to check time-out events, and these six time points satisfy
+CðW0;j Þ ¼ gmodel
+              0;j
+                   ðkj Þnmodel , where kj 2 Znmodel , j 2 f1; . . . ; Ng.
+                                                                                 Tti < Ttiþ1 , i ¼ 1; 2; . . . ; 5. We set up the time points accord-
+   (7) Amount of deposits dð$CoinÞ.                                              ing to Greenwich Mean Time. The time interval between Tt1
+   Each cooperative party is required to commit some                             and Tt6 can be determined according to the time interval
+amount of deposits for secure computation. During collabo-                       between two consecutive training iterations, e.g., for itera-
+rative training, if a party misbehaves on purpose, her                           tion i and i þ 1, we have jTt6  Tt1 j  jTiþ1  Ti j.
+deposit dð$CoinÞ would be forfeited and compensated for                              By the end of a time point Tti , function checkTimeout
+other honest parties. Otherwise, those deposits would be                         checks whether the parties finish the events or not by Tti . If
+refunded after the training process finished.                                    some party is caught, the monetary penalty mechanism will
+   All the above collaborative information are recorded in a                     be performed to forfeit deposit of the party, and the failed
+transaction Tranco that is uploaded to DeepChain. Specifi-                       step is re-executed. During collaborative training, the six
+cally, Tranco is in the following form and is attached to a                      time points are updated accordingly with iterations, e.g.,
+commonly coordinated address pkpsu       co .                                    Tt01 ¼ Tt1 þ jTiþ1  Ti j.
+                        n
+         Tranco ¼ pkpsu
+                    co ! N; r; PKmodel ; d; ~a; modelco ;                        Algorithm 1. Trading(TraniP1 ; . . . ; TraniPN )
+                                                 o
+               commitSKmodel ; CðW0;j Þ; dð$CoinÞ :                               1 receiveGradientTX()
+                                                                                  2 checkTimeout(Tt1 )
+                                                                                  3 updateTime() // Tt01 ¼ Tt1 þ jTiþ1  Ti j
+In addition, two roles called trader and manager are defined                      4 verifyGradientTX()
+for parties in a collaborative group, which will be explained                     5 checkTimeout(Tt2 )
+shortly. Next we introduce how collaborative training is                          6 updateTime() // Tt20 ¼ Tt2 þ jTiþ1  Ti j
+securely accomplished through the remaining two steps,                            7 uploadGradientTX()#attaching to the address pkpsu
+                                                                                                                                   co
+namely, Gradient collecting via Trading Contract and Parame-                      8 checkTimeout(Tt3 )
+ter updating via Processing Contract.                                             9 updateTime() // Tt30 ¼ Tt3 þ jTiþ1  Ti j
+    First of all, parties iteratively trade their gradients through              10 downloadUpdatedParam()#from the address pkpsu co
+Trading Contracts that are executed by a manager selected                        11 checkTimeout(Tt4 )
+from cooperative parties. The trading gradients are honestly                     12 updateTime() // Tt40 ¼ Tt4 þ jTiþ1  Ti j
+encrypted by each trader and meanwhile the correct proofs                        13 decryptUpdatedParam()
+of encryption are attached that indicate two security require-                   14 checkTimeout(Tt5 )
+ments, i.e., confidentiality and auditability. Herein, we say                    15 updateTime() // Tt50 ¼ Tt5 þ jTiþ1  Ti j
+gradient transactions are generated. In terms of confidential-                   16 return()
+ity, if a trader does not disclose her gradients, then no one can                17 checkTimeout(Tt6 )
+gain information about the gradients. In addition, traders (at                   18 updateTime() // Tt60 ¼ Tt6 þ jTiþ1  Ti j
+most t parties) need to cooperatively decrypt the updated
+parameters. Similar to [41], we assume that the manager does                        Algorithm 1 works as follows. As shown in line 1, at the
+not disclose what she knows. In terms of auditability, there                     ith iteration each party Pj , j 2 f1; . . . ; Ng sends a gradient
+exist proofs of correct encryption which can be auditable.                       transaction TraniPj to receiveGradientTXðÞ. A publicly audit-
+When cooperatively decrypting, each trader presents her                          able proof ProofPK i;j is also attached to the transaction to
+own decryption proof. Those proofs are generated non-inter-                      guarantee encryption correctness. We have
+actively and publicly auditable by any party in DeepChain.
+    Through timeout-checking and monetary penalty mecha-                                 TraniPj ¼ fpkpsu
+                                                                                                      Pj : ðCð4Wi;j Þ; ProofPK i;j Þ ! pkco g
+                                                                                                                                         psu
+
+nism, behaviors of the traders and the manager are forced to
+                                                                                     ProofPK i;j ¼ fsprove1 ðSPK ; Cð4Wi;j Þ; 4Wi;j ; kj ; pkpsu
+                                                                                                                                             Pj Þ:
+be authentic and fair. Even if the manager colludes with
+traders, the outcome of Trading Contract cannot be modified
+[41]. In addition to Trading Contract, Processing Contract is                    Then in line 4, function verifyGradientTXðÞ verifies correct-
+responsible for parameter updating. Workers process trans-                       ness of the encrypted gradients via function fsver1 ðSPK ;
+actions by adding up gradients, and send computation                             Cð4Wi;j Þ; ProofPK i;j ; pkpsu
+                                                                                                            Pj Þ. Specifically, it verifies whether
+results to Processing Contract. Processing Contract verifies cor-                Cð4Wi;j Þ is indeed the encryption of 4Wi;j with random
+rect computation results and updates model parameters for                        number kj . Here, pkpsu
+                                                                                                       Pj can be regarded as the identity infor-
+the group. Note that once smart contract is defined, it can                      mation attached to the proof, avoiding replay attack by a mali-
+be automatically executed in response to some trigger event.                     cious party. In line 7, function uploadGradientTXðÞ uploads
+In this setting, ‘computation results sent to Processing Con-                    the transactions that have been verified successfully. When
+tract’ is the trigger event, and Processing Contract has a pre-                  model parameter updating finished, downloadUpdated
+defined function to verify those computation results by the                      ParamðÞ retrieves the latest parameters, as can be seen in
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                  2447
+
+
+                                                                                 Once update operation finished, workers then send the
+                                                                                 updated results through transactions to function updateTXðÞ
+                                                                                 in Processing Contract, as shown in line 1.
+                                                                                     At the meantime, a leader is randomly chosen from the
+                                                                                 workers by using the consensus protocol of DeepChain.
+                                                                                 Note that at this moment we defer the reward to the leader
+                                                                                 until her computational work is verified by using function
+                                                                                 verifyTXðÞ as shown in line 4, that employs majority voting
+                                                                                 policy. In other words, the leader’s computational result
+                                                                                 CðWi Þ will be compared against those of the other workers,
+Fig. 3. Configuration of time points in Processing Contract. From top to         and her result is admitted only if the majority of the workers
+bottom: (1) the timeline of collaborative training, (2) the timeline of trad-    produce the same result. Otherwise, the leader would be
+ing (in Trading Contract), (3) the timeline of block creation. Here, the ver-
+                                                                                 punished according the monetary penalty mechanism and
+tical orange bar refers to the interval between verified gradient
+transaction being uploaded and updated parameters to be downloaded.              she gains no reward. In such case, we repeat the procedure
+The vertical green bar refers to the interval between worker’s transac-          to chosen a new leader from the remaining workers. The
+tions being sent and final updated result being uploaded.                        more often a worker is punished, the lower probability she
+                                                                                 will be chosen as a leader. Once we get a legitimate leader,
+PN 10. Recall that Processing Contract computes gradients
+line                                                                             her block with correctly updated result is appended to
+   j¼1 4Wi;j for model modelco .                                                 DeepChain through appendTXðÞ, as shown in line 7.
+    Suppose that the latest iteration is i, the cipher of the lat-                   In Processing Contract, time points Tt7 ; Tt8 and Tt9 will be
+est parameters is CðWi Þ and we denote it as Ci for brevity.                     updated to Tt70 ¼ Tt7 þ Tr ; Tt80 ¼ Tt8 þ Tr and Tt90 ¼ Tt9 þ Tr ,
+Then decryptUpdatedParamðÞ collects parties’ decryption                          respectively, where Tr is the time needed to create a new
+shares on Ci for collaborative decryption, which generates                       block between consecutive rounds in DeepChain. Fig. 3
+Ci;j , j 2 1; . . . ; N. Meanwhile, the corresponding proofs for                 gives an example of time point configuration scheme to
+correct shares ProofCDi;j are also provided, as follows.                         illustrate relationship of time points of the trading and proc-
+                                                                                 essing contracts. Suppose that at the ith iteration, the time
+                         2Dsj
+             Ci;j ¼ Ci                                                           points are set as such that Tt1 < Tt2 < Tt3  Tt7 < Tt8 <
+     ProofCDi;j ¼ fsprove2 ðSCD ; ðCi ; Ci;j ; v; vj Þ; Dsj ; pkpsu              Tt9  Tt4 < Tt5 < Tt6 . At the meantime, the relationship
+                                                                Pj Þ:
+                                                                                 between the three time intervals is Tr  jTt6  Tt1 j 
+The proof ProofCDi;j is used to verify validity of the decryp-                   jTiþ1  Ti j.
+tion shares, i.e., Dsj ¼ logC 4 ðCi;j    2
+                                           Þ ¼ logv ðvj Þ, through func-
+                                   i                                                           
+tion fsver2 ðSCD ; ðCi ; Ci;j ; v; vj Þ; ProofCDi;j ; pkpsu
+                                                         Pj Þ. If majority       Algorithm 3. FGradientCollecting
+of the parties are honest, then Ci can be correctly recovered                    1 Receive (input, sid; Tt ; pkpsu
+                                                                                                                 Pj ; Cð4WÞ; ProofPKj , d($Coin)) from
+to plaintext by                                                                    pkPj2f1;:::;Ng . Assert time Tt < Tt1 . Receive (input, sid; Tt ; pkpsu
+                                                                                     psu
+                                                                                                                                                       Pj2C ;
+         ððPj2H Ci;j j  1Þ=nmodel Þð4D2 uÞ1 mod
+                    2m
+                                                            nmodel ;               Cð4WÞ; ProofPKj , H 0 , h0  dð$CoinÞ) from S. Assert time
+                                                                                   Tt < Tt1 .
+where mj is the Lagrange interpolation coefficient with                          2 Compute fsver1 ðCð4WÞ; ProofPKj Þ for pkpsu
+                                                                                                                             Pj2f1;:::;Ng , and record
+respect to Pj , and the plaintext is pushed to parties by func-                    f1; . . . ; Ng n C0 .
+tion returnðÞ in line 16.                                                        3 Send(return, dð$CoinÞ) to pkpsu       after Tt1 .
+                                                                                                               P       0
+                                                                                                                       j2f1;:::;NgnC
+                                                                                 4 If S returns (continue, H 00 ), then send (output, Yes or No) to
+Algorithm 2. Processing()                                                          pkpsu                                      00
+                                                                                      Pj2f1;:::;Ng , and send (payback, ðh  h Þdð$CoinÞ) to S, and
+1 updateTX()                                                                        send (extrapay, dð$CoinÞ) to pkpsu    , else if S returns (abort),
+                                                                                                                   P   00   j2H
+2 checkTimeout(Tt7 )
+3 updateTime() // Tt70 ¼ Tt7 þ Tr                                                   send (penalty, dð$CoinÞ) to pkpsu
+                                                                                                                  Pj2f1;:::;Ng .
+4 verifyTX()
+5 checkTimeout(Tt8 )                                                                           
+6 updateTime() // Tt80 ¼ Tt8 þ Tr                                                Algorithm 4. FCollaborativeDecryption
+7 appendTX()                                                                     1 Receive (input, sid; Tt ; pkpsu
+                                                                                                               Pj ; C; Cj ; ProofCDj ; dð$CoinÞ) from
+8 checkTimeout(Tt9 )                                                                 pkpsu
+                                                                                       Pj2f1;:::;Ng . Assert time Tt < Tt5 . Receive (input, sid; Tt ;
+9 updateTime() // Tt90 ¼ Tt9 þ Tr
+                                                                                                                  0  0
+                                                                                   pkpsu
+                                                                                     Pj 2 C, C; Cj ; ProofCDj , H , h  dð$CoinÞ) from S. Assert
+
+    Parameter updating via Processing Contract. Algorithm 2                       time Tt < Tt5 .
+summarizes the process of Processing Contract, which con-                        2 Compute fsver2 ðC; Cj ; ProofCDj Þ for pkpsuPj2f1;:::;Ng and record
+                                                                                   f1; . . . ; Ng n C0 .
+tains three functions, as shown in line 1, 4, and 7. Suppose
+                                                                                 3 Send(return, dð$CoinÞ) to pkpsu
+                                                                                                                P           after Tt5 ;
+that at the ith iteration of collaborative training, local gra-                                                           0
+                                                                                                                        j2f1;:::;NgnC
+
+dients Cð4Wi;j Þ, j 2 f1; . . . ; Ng, have been uploaded, then                   4 If S returns (continue, H 00 ), then send (output, Yes or No) to
+                                                                                                                              00
+workers competitively execute update operations by                                 pkpsu
+                                                                                      Pj2f1;:::;Ng , and send (payback, ðh  h Þdð$CoinÞ) to S, and
+
+                                1                                                   send (extrapay, dð$CoinÞ) to pkpsu
+                                                                                                                   P   00
+                                                                                                                          , else if S returns (abort),
+      CðWi Þ ¼ CðWi1 Þ          ðCð 4 Wi;1 Þ  Cð 4 Wi;2 Þ                                                            j2H
+
+                                N                                                   send (penalty, dð$CoinÞ) to pkpsu
+                                                                                                                  Pj2f1;:::;Ng .
+                                           :::  Cð 4 Wi;N ÞÞ:
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2448                                     IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+                                                                                          
+   In addition to the above configuration scheme for time                               Pr ðw0 ; w1 Þ      Að1 ; F t ðÞÞ;
+points, we employ secure monetary penalty mechanism to                                  b   f0; 1g;
+guarantee fairness in gradient collecting and collaborative                             C    Sð1 ; wb Þ:     
+decryption. Specifically, enlightened by the penalty mecha-                             AðC; 1 ; F t ðÞÞ ¼ b  neglð1 Þ þ 12
+nism proposed by Bentov et al. [62] and Kumaresan et al.
+                                                                                   which indicates that the probability for adversaries to
+[63], we design our secure monetary penalty mechanism
+                                                                                distinguish between w0 and w1 is negligible, in system secu-
+based on Trading Contract, presented in Algorithms 3 and 4.
+                                                                                rity parameter . Here, F t ðÞ means that A has at most t cor-
+   In particular, in Gradient collecting (Algorithm 3) fairness is
+                                                                                rupted parties and A learns their information including
+guaranteed due to (1) honest collaborative parties must
+                                                                                public parameters, secret shares of the corrupted parties,
+launch gradient transactions to be correctly verified before
+                                                                                public verification keys, all decryption shares and validity
+the pre-specified time point, and (2) dishonest parties who
+                                                                                of those shares. In addition, t-robust means that a Threshold
+launch incorrect transactions or delayed transactions will
+                                                                                Paillier ciphertext can be correctly decrypted, even in the
+be penalized, and the honest ones will be compensated for.
+                                                                                case that A can have up to t corrupted parties. Semantic
+In line 1, Trading Contract waits to receive a input message
+                                                                                security is a general security proof methodology to measure
+from pkpsu
+         Pj for all j ¼ 1; . . . ; N before time Tt1 . By defining              the security of an encryption algorithm and in our context it
+C f1; . . . ; Ng as adversarial parties S in the input step, the                measures confidentiality of the encrypted information by
+contract also waits an input message from S. Here, sid is ses-                  using the Threshold Paillier algorithm.
+sion identifier, dð$CoinÞ is deposit, and H 0 means the set of
+the remaining honest parties, where jH 0 j ¼ h0 . In line 2, the                5.2 Auditability of Gradient Collecting and
+contract verifies the ciphertext for all pkpsu   0                                     Parameter Update
+                                           Pj 2 H , and records
+                                                                                Auditability ensures that any third party can audit correct-
+the correct parties f1; . . . ; Ng n C0 , where C0 refers to cor-
+                                                                                ness of encrypted gradients and decryption shares in gradi-
+rupted parties in this step. In line 3, the contract sends return
+                                            0                                   ent collecting stage and parameter updating stage,
+messages to pkpsu
+               Pj for j 2 f1; . . . ; Ng n C . In line 4, we wait for           receptively. We achieve auditability by following universally
+a return message from S. If the returned message is continue,                   verifiable CDN (UVCDN) protocol [65]. Specifically, correct-
+then the contract outputs normally to all pkpsu Pj (j 2 f1; . . . ; Ng),
+                                                                          00    P proof provided in UVCDN protocol is based on
+                                                                                ness
+by sending payback message to S and extrapay to pkpsu
+                                                  Pj in H ,
+                                                                                   -protocols, where a possible malicious prover proves cor-
+           00                      00      00                                   rectness to a honest verifier that he indeed knows a witness
+where H ¼ H 0 n C0 and jH j ¼ h ; otherwise, the contract
+                                                                                w for a certain statement v leading to ðv; wÞ 2 R , here R is
+sends penalty to pkpsu
+                   Pj , j 2 f1; . . . ; Ng.                                     a binary relation. Generally, a correctness proof consists
+   Similarly, fairness is also achieved in Collaborative decryp-
+tion (Algorithm 4), since (1) a party who gives a correct                       P three protocols, namely, announcement
+                                                                                of                                   P            (denoted as
+                                                                                    :ann), response
+                                                                                             P       (denoted    as     :res) and  verification
+decryption share no later than the pre-defined time point                       (denoted as :ver), which are defined according to the pur-
+receives no penalty, and (2) if an adversary successfully                       pose of correctness proof (i.e., R). We will give the correct-
+decrypts the cipher but a legitimate party fails to do so, then                 ness
+the party should be compensated for.                                            P proof  P by usingPtwo procedures fsprove and fsver for
+                                                                                    :ann, :res and :ver.
+
+5      SECURITY ANALYSIS                                                        Algorithm 5. fsprove1 ðSPK ; Cð4Wi;j Þ; 4Wi;j ; kj ; pkpsu
+                                                                                                                                       Pj Þ
+In this section, we revisit our security goals of DeepChain                       #announcement
+presented in section 3 and give security analysis accordingly.                  1 SPK :annðCð4Wi;j Þ; 4Wi;j ; kj Þ :¼
+                                                                                  a1 2R Znmodel ; b1 2R Znmodel ; a ¼ gamodel
+                                                                                                                                n
+                                                                                                                          1
+                                                                                                                               b1 model ;
+5.1 Confidentiality Guarantee for Gradients                                       ða; sÞ ¼ ða; a1 ; b1 Þ
+Confidentiality guarantees that models gradients do not be                        #challenge
+exposed. To achieve this goal, DeepChain employs Thresh-                        2 c ¼ HðCð4Wi;j ÞjjajjpkpsuPj Þ
+old Paillier algorithm that provide additive homomorphic                          #response
+property. We assume there exists a trusted setup (refer to                      3 SPK :resðCð4Wi;j Þ; 4Wi;j ; kj ; a; s; cÞ :¼
+Section 4.2.4) and the secret key cannot leak without collabo-                          ða1 þc4Wi;j Þ
+                                                                                   t¼       nmodel    ; d ¼ a1 þ c 4 Wi;j ;
+ration of at least t participants. We also assume that at least t
+participants are honest. Without loss of generality, both local                   e ¼ b1 kcj gtmodel ; r ¼ ðd; eÞ
+gradients and model parameters W are encrypted with the                         4 return ProofPKi;j :¼ ða; c; rÞ
+Threshold Paillier algorithm, CðWÞ ¼ gW     model ðkÞ
+                                                     nmodel
+                                                            . Based
+on the following lemma that is derived from the work [59]’s                     Algorithm 6. fsver1 ðSPK ; Cð4Wi;j Þ; ProofPK i;j ; pkpsu
+                                                                                                                                      Pj Þ
+Theorem 1, we can guarantee confidentiality of local gra-
+                                                                                  #verification
+dients and model parameters.                                                      #ProofPKi;j :¼ ða; c; rÞ; r ¼ ðd; eÞ
+Lemma 1. With the Decisional Composite Residuosity Assump-                      1 SPK :verðCð4Wi;j Þ; a; c; rÞ :¼
+                                                                                                                    V d
+  tion (DCRA) [64] and the random oracle model S, Threshold                       ðc ¼¼ HðCð4Wi;j Þjjajjpkpsu Pj ÞÞ ðgmodel e
+                                                                                                                              nmodel
+                                                                                                                                     ¼¼ aðC
+                                                                                           c
+  Paillier algorithm is t-robust semantically secure against active               ð4Wi;j ÞÞ Þ
+  non-adaptive adversaries A with polynomial time power to                      2 return Yes or No
+  attack, if the following are satisfied
+         Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                        2449
+
+
+   In Section 4.2.4, to prove the correctness of encrypted gra-                       Lemmas 2 and 3 refer to the property of zero-knowledge-
+                                                            4Wi;j                  ness and soundness in UVCDN protocol’s Definition 1,
+dients R ¼ fðCð4Wi;j Þ; 4Wi;j ; kj Þg where Cð4Wi;j Þ ¼ gmodel
+                                                                                   respectively. The concrete proofs can be found in Section 3.2
+ðkj Þnmodel , a publicly auditable proof ProofPKi;j is generated                   of [66]. As described in Lemma 2, a simulator without any
+by procedure fsprove1 . Then, any party can execute proce-                         knowledge of witness of an honest party can provide a
+dure fsver1 , by taking ProofPKi;j as input, to verify whether                     proof of encryption correctness, which has statistically
+Cð4Wi;j Þ is indeed the encryption of 4Wi;j with random                            indistinguishable distribution compared with a real one.
+number kj under public key PKj (i 2 f1; . . . ; #iterationg,                       Lemma 3 means that the probability that the extractor E fails
+j 2 f1; . . . ; Ng). The concrete procedures of fsprove1 and                       to extract the witness ðx; rÞ of an adversary is negligible,
+                P
+fsver1 for        -protocols are given in Algorithms 5 and 6,                      with respect to system security parameter .
+                               P                   P                                               P
+respectively. In addition,        PK refers to the    -protocols                      In terms of CD , the corresponding properties of zero-
+                                                         P
+achieved by fsprove1 and fsver1 . Correspondingly, CD is                           knowledge and soundness for public auditability of correct-
+         P
+for the -protocols realized by fsprove2 (Algorithm 7) and                          ness decryption are described in Lemmas 4 and 5, respec-
+fsver2 (Algorithm 8) for proving decryption correctness.                           tively. Also, the concrete proofs can refer to Section 4 of
+Note that in Algorithms 6 and 8, ‘==’ is used to test equality.                    reference [67].
+                                                                                   Lemma 4. Given ðCi ; Ci;j ; v; vj Þ, and c 2 C where C is a finite
+Algorithm 7. fsprove2 ðSCD ; Ci ; Ci;j ; v; vj ; 4sj ; pkpsu
+                                                         Pj Þ                        set called the challenge space, then we have
+  #announcement                                                                      {r 2R ½0; 22kþ2k2 ; a ¼ Ci4r ðCi;j Þ2c ; b ¼ vr ðvj Þc : ða; b; c; rÞ}
+1 SCD :annðCi ; Ci;j ; v; vj ; 4sj Þ :¼
+  u 2R ½0; 22kþ2k2 ; a ¼ Ci4u ; b ¼ vu                                               {u 2R ½0; 22kþ2k2 ; a ¼ Ci4u ; b ¼ vu ; r ¼ u þ c 4 sj : ða; b; c; rÞ}
+  #k ¼ log2 nmodel ; k2 is the security param.                                            where symbol means that the two distributions are statis-
+  #challenge                                                                          tically indistinguishable.
+2 c ¼ HðCi jjCi;j jjvjjvj jjajjbjjpkpsu
+                                      Pj Þ
+  #response                                                                           The above formula means that there exists a simulator
+3 SPK :resðCi ; Ci;j ; v; vj ; 4sj ; a; b; u; cÞ :¼                                without knowledge of 4sj can provide a proof that has a
+  r ¼ u þ c 4 sj                                                                   statistically indistinguishable distribution compared with a
+4 return ProofCDi;j :¼ ða; b; c; rÞ                                                real one.
+                                                                                   Lemma 5. Given ðCi ; Ci;j ; v; vj Þ and ða; b; uÞ is generated by the
+Algorithm 8. fsver2 ðSCD ; ðCi ; Ci;j ; v; vj Þ; ProofCDi;j ; pkpsu                  announcement SCD :ann. Malicious prover provides two differ-
+                                                                Pj Þ
+                                                                                     ent challenges c, c0 with respect to the announcement. There
+  #verification                                                                      exists an extractor E that can extract the witness of an adver-
+  #ProofCDi;j :¼ ða; b; c; rÞ                                                        sary A, if A can present two conversations r and r0 for ða; b; uÞ,
+1 SCD :verðCi ; Ci;j ; v; vj ; a; b; c; rÞ :¼                                        that is,
+                         V
+  ðCi4r ¼¼ aðCi;j Þ2c Þ ðvr ¼¼ bðvj Þc Þ                                             j1  Pr½AðCi ; Ci;j ; v; vj ; 4sj ; a; b; u; c; c0 Þ ! ðr; r0 Þ; EðCi ; Ci;j ;
+2 return Yes or No                                                                    v; vj ; a; b; c; c0 ; r; r0 Þ ! 4sj j  neglð1 Þ
+                                                     P
+   Under the framework of UVCDN protocol, PK guaran-                                  Lemma 5 shows that extractor E can extract the witness
+tees public auditability if there exist a simulator that can simu-                 4sj of A with overwhelming probability, with respect to
+late correctness proofs of honest parties, and an extractor that                   system security parameter .
+can extract witnesses of corrupted parties which P       are illus-
+trated by Lemmas 2 and 3, respectively. Similarly, CD also                         5.3 Fairness Guarantee for Collaborative Training
+guarantees public auditability shown by Lemmas 4 and 5.
+                                                                                   Recall that we employ two security mechanisms in Block-
+Lemma 2. Given X ¼ CðxÞ ¼ gxmodel rnmodel , x ¼ 4W, r ¼ kj ,                       chain, namely, the trusted time clock mechanism and secure
+  and c 2 C where C is a finite set called the challenge space, then               monetary penalty mechanism, to enhance fairness during
+  we have                                                                          collaborative training, by following the work [62]. With the
+  {d 2R Znmodel ; e 2R Znmodel ; a :¼ gdmodel enmodel X c : ða; c; d; eÞ}        trusted time clock mechanism, operations in a contract are
+                                                                                   forced to finish before the respective time point, as shown
+   {a1 2R Znmodel ; b1 2R Znmodel ; a :¼ gamodel
+                                             1     n
+                                                  b1 model ; t :¼ ða1 þ cxÞ=       in function checkTimeout() in Algorithms 1 and 2. On the
+   nmodel; d :¼ a1 þ cx; e :¼ b1 kcj gtmodel : ða; c; d; eÞ}                       other hand, we also define two secure monetary penalty
+       where symbol means that the two distributions are statis-                   functions for gradient collecting and collaborative decryp-
+   tically indistinguishable.                                                      tion, respectively.
+                                                                                      In order to prove the property of fairness, Bentov et al. [62]
+Lemma 3. Let X ¼ CðxÞ ¼ gxmodel rnmodel , where x ¼ 4W and                         introduced the definition of secure computation with coins
+  r ¼ k. Given ða; sÞ that is generated by the announcement                        (SCC security) in the multi-party setting in a hybrid model
+  SPK :ann and two different challenges c, c0 with respect to the                  that involves not only standard secure computation [68], but
+  announcement, there exists an extractor E that can extract the                   also special secure computation dealing with coins. Here, the
+  witness of an adversary A, if A can present two conversations                    goal of security refers to fairness presented in their paper.
+  ðd; eÞ and ðd0 ; e0 Þ for ða; sÞ, that is,                                       Also, they considered universally composable (UC) security
+   j1  Pr½AðX; x; r; a; s; c; c0 Þ ! ðd; e; d0 ; e0 Þ; EðX; a; c; c0 d; e; d0 ;   proof for SCC security. In particular, compared to the initial
+   e0 Þ ! ðx0 ; r0 Þ ¼ ðx; rÞj  neglð1 Þ                                        definition of UC security, the view of environment in SCC
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2450                                       IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+
+                                TABLE 3                                              First, we build a Blockchain setting for simulating Deep-
+                         Training Configuration                                   Chain. Blockchain nodes are regarded as parties and work-
+                                                                                  ers, and they participate in trading and interact with two
+             Parameter                                    Value
+                                                                                  pre-defined smart contracts, i.e., Trading Contract and Proc-
+             No. of iterations                           1500                     essing Contract. Generated transactions are serialized in the
+             No. of epochs                                 1                      Blockchain. Specifically, we use Corda V3.0 [70] to simulate
+             Learning rate                                0.5
+             Minimal batch size                           64                      DeepChain for its adaptability and simplification. Corda
+                                                                                  project is created by R3CEV and has been widely used in
+                                                                                  banks and financial institutes. It is a decentralized ledger
+security additionally indicates the distribution of coins                         that has some features of Bitcoin and Ethereum [71], such as
+because of the added functionality of monetary penalty.                           data sharing based on need-to-know basis and deconflicting
+   In DeepChain setting, based on the tutorial in Bentov’s                        transactions with pluggable notaries. A Corda network con-
+work [62], the property of fairness for gradient collecting and                   tains multiple notaries, and our consensus protocol intro-
+collaborative decryption is claimed in Section 4.2.4. Our work                    duced in section 4.2.2 can be executed on them. We build
+only replaces the general computation with the special com-                       nodes and divide them into parties and workers. Specifi-
+putation to realize functionalities of gradient collecting and                    cally, we set up two CorDapps which agree on Blockchain.
+collaborative decryption. Other components based on Block-                        The nodes of one CorDapp serve as parties, and the nodes
+chain, including trusted time clock and monetary penalty                          of the other CorDapp play the role of workers. According to
+exchange, remain unchanged. Thus, the UC-style SCC secu-                          the application program interface (API) of Corda, we imple-
+rity defined in Bentov’s work can be guaranteed for the spe-                      ment our business logic by integrating three main compo-
+cialized functionalities in DeepChain setting, only if SCC                        nents, namely, State, Contract and Flow. In particular, an
+security has been proved according to UC composition theo-                        instance of State is used to represent a fact of a kind of data,
+rem (refer it to Section 5 of reference [69]). This is demon-                     and it is immutable once an instance of State is known by all
+strated by Lemma 6, where the environment Z becomes a                             nodes at a specific time point. Contract is used to instantiate
+distinguisher, by following the UC-style proof. If Z with non-                    some rules on transactions. A transaction is considered to
+uniform probabilistic polynomial-time computation could                           be contractually valid if it follows every rule of the contract.
+not distinguish the distribution in the ideal model from that of                  An instance of Flow defines a sequence of steps for ledger
+the hybrid model, then a protocol p SCC realizes a function f.                    updates, e.g., how to launch a transaction from a node to
+Lemma 6. Given an input z, security parameter , a distin-                        another node.
+  guisher Z, an ideal process IDEAL, an ideal adversary S in                         Second, we build the deep learning environment with
+  IDEAL, an ideal function f, and a protocol p that interacts                     Python (version 3.6.4), Numpy (version 1.14.0), and Tensor-
+  with ideal function g in a model with adversary A, then we have                 flow (version 1.7.0). We select the popular MNIST dataset
+  {IDEALf;S;Z ð; zÞg2N;z20;1                                                   [72] which contains 55,000 training samples, 5,000 verifica-
+       c
+                                                                                  tion samples and 10,000 test samples. Then, we split ran-
+    {HYBRIDg;p;A;Z ð; zÞg2N;z20;1                                              domly this dataset into 10 equi-sized subsets, i.e., each
+       where c means that the distributions are computationally                   contains 55; 000=10 ¼ 5; 500 samples. Then, we conduct mul-
+    indistinguishable.                                                            tiple training experiments with 4, 5, 6, 7, 8, 9 and 10 parties,
+                                                                                  denoted as E-4, E-5, E-6, E-7, E-8, E-9 and E-10, respectively.
+Lemma 7. Let p be a protocol and f a multiparty function. We                      In each experiment, each party possesses one subset of the
+  say that p securely computes f with penalties if p SCC-realizes                 dataset. Our training model derives from Convolution Neu-
+  the functionality f  .                                                         ral Network (CNN) with structure: Input ! Conv !
+   Furthermore, based on Lemma 7 where f is a multiparty                          Maxpool ! Fully Connected ! Output. The weights and
+function, the security defined for fairness is extended to the                    bias parameters in Conv layer, Fully Connected layer and
+multi-party setting as shown in Lemma 6 (as shown by Defi-                        Output layer are w1 ¼ ð10; 1; 3; 3Þ and b1 ¼ ð10; 1Þ, w2 ¼
+nition 2 of the work [62]). With protocol p, F is SSC-realized                    ð1960; 128Þ and b2 ¼ ð1; 128Þ, w3 ¼ ð128; 10Þ and b3 ¼ ð1; 10Þ,
+                           
+as FGradientCollecting and FCollaborativeDecryption , meaning that they           respectively. We summarize other training parameters in
+achieve secure gradient collecting and collaborative decryp-                      Table 3.
+tion with penalties, respectively. With these two functionali-                       Third, threshold Paillier algorithm is implemented in
+ties and the trusted time clock mechanism, we can guarantee                       JAVA. We set the number of bits of modulus nmodel to 1024
+fairness in gradient collecting and collaborative decryption,                     bits, which corresponds to security level of 80 bits. It is
+as shown in Algorithms 3 and 4, respectively.                                     worth noting that before executing the encryption algo-
+                                                                                  rithm, the weight matrices are assembled into a vector, so
+6      IMPLEMENTATION AND EVALUATION                                              that only one cipher is generated for a party.
+In this section, we implement the prototype of DeepChain and
+evaluate its performance in terms of cipher size, throughput,                     6.2 Evaluation
+training accuracy and training time.                                              We evaluate the feasibility of model training in DeepChain
+                                                                                  in a multi-party setting by using 4 metrics, that is cipher
+6.1 Implementation                                                                size, throughput, training accuracy and total cost of time. In
+We implement building blocks and collaborative train-                             particular, we evaluate DeepChain on a desktop computer
+ing procedures of DeepChain to form three modules, i.e.,                          with 3.3 GHz Intel(R) Xeon(R) CPU and 16 GB memory.
+CordaDeepChain, TrainAlgorithm, and CryptoSystem.                                 Then, for each metric we average the final results over 10
+           Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                 2451
+
+
+
+
+                                                                                 Fig. 7. Training accuracy for the case of ten parties.
+Fig. 4. Impact of No. of gradients on cipher size.
+
+
+
+
+                                                                                 Fig. 8. Interaction in the entire collaborative training process.
+
+Fig. 5. Impact of No. of gradients on throughput.
+                                                                                 larger the size of the total dataset, for example, the size of
+                                                                                 the total dataset is 5,500  4 for E-4, and 5,500  10 for E-10.
+                                                                                     By sharing gradients in DeepChain, each individual
+                                                                                 party obtains updated parameters contributed by the gra-
+                                                                                 dients from other parties. Specifically, the updated parame-
+                                                                                 ters are calculated by taking the average of the gradients of
+                                                                                 all parties. We also create an external party, denoted as base-
+                                                                                 line party, who only trains the local model on her dataset
+                                                                                 with 5,500 samples, without taking into account the gra-
+                                                                                 dients from other parties. For space limitation, we only give
+                                                                                 the results for E-4 and E-10.
+                                                                                     As shown in Figs. 6 and 7, we can see that for both cases
+                                                                                 collaborative parties achieve higher training accuracy than
+                                                                                 the baseline party. Specifically, in Fig. 6 the baseline party has
+                                                                                 an accuracy of 96.75 percent, whereas Party 1, Party 2, Party
+                                                                                 3, and Party 4 achieve 97.08, 96.96, 97.20 and 97.32 percent
+                                                                                 accuracy, respectively. Similarly, in Fig. 7, the accuracy of the
+Fig. 6. Training accuracy for the case of four parties.                          baseline party is 96.51 percent, while the accuracy numbers
+                                                                                 of Party 1 to Party 10 are 96.72, 97.02, 96.63, 97.12, 97.14, 96.62,
+                                                                                 96.75, 97.14, 96.90, 97.02 percent, respectively.
+trails. As can be seen in Fig. 4, the size of cipher remains                         Next, we investigate the time costs of the implemented
+constant when we encrypt different amounts of gradients.                         prototype. Note that we use the same training model on
+On the other hand, as the number of gradients increases, the                     MNIST dataset for each experiment E-4, E-5, E-6, E-7, E-8,
+throughput decrease steadily, as shown in Fig. 5.                                E-9 and E-10. The total execution time is the time spent by a
+   In terms of training accuracy, we show that the more par-                     party in the entire collaborative training process in Deep-
+ties participate in collaborative training, the higher the train-                Chain. We depict the training process in Fig. 8 by using an
+ing accuracy. We create 7 experimental scenarios with 4, 5,                      interaction diagram. It is worth noting that for efficiency,
+6, 7, 8, 9, and 10 parties, respectively. Each party trains the                  parties only share gradients with 100 times, i.e., every 15
+local model with her training dataset that contains 5,500                        iterations, instead of No. of iterations in each experiment.
+samples. Obviously, the more parties in a scenario, the                          This assumption follows some researcher’s suggestion that
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2452                                      IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+
+                                TABLE 4
+                    Interpretations of Time Variants
+
+Variant               Interpretation
+t15 iteration         time of 15 iterations
+tencrypt              time to encrypt gradients
+tuploadByParty        time to upload gradients
+tdownloadByWorker     time to download gradients from all parties
+taverage              time to average all gradients
+tuploadByWorker       time to upload updated parameters
+tdownloadByParty      time to download parameters
+tdecrypt              time to decrypt parameters
+
+
+training accuracy is still acceptable when averaging gra-
+dients every 10 to 20 iterations [73].
+   Let the frequency of sharing gradient be #share, the
+number of iteration be #iteration, the period of sharing
+be #period 2 ½10; 20 and the number of parties be N.
+Then, the total time cost can be computed as Time                                Fig. 9. Total time cost with increasing number of parties.
+
+ #period  ðt15 iteration Þ þ #share  ðtencrypt þ tuploadByParty þ
+#iteration
+
+                                                                                 training. We introduce an incentive mechanism and achieve
+N  tdownloadByWorker þ N  taverage þ tuploadByWorker þ 
+                                                                                 three security goals, namely confidentiality, auditability,
+tdownloadByParty þ tdecrypt Þ. For ease of explanation, we sum-                  and fairness. Specifically, we formalize the incentive mecha-
+marize all the time-related variables in Table 4.                                nism based on Blockchain, which possesses compatibility
+    We assume that in the above formula all the time-related                     and liveness properties. Through our incentive mechanism
+variables achieve their corresponding time costs when                            we demonstrate that participants are incentivized to behave
+N ¼ 1. When number of parties N increases, the total time                        correctly with high probability.
+cost also increases slightly, since tdownloadByWorker and taverage                  For confidentiality of local gradients, we employ Thresh-
+become greater after multiplication. On the other hand,                          old Paillier algorithm. In particular, by combining a carefully
+tuploadByParty , tuploadByWorker and tdownloadByParty grow a little bit          designed component into the encryption algorithm, we
+with N, but their growth rates are negligible. The reason is                     achieve the goal that only one cipher is generated for a party.
+that the time used to synchronize State in Corda platform is                     In addition to confidentiality, our DeepChain provides
+very short, so that tuploadByParty increases slightly with N. For                auditability and fairness. We use non-interactive zero-
+tuploadByWorker and tdownloadByParty , no matter how large N is,                 knowledge to prove auditability of the collaborative training
+all parties’ ciphers are aggregated into one cipher that is                      process. We also design timeout-checking and monetary
+uploaded/downloaded by workers/parties by using rela-                            penalty mechanisms to guarantee fairness among the partici-
+tively constant time. It is worth noting that the time cost is                   pants. We implement a prototype of DeepChain and evalu-
+also determined by the size of the training model. Hence,                        ate it on real dataset, with respect to cipher size, throughput,
+both the number of iterations and the time for cryptographic                     training accuracy and training time.
+operations increase with the size of the training model.                            Our DeepChain may also have some impact on model-
+    From Fig. 9 we can see that the total time cost grows                        based pricing market. Since DeepChain stores not only the
+steadily with the number of parties. Specifically, the total                     training parameters, but also the trained models, they can
+time costs for E-4, E-5, E-6, E-7, E-8, E-9, and E-10 are                        be used for paid deep learning services when the model-
+391,861 s, 392,359 s, 394,533 s, 394,287 s, 395,938 s, 397,252 s                 based pricing market is mature. Participants who possess
+and 398,079 s, respectively. The reasons for this trend are                      the trained models may have long-term financial benefits,
+that (1) when the number of parties increases, tuploadByParty ,                  since they can provide deep learning services to those who
+tdownloadByWorker , taverage , tuploadByWorker and tdownloadByParty also         are unable to build the model by themselves but willing to
+increase, but the increments are not obvious in the total                        pay for the services. On the other hand, all training pro-
+time, (2) more parties need longer waiting time to synchro-                      cesses and the model parameters are recorded, which could
+nize when sharing gradients, and (3) tencrypt and tdecrypt dom-                  be used in transfer learning. For example, some information
+inate the large proportion of the total time cost that depends                   of the trained models could be re-used to train a new similar
+on the size of the training model instead of on the number                       model. Of course, for transfer learning case, the security
+of parties. In addition, based on our experiments it is                          problems should be re-defined and analyzed, which are left
+expected that when the number of parties is more than                            in our future work.
+1306, the total time would increase significantly with N,
+because the time N  ðtdownloadByWorker þ taverage Þ is greater                  ACKNOWLEDGMENTS
+than time ðtencrypt þ tdecrypt Þ.
+                                                                                 Jian Weng was supported by National Natural Science Foun-
+                                                                                 dation of China (Grant Nos. 61825203, U1736203, and No.
+7      CONCLUSION AND FUTURE WORK                                                61732021), Guangdong Provincial Special Funds for Applied
+In this paper we present DeepChain, a decentralized frame-                       Technology Research and Development and Transformation
+work based on Blockchain for secure collaborative deep                           of Key Scientific and Technological Achievements (Grant
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                   2453
+
+
+No. 2016B010124009), and Science and Technology Program                           [18] L. Melis, C. Song, E. De Cristofaro, and V. Shmatikov, “Inference
+                                                                                       attacks against collaborative learning,” 2018, arXiv: 1805.04049.
+of Guangzhou of China (Grant No. 201802010061), and                               [19] B. Hitaj, G. Ateniese, and F. Perez-Cruz, “Deep models under the gan:
+Guangdong Provincial Basic and Applied Research Major                                  information leakage from collaborative deep learning,” in Proc. ACM
+Programme (Grant No. 2019B030302008). Jiasi Weng was sup-                              SIGSAC Conf. Comput. Commun. Security, 2017, pp. 603–618.
+ported by National Key R&D Program of China (Grant No.                            [20] T. Orekondy, S. J. Oh, B. Schiele, and M. Fritz, “Understanding
+                                                                                       and controlling user linkability in decentralized learning,” 2018,
+2018YFB1402600). Jilian Zhang was supported by National                                arXiv: 1805.05838.
+Key R&D program of China (Grant No. 2018YFB1003701),                              [21] L. T. Phong, Y. Aono, T. Hayashi, L. Wang, and S. Moriai,
+National Natural Science Foundation of China (Grant No.                                “Privacy-preserving deep learning via additively homomorphic
+                                                                                       encryption,” IEEE Trans. Inf. Forensics Security, vol. 13, no. 5,
+61972177) and Communication and Computer Network Lab                                   pp. 1333–1345, May 2018.
+of Guangdong (Grant No. CCNL201903). Ming Li was sup-                             [22] A. Pyrgelis, C. Troncoso, and E. D. Cristofaro, “Knock knock,
+ported by National Key Research and Development Plan of                                who’s there? membership inference on aggregate location data,”
+China (Grant No. 2017YFB0802203), and Graduate School of                               in Proc. 25th Annu. Netw. Distrib. Syst. Security Symp., NDSS 2018.
+                                                                                       The Internet Society, 2018, pp. 1–15.
+Jinan University. Yue Zhang was supported by National Nat-                        [23] E. Bagdasaryan, A. Veit, Y. Hua, D. Estrin, and V. Shmatikov, “How
+ural Science Foundation of China (Grant No. 61872153). Weiqi                           to backdoor federated learning,” 2018, CoRR, vol. abs/1807.00459,
+Luo was supported by National Natural Science Foundation                               2018.
+of Chain (Grant No. 61877029), Guangdong Provincial Special                       [24] “Health insurance portability and accountability act.” 1996.
+                                                                                       [Online]. Available: https://www.hhs.gov/hipaa/index.html
+Funds for Applied Technology Research and Development                             [25] J. Vaidya, B. Shafiq, X. Jiang, and L. Ohno-Machado, “Identifying
+and Transformation of Key Scientific and Technological                                 inference attacks against healthcare data repositories,” AMIA
+Achievements (Grant No. 2017B010124002).                                               Summits Translational Sci. Proc., vol. 2013, 2013, Art. no. 262.
+                                                                                  [26] G. Heigold et al., “Multilingual acoustic models using distributed
+                                                                                       deep neural networks,” in Proc. IEEE Int. Conf. Acoust., Speech Sig-
+REFERENCES                                                                             nal Process., 2013, pp. 8619–8623.
+                                                                                  [27] R. Jurca and B. Faltings, “An incentive compatible reputation
+[1]    G. Hinton et al., “Deep neural networks for acoustic modeling in                mechanism,” in Proc. EEE Int. Conf. E-Commerce, 2003, pp. 285–292.
+       speech recognition: The shared views of four research groups,”             [28] U. Shevade, H. H. Song, L. Qiu, and Y. Zhang, “Incentive-aware
+       IEEE Signal Process. Mag., vol. 29, no. 6, pp. 82–97, Nov. 2012.                routing in dtns,” in Proc. IEEE Int. Conf. Netw. Protocols, 2008,
+[2]    T.-H. Chan, K. Jia, S. Gao, J. Lu, Z. Zeng, and Y. Ma, “PCANet: A               pp. 238–247.
+       simple deep learning baseline for image classification?” IEEE              [29] S. Zhong, J. Chen, and Y. R. Yang, “Sprite: A simple, cheat-proof,
+       Trans. Image Process., vol. 24, no. 12, pp. 5017–5032, Dec. 2015.               credit-based system for mobile ad-hoc networks,” in IEEE INFO-
+[3]    E. Gawehn, J. A. Hiss, and G. Schneider, “Deep learning in drug                 COM 2003. Proc. 22nd Annu. Joint Conf. IEEE Comput. Commun.
+       discovery,” Mol. Informat., vol. 35, no. 1, pp. 3–14, 2016.                     Societies, vol. 3, 2003, pp. 1987–1997.
+[4]    Y. LeCun, Y. Bengio, and G. Hinton, “Deep learning,” Nature,               [30] B. B. Chen and M. C. Chan, “MobiCent: A credit-based incentive
+       vol. 521, no. 7553, 2015, Art. no. 436.                                         system for disruption tolerant network,” in Proc. IEEE INFOCOM,
+[5]    P. Danaee, R. Ghaeini, and D. A. Hendrix, “A deep learning                      2010, pp. 1–9.
+       approach for cancer detection and relevant gene identification,”           [31] S. Nakamoto, “Bitcoin: A peer-to-peer electronic cash system,” 2008.
+       in Proc. Pacific Symp. Biocomputing, 2017, pp. 219–229.                         [Online]. Available: http: //bitcoin.org/bitcoin.pdf
+[6]    S. Gupta, W. Zhang, and F. Wang, “Model accuracy and runtime               [32] M. Ben-Or and A. Hassidim, “Fast quantum byzantine agreement,”
+       tradeoff in distributed deep learning: A systematic study,” in                  in Proc. 37th Annu. ACM Symp. Theory Comput., 2005, pp. 481–485.
+       Proc. IEEE 16th Int. Conf. Data Mining, 2016, pp. 171–180.                 [33] S. Micali, “ALGORAND: The efficient and democratic ledger,”
+[7]    T. Chilimbi, Y. Suzue, J. Apacible, and K. Kalyanaraman, “Project               CoRR, vol. abs/1607.01341, 2016.
+       adam: building an efficient and scalable deep learning training            [34] Y. Gilad, R. Hemo, S. Micali, G. Vlachos, and N. Zeldovich,
+       system,” in Proc. Usenix Conf. Operating Syst. Des. Implementation,             “Algorand: Scaling byzantine agreements for cryptocurrencies,”
+       2016, pp. 571–582.                                                              in Proc. 26th Symp. Operating Syst. Princ., 2017, pp. 51–68.
+[8]    T. Chen and S. Zhong, “Privacy-preserving backpropagation neu-             [35] K. Nikitin et al., “CHAINIAC: Proactive software-update trans-
+       ral network learning,” IEEE Trans. Neural Netw., vol. 20, no. 10,               parency via collectively signed skipchains and verified builds,” in
+       2009, Art. no. 1554.                                                            Proc. 26th USENIX Security Symp., 2017, pp. 1271–1287.
+[9]    A. Bansal, T. Chen, and S. Zhong, “Privacy preserving back-                [36] S. Hu, C. Cai, Q. Wang, C. Wang, X. Luo, and K. Ren, “Searching an
+       propagation neural network learning over arbitrarily partitioned                encrypted cloud meets blockchain: A decentralized, reliable and fair
+       data,” Neural Comput. Appl., vol. 20, no. 1, pp. 143–150, 2011.                 realization,” in Proc. IEEE Conf. Comput. Commun., 2018, pp. 792–800.
+[10]   J. Yuan and S. Yu, “Privacy preserving back-propagation learning           [37] Y. Zhang, C. Xu, J. Ni, H. Li, and X. S. Shen, “Blockchain-assisted
+       made practical with cloud computing,” IEEE Trans. Parallel Dis-                 public-key encryption with keyword search against keyword guess-
+       trib. Syst., vol. 25, no. 1, pp. 212–221, Jan. 2014.                            ing attacks for cloud storage,” IEEE Trans. Cloud Comput., vol. 1,
+[11]   R. Shokri and V. Shmatikov, “Privacy-preserving deep learning,”                 no. 1, p. 1, 2019, doi: 10.1109/TCC.2019.2923222.
+       in Proc. Allerton Conf. Commun., Control, Comput., 2015, pp. 909–910.      [38] A. B. Kurtulmus and K. Daniel, “Trustless machine learning con-
+[12]   P. Li, J. Li, Z. Huang, C. Z. Gao, W. B. Chen, and K. Chen, “Privacy-           tracts; evaluating and exchanging machine learning models on
+       preserving outsourced classification in cloud computing,” Cluster               the ethereum blockchain,” CoRR, vol. abs/1802.10185, 2018.
+       Comput., no. 1, pp. 1–10, 2017.                                            [39] E. B. Sasson et al., “Zerocash: Decentralized anonymous payments
+[13]   Q. Zhang, L. Yang, and Z. Chen, “Privacy preserving deep com-                   from bitcoin,” in Proc. IEEE Symp. Security Privacy, 2014, pp. 459–474.
+       putation model on cloud for big data feature learning,” IEEE               [40] I. Miers, C. Garman, M. Green, and A. D. Rubin, “Zerocoin: Anon-
+       Trans. Comput., vol. 65, no. 5, pp. 1351–1362, May 2016.                        ymous distributed e-cash from bitcoin,” in Proc. IEEE Symp. Secu-
+[14]   K. Bonawitz et al., “Practical secure aggregation for privacy-                  rity Privacy, 2013, pp. 397–411.
+       preserving machine learning,” in Proc. ACM SIGSAC Conf. Com-               [41] A. Kosba, A. Miller, E. Shi, Z. Wen, and C. Papamanthou, “Hawk:
+       put. Commun. Security, 2017, pp. 1175–1191.                                     The blockchain model of cryptography and privacy-preserving
+[15]   P. Mohassel and Y. Zhang, “Secureml: A system for scalable pri-                 smart contracts,” in Proc. IEEE Symp. Security Privacy, 2016,
+       vacy-preserving machine learning,” in Proc. IEEE Symp. Security                 pp. 839–858.
+       Privacy, 2017, pp. 19–38.                                                  [42] S. Haykin, Neural Networks: A Comprehensive Foundation. Engle-
+[16]   L. T. Phong, Y. Aono, T. Hayashi, L. Wang, and S. Moriai,                       wood Cliffs, NJ, USA: Prentice Hall PTR, 1994.
+       “Privacy-preserving deep learning via additively homomorphic               [43] H. Cui, G. R. Ganger, and P. B. Gibbons, “Scalable deep learning
+       encryption,” IEEE Trans. Inf. Forensics Security, vol. 13, no. 5,               on distributed GPUs with a GPU-specialized parameter server,”
+       pp. 1333–1345, May 2018.                                                        in Proc. Eleventh Eur. Conf. Comput. Syst., ACM, 2016, pp. 1–16.
+[17]   C. Song, T. Ristenpart, and V. Shmatikov, “Machine learning                [44] H. Ma, F. Mao, and G. W. Taylor, “Theano-MPI: A theano-based
+       models that remember too much,” in Proc. ACM SIGSAC Conf.                       distributed training framework,” in Proc. Eur. Conf. Parallel Pro-
+       Comput. Commun. Security, 2017, pp. 587–601.                                    cess., 2016, pp. 800–813.
+           Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+2454                                      IEEE TRANSACTIONS ON DEPENDABLE AND SECURE COMPUTING, VOL. 18, NO. 5, SEPTEMBER/OCTOBER 2021
+
+[45] H. Zhang, Z. Zheng, S. Xu, W. Dai, Q. Ho, X. Liang, Z. Hu, J. Wei,          [70] “Corda: An open source distributed ledger platform.” 2016.
+     P. Xie, and E. P. Xing, “Poseidon: An efficient communication                    [Online]. Available: https://docs.corda.net/
+     architecture for distributed deep learning on GPU clusters,” in             [71] G. Wood et al., “Ethereum: A secure decentralised generalised trans-
+     Proc. 2017 USENIX Annual Technical Conference (USENIX ATC 17).                   action ledger,” Ethereum Project Yellow Paper, vol. 151, pp. 1–32, 2014.
+     USENIX Association, 2017, pp. 181–193.                                      [72] C. J. B. Y. LeCun and C. Cortes, “The MNIST database of hand-
+[46] S. Rajendran, W. Meert, D. Giustiniano, V. Lenders, and S. Pollin,               written digits.” [Online]. Available: http://yann.lecun.com/
+     “Distributed deep learning models for wireless signal classification             exdb/mnist/
+     with low-cost spectrum sensors,” IEEE Trans. Cogn. Commun.                  [73] H. Su and H. Chen, “Experiments on parallel training of deep neu-
+     Netw., vol. 4, no. 3, pp. 433–445, 2018.                                         ral network using model averaging,” CoRR, vol. abs/1507.01239.
+[47] C. Hardy, E. Le Merrer, and B. Sericola, “Distributed deep learning              2015.
+     on edge-devices: feasibility via adaptive compression,” in Proc.
+     IEEE 16th Int. Symp. Netw. Comput. Appl. (NCA), 2017, pp. 1–8.
+[48] J. Dean et al., “Large scale distributed deep networks,” in Proc.                                    Jiasi Weng received the BS degree in software
+     25th Int. Conf. Neural Inf. Process. Syst., 2012, pp. 1223–1231.                                     engineering from South China Agriculture Univer-
+[49] N. Vasilache, J. Johnson, M. Mathieu, S. Chintala, S. Piantino, and                                  sity, in June 2016. Currently, she is working toward
+     Y. LeCun, “Fast convolutional nets with FBFFT: A gpu perfor-                                         the PhD degree in the College of Information Sci-
+     mance evaluation,” in Proc. 3rd Int. Conf. Learn. Representations,                                   ence and Technology & College of Cyber Security,
+     2015, pp. 1–17.                                                                                      Jinan University. Her research interests include
+[50] R. Wu, S. Yan, Y. Shan, Q. Dang, and G. Sun, “Deep image: Scaling                                    applied cryptography, blockchain and privacy.
+     up image recognition,” CoRR, vol. abs/1501.02876. 2015.
+[51] M. Lin, S. Li, X. Luo, and S. Yan, “Purine: A bi-graph based deep
+     learning framework,” in Proc. 3rd Int. Conf. Learn. Representations,
+     2015, pp. 1–6.
+[52] L. Chen, P. Koutris, and A. Kumar, “Towards model-based pric-
+     ing for machine learning in a data marketplace,” in Proc. Int. Conf.
+     Manag. Data, SIGMOD, ACM, 2019, pp. 1535–1552.                                                      Jian Weng received the BS and MS degrees from
+[53] M. Belenkiy, M. Chase, C. C. Erway, J. Jannotti, A. K€       upç€
+                                                                      u, and                             South China University of Technology, in 2001
+     A. Lysyanskaya, “Incentivizing outsourced computation,” in Proc.                                    and 2004, respectively, and the PhD degree from
+     3rd Int. Workshop Economics Networked Syst., 2008, pp. 85–90.                                       Shanghai Jiao Tong University, in 2008. He is a
+[54] A. K€  upç€
+                u, “Incentivized outsourced computation resistant to                                     professor and an executive dean with the College
+     malicious contractors,” IEEE Trans. Dependable Secure Comput.,                                      of Information Science and Technology, Jinan
+     vol. 14, no. 6, pp. 633–649, Nov./Dec. 2017.                                                        University. His research interests include public
+[55] A. Demers et al., “Epidemic algorithms for replicated database                                      key cryptography, cloud security, blockchain, etc.
+     maintenance,” in Proc. 6th Annu. ACM Symp. Princ. Distrib. Com-                                     He has published 80 papers in international con-
+     put., 1987, pp. 1–12.                                                                               ferences and journals such as CRYPTO, EURO-
+[56] E. Buchman, “Tendermint: Byzantine fault tolerance in the age of                                    CRYPT, ASIACRYPT, TCC, PKC, CT-RSA, the
+     blockchains,” PhD dissertation, The Univ. Guelph, Guelph, ON,               IEEE Transactions on Pattern Analysis and Machine Intelligence, IEEE
+     Canada, 2016.                                                               Transactions on Dependable and Secure Computing, etc. He also serves
+[57] J.-S. Weng, J. Weng, M. Li, Y. Zhang, and W. Luo, “Deepchain:               as associate editor for the IEEE Transactions on Vehicular Technology.
+     Auditable and privacy-preserving deep learning with blockchain-             He received the Young Scientists Fund from the National Natural Science
+     based incentive,” Cryptology ePrint Archive, Rep. no. 2018/679,             Foundation of China in 2018, and the Cryptography Innovation Award
+     2018, . [Online]. Available: https://eprint.iacr.org/2018/679               from Chinese Association for Cryptologic Research (CACR) in 2015. He
+[58] F. McKeen et al., “Innovative instructions and software model for           served as general co-chair for SecureComm 2016, TPC co-chairs for
+     isolated execution,” Proc. 2nd Int. Workshop Hardware Architectural         RFIDsec’13 Asia and ISPEC 2011, and program committee members for
+     Support Security Privacy, 2013, Art. no. 10.                                more than 40 international cryptography and information security confer-
+[59] P.-A. Fouque, G. Poupard, and J. Stern, “Sharing decryption in the          ences. He is a member of the IEEE.
+     context of voting or lotteries,” in Proc. Int. Conf. Financial Cryptog-
+     raphy, 2000, pp. 90–104.
+[60] T. Nishide and K. Sakurai, “Distributed paillier cryptosystem
+     without trusted dealer,” in Proc. Int. Workshop Inf. Security Appl.,                                 Jilian Zhang received the MS degree from
+     2010, pp. 44–60.                                                                                     Guangxi Normal University, China, in 2006, and
+[61] A. Shamir, “How to share a secret,” Commun. ACM, vol. 22, no. 11,                                    the PhD degree from Singapore Management
+     pp. 612–613, 1979.                                                                                   University, in 2014. He is currently an associate
+[62] I. Bentov and R. Kumaresan, “How to use bitcoin to design fair                                       professor with the College of Cyber Security,
+     protocols,” in Proc. Int. Cryptology Conf., 2014, pp. 421–439.                                       Jinan University, Guangzhou China. His research
+[63] R. Kumaresan and I. Bentov, “How to use bitcoin to incentivize                                       interests include data management, query proc-
+     correct computations,” in Proc. ACM SIGSAC Conf. Comput. Com-                                        essing, and database security. His work has been
+     mun. Security, 2014, pp. 30–41.                                                                      published on international journals and conferen-
+[64] P. Paillier, “Public-key cryptosystems based on composite degree                                     ces, including the IEEE Transactions on Knowl-
+     residuosity classes,” in Proc. Int. Conf. Theory Appl. Cryptographic                                 edge and Data Engineering, ACM SIGMOD,
+     Techn., 1999, pp. 223–238.                                                                           VLDB, and IJCAI.
+[65] B. Schoenmakers and M. Veeningen, “Universally verifiable multi-
+     party computation from threshold homomorphic cryptosystems,”
+     in Proc. Int. Conf. Appl. Cryptography Netw. Security, 2015, pp. 3–22.                               Ming Li received the BS degree in electronic infor-
+[66] I. B. Damgard and M. J. Jurik, “Efficient protocols based on proba-                                  mation engineering from the University of South
+     bilistic encryption using composite degree residue classes,” BRICS                                   China, in 2009, and the MS degree in information
+     Rep. Ser., vol. 7, no. 5, pp. 1–8, 2000.                                                             processing from Northwestern Polytechnical Univer-
+[67] V. Shoup, “Practical threshold signatures,” in Proc. 19th Int. Conf.                                 sity, in 2012. From 2016, he is working toward the
+     Theory Appl. Cryptographic Techn., 2000, pp. 207–220.                                                PhD degree with the Colledge of Information Sci-
+[68] O. Goldreich, Foundations of Cryptography: Volume 2, Basic Applica-                                  ence and Technology & College of Cyber Security,
+     tions. Cambridge, U.K.: Cambridge Univ. Press, 2009.                                                 Jinan University. His research interests include
+[69] R. Canetti, “Universally composable security: A new paradigm for                                     crowdsourcing, blockchain and its privacy and
+     cryptographic protocols,” in Proc. IEEE Int. Conf. Cluster Comput.,                                  security.
+     2001, pp. 136–145.
+
+
+
+
+          Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.
+WENG ET AL.: DEEPCHAIN: AUDITABLE AND PRIVACY-PRESERVING DEEP LEARNING WITH BLOCKCHAIN-BASED INCENTIVE                                                2455
+
+                      Yue Zhang is working toward the PhD degree                                        Weiqi Luo received the BS and MS degrees from
+                      with the Colledge of Information Science and                                      Jinan University, in 1982 and 1985, respectively,
+                      Technology & College of Cyber Security, Jinan                                     and the PhD degree from South China University
+                      University. His research interests include system                                 of Technology, in 1999. Currently, he is a profes-
+                      security, especially IoT security. He has published                               sor with the School of Information Science and
+                      papers in international conference and journals,                                  Technology, Jinan University. His research inter-
+                      such as the IEEE Transactions on Dependable                                       ests include network security, big data, artificial
+                      and Secure Computing, IEEE Transactions on                                        intelligence, etc. He has published more than 100
+                      Parallel and Distributed Systems, IEEE Transac-                                   high-quality papers in international journals and
+                      tions on Vehicular Technology, RAID, etc.                                         conferences.
+
+
+                                                                               " For more information on this or any other computing topic,
+                                                                               please visit our Digital Library at www.computer.org/csdl.
+
+
+
+
+        Authorized licensed use limited to: University of Reading. Downloaded on May 07,2026 at 13:50:44 UTC from IEEE Xplore. Restrictions apply.

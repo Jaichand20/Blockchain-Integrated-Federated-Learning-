@@ -1,0 +1,70 @@
+{
+  "model_path": "models/fedprox_model.pt",
+  "background_rows": 50,
+  "sample_rows": 60,
+  "local_sample_index": 0,
+  "global_plot_path": "outputs/figures/shap_global_importance.png",
+  "local_plot_path": "outputs/figures/shap_patient_example.png",
+  "feature_importance": [
+    {
+      "feature": "HbA1c_level",
+      "mean_abs_shap": 2.5337566882371902
+    },
+    {
+      "feature": "blood_glucose_level",
+      "mean_abs_shap": 1.437179030609938
+    },
+    {
+      "feature": "age",
+      "mean_abs_shap": 0.8024420597900946
+    },
+    {
+      "feature": "bmi",
+      "mean_abs_shap": 0.5190832915483042
+    },
+    {
+      "feature": "gender_Female",
+      "mean_abs_shap": 0.2433588732033968
+    },
+    {
+      "feature": "smoking_history_never",
+      "mean_abs_shap": 0.22713569430634378
+    },
+    {
+      "feature": "hypertension",
+      "mean_abs_shap": 0.21050095384319623
+    },
+    {
+      "feature": "smoking_history_No Info",
+      "mean_abs_shap": 0.16883729244582354
+    },
+    {
+      "feature": "gender_Male",
+      "mean_abs_shap": 0.12703657956638684
+    },
+    {
+      "feature": "heart_disease",
+      "mean_abs_shap": 0.10071937923009197
+    },
+    {
+      "feature": "smoking_history_not current",
+      "mean_abs_shap": 0.0965909078901556
+    },
+    {
+      "feature": "smoking_history_current",
+      "mean_abs_shap": 0.08593884546232099
+    },
+    {
+      "feature": "smoking_history_former",
+      "mean_abs_shap": 0.07656448271300179
+    },
+    {
+      "feature": "gender_Other",
+      "mean_abs_shap": 0.0
+    },
+    {
+      "feature": "smoking_history_ever",
+      "mean_abs_shap": 0.0
+    }
+  ]
+}

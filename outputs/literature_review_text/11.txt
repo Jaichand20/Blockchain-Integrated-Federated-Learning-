@@ -1,0 +1,664 @@
+                                                                                                        www.nature.com/scientificreports
+
+
+
+
+                OPEN              Splitting smarter: Differential
+                                  privacy for secure healthcare
+                                  federated learning
+                                  Munirat Yetunde Onireti1, Raj Mani Shukla1 & Tapadhir Das2
+                                  Split Federated Learning (SplitFed) has emerged as a decentralized method of training ML models that
+                                  enables multiple healthcare parties to collaboratively share models without sharing their raw data.
+                                  This method, however, is vulnerable to label inference attacks, which can compromise patient privacy.
+                                  Previous research efforts have attempted to address the question. However, these works do not
+                                  conduct a detailed vulnerability analysis of SplitFed against label inference attacks. Additionally, some
+                                  of these efforts propose differential privacy (DP) as a solution; the works focus on distributed learning
+                                  paradigms where labels used for training the model are available to the clients, which is not a practical
+                                  assumption. To address this, in this paper, we investigate the vulnerability of SplitFed models to label
+                                  inference attacks in biomedical imaging. We propose a solution that incorporates DP into SplitFed to
+                                  protect against label inference attacks. Additionally, we also provide a detailed vulnerability analysis
+                                  of SplitFed against label inference attacks specific to healthcare applications. Finally, we propose a
+                                  DP-based method for mitigating label inference attacks against Split-Fed models. Results indicate the
+                                  efficacy of the SplitFed model under multiple conditions and found that the label inference accuracy
+                                  changes from 100% (No-DP) to 0% (with DP). This indicates that integration of DP offers a robust
+                                  mechanism for protecting patient privacy. Additionally, the usage of Cauchy noise in DP provides the
+                                  best protection out of all noise categories, with a label inference accuracy of 0% while Exponential
+                                  noise was the worst, resulting in a label inference accuracy of 68%.
+
+                                  Keywords Healthcare, Biomedical imaging, Federated learning, Differential privacy, Security
+
+                                  The application of Machine Learning (ML) has become a transformative force in the rapidly evolving field of
+                                  healthcare technology, particularly in the analysis of medical imaging data. ML models can assist clinicians in
+                                  diagnosing diseases by deciphering complex patterns within medical images. However, one of the challenges with
+                                  conventional centralized ML training in healthcare is that sensitive user data must be gathered from multiple
+                                  locations, leading to potential confidentiality risks. Additionally, local jurisdictional laws can also restrict this
+                                  data collection1. To address this, Federated Learning (FL) emerged as a decentralized method of training ML
+                                  models that enables multiple parties to collaboratively train a model without sharing their raw data. FL is a
+                                  distributed privacy-preserving method of training an ML model that prevents unauthorized access to private
+                                  data, and allows for model training across decentralized devices, preserving the privacy of individual health
+                                  data2,3.
+                                      The practice of FL faces several challenges, such as communication overhead and heterogeneity of
+                                  participating devices/data4. To address these challenges, Split Federated Learning (SplitFed) was introduced.
+                                  SplitFed offers an efficient solution by splitting the model between clients and the server. In SplitFed, the model
+                                  is divided into multiple parts between the client and the server, and each part is trained on a different device.
+                                  This approach enhances privacy and efficiency, as model weights are not shared between clients and the server.
+                                  This also reduces the computational burden of the clients, as they only need to train a part of the model2. An
+                                  illustration of SplitFed is provided in Fig. 1. In this figure, we note that there are K clients in the SplitFed setup.
+                                  Each client contains the client-side portion of the model. The clients interact with the main server that contains
+                                  the server-side portion of the model. The clients send over smashed data after doing a forward pass to the main
+                                  server. The main server returns gradients of the smashed data to the clients after performing a backward pass.
+                                  There is also the federated server that coordinates federated aggregation of the client-side models, by taking in
+                                  the client-side local models as input and returning the client-side global models as output.
+
+
+                                 1School   of Computing and Information Science, Anglia Ruskin University, Cambridge CB1 1PT, United
+                                 Kingdom. 2Department of Computer Science, University of the Pacific, Stockton, CA 95211, USA. email:
+                                 raj.shukla@aru.ac.uk
+
+
+Scientific Reports |   (2025) 15:43625                | https://doi.org/10.1038/s41598-025-27472-1                                                     1
+www.nature.com/scientificreports/
+
+
+
+
+                                  Fig. 1. Architecture of a SplitFed framework.
+
+
+
+                                      Despite the promises SplitFed shows in assisting with the communication overhead and heterogeneity of
+                                  participating devices/data challenges of FL, it has been demonstrated to be compromised by cyber attacks
+                                  that aim to compromise its functionality like5–11. Many times, these cyber attacks can occur from within the
+                                  SplitFed setup and are carried out by malicious clients. This can put the architecture at risk, and can specifically
+                                  jeopardize SplitFed models within the healthcare applications12. One specific attack that has been shown to
+                                  severely compromise SplitFed models is the label inference attack13,14. In this attack, an adversary aims to infer
+                                  the labels of the data used for training a model by interpreting subtle patterns within model updates. By doing
+                                  so, they may be able to discover sensitive information15. This is especially problematic for SplitFed models within
+                                  healthcare technology, as sensitive patient information can be leaked, resulting in privacy vulnerabilities. To
+                                  date, there has been limited work to assess the robustness of SplitFed models against privacy vulnerabilities like
+                                  label inference attacks.
+                                      To address this research gap, this paper analyses the robustness of SplitFed models against label inference
+                                  attacks. Additionally, with a focus on label inference attacks, we aim to resolve the vulnerability of SplitFed
+                                  models against label inference attacks using differential privacy (DP). DP is a technique that adds noise to the
+                                  model parameters to prevent an attacker from inferring sensitive information about individual data points. The
+                                  focus of this work is on healthcare applications, with a specific case study on brain tumor classification. Our
+                                  major contributions are:
+
+                                  • Proposing a SplitFed-based technique for an FL-based Brain Tumour classification mechanism.
+                                  • Performing a detailed vulnerability analysis of SplitFed against label inference attacks to assess their security
+                                    weaknesses.
+                                  • Developing a DP-based mechanism for mitigating label inference attacks in SplitFed models for FL-based
+                                    Brain Tumor Classification.
+
+                                  The remainder of the paper is structured as follows. Section 2 introduces background work on SplitFed for
+                                  healthcare. Section 3 talks about the methodology for our proposed work, while Sect. 4 presents the experimental
+                                  findings. Finally, conclusions are drawn in Sect. 5.
+
+                                  Related works
+                                  FL has emerged as a transformative approach at the pinnacle of ML and privacy preservation, specifically in
+                                  the healthcare domain, where safeguarding patient data is imperative16–18. In16, the authors proposed a FL-
+                                  enabled secure architecture for privacy-preserving in smart healthcare systems using blockchain as the privacy
+                                  mechanism. Researchers in17 proposed a multi-tiered Federated Edge Aggregator to safeguard healthcare systems
+                                  against privacy attacks. Authors in18 proposed an Edge-assisted FL framework to perform ML model retraining
+                                  on healthcare data and protection against attacks. Applications of FL have also been seen in medical imaging19–21.
+                                  Researchers in19 address the challenges of using deep learning in healthcare due to limited labeled data and
+                                  the difficulty of sharing patient information across multiple centres. The work in20 presents the application of
+                                  differentially private FL in the context of medical image analysis. Authors in21 introduce a variation-aware Fl
+                                  framework to minimize image transformation variations into a common image space for medical images.
+                                      Despite the promises, some authors have focused on cyber attacks for FL in medical imaging applications22–24.
+                                  Authors in22 discuss the importance of security and privacy in the context of FL in healthcare due to the sensitive
+                                  nature of medical data. Researchers in23 provide a comprehensive survey that highlights several challenges
+                                  related to privacy preservation in FL. The work in24 evaluated the impact of adversarial attacks on FL for medical
+                                  image analysis. To protect against these, some researchers have investigated the usage of Split Learning (SL)
+                                  and FL in medical imaging25–27. In25, the authors proposed SplitNN, which enabled the training of deep neural
+                                  networks over multiple data sources in a distributed and secure manner while mitigating the need to share
+                                  raw labeled data directly.26 discussed the concept of SL, a distributed deep learning method that enables health
+                                  entities to collaboratively train deep learning models without sharing sensitive raw patient data. The work in27
+                                  introduces SplitFed as a novel approach that combines the strengths of FL and SL to address the limitations of
+                                  both methods.
+
+
+Scientific Reports |   (2025) 15:43625                | https://doi.org/10.1038/s41598-025-27472-1                                                  2
+www.nature.com/scientificreports/
+
+
+              Work        FL   Healthcare application   Cybersecurity focus   SplitFed   Label inference attack   Differential privacy   Privacy analysis and countermeasure
+              16
+                          ✓    ✓
+              17
+                          ✓    ✓
+              18
+                          ✓    ✓
+              19
+                          ✓    ✓
+              20
+                          ✓    ✓
+              21
+                          ✓    ✓
+              22
+                          ✓    ✓                        ✓
+              23
+                          ✓    ✓                        ✓
+              24
+                          ✓    ✓                        ✓
+              25
+                          ✓    ✓                        ✓                     ✓
+              26
+                          ✓    ✓                        ✓                     ✓
+              27
+                          ✓    ✓                        ✓                     ✓
+              28
+                          ✓    ✓                        ✓                     ✓          ✓
+              15
+                          ✓    ✓                        ✓                     ✓          ✓
+              29
+                          ✓    ✓                        ✓                     ✓          ✓                        ✓
+              30
+                          ✓    ✓                        ✓                     ✓          ✓                        ✓
+              Our Work    ✓    ✓                        ✓                     ✓          ✓                        ✓                      ✓
+
+                                    Table 1. Feature Analysis Table for Related Work.
+
+
+
+
+                                    Fig. 2. Methodology Flow Diagram.
+
+
+
+                                        Despite the promises of SplitFed, researchers have found them vulnerable against label inference attacks15,28.
+                                    Researchers in28 discuss the vulnerabilities of SpltFed to label inference attacks and evaluate the effectiveness
+                                    of defence strategies against these attacks. The work in15 discusses UnSplit, a suite of attacks against SplitNN, a
+                                    framework designed to address privacy concerns in distributed model training. To protect against this, the usage
+                                    of DP has seen relevance in SplitFed models27,29,30. Discusses the use of DP as a protection method in the context
+                                    of federated learning for healthcare applications.30 utilises DP to protect the privacy of client data in the context
+                                    of FL.27 discusses the use of DP in the context of federated learning and splitfed learning. It describes how DP is
+                                    applied to enforce strict privacy in the client-side model training algorithm, ensuring that individual examples
+                                    do not have undue influence on the process of guaranteeing DP.
+                                        Despite the studied research efforts, there is a research gap in the literature. The literature has mainly focused
+                                    on distributed learning paradigms where labels used for training the model are available to the clients. This is not
+                                    a realistic scenario, as clients do not always necessarily contain the labels. Furthermore, there has been limited
+                                    work on analysing the privacy vulnerabilities of SplitFed against label inference attacks and proposing measures
+                                    to reduce their impact. A comprehensive analysis of the discussed existing research in this section, along with
+                                    their comparison with the proposed research, is provided in the feature analysis table in Table 1.
+
+                                    Methods
+                                    This section introduces the proposed SplitFed technique for brain tumor classification, as illustrated in Fig. 2.
+                                    In this framework, the first step is to conduct data collection and preprocessing. This can be performed using
+                                    healthcare data samples and their corresponding labels. Next, we train the SplitFed model using the preprocessed
+                                    data, which includes model initialization, data partitioning between clients and server, client-side training,
+                                    server-side aggregation, global/client model updates, and model evaluations. After this, we conduct the label
+                                    inference attack, which includes model training, gradient extraction, lone model initialization, prediction
+                                    generation, label comparison, and iterative testing. Next, we incorporate DP as our defense mechanism, which
+                                    includes noise addition to parameters and transmissions, noise generation, and parameter restoration. Finally,
+                                    we evaluate the framework for efficacy at protecting against label inference attacks.
+
+                                    Data collection and pre-processing
+                                    We start by loading our dataset, comprising MRI images of brain tumors and their corresponding labels. Before
+                                    training, we pre-process the data by resizing the images to a uniform size, converting them to tensors, and
+                                    normalizing their pixel values to a predefined range.
+
+
+
+Scientific Reports |     (2025) 15:43625                    | https://doi.org/10.1038/s41598-025-27472-1                                                                   3
+www.nature.com/scientificreports/
+
+
+
+
+                                    Fig. 3. Proposed SplitFed Architecture.
+
+
+
+                         Base Setup                             Label Inference Attack                     Differential Privacy Defense
+                         Variable   Definition                  Variable   Definition                      Variable                  Definition
+                                    Each client                 f2         Client during Label Inference   param                     Original model parameters
+                         xi         Local dataset               f1         Server during Label Inference   paramnoisy                Noisy model parameters
+                         Yci        Client model                f˜2        Clone of f2                     noise                     Sampled noise from specific distribution
+                         hYc        Client model activations         ∗     Inferred label                                            Original data transmission
+                               i                                z̃                                         transmission
+                         k          Total number of clients     Φ2         f2 parameters                   transmissionnoisy         Noisy data transmission
+                         fYs        Global model activation     f˜2        Parameters of f˜2               Θt                        Model parameters at time t
+
+                         Ys         Global model input                                                     Θ   t+1                   Model parameters at time t + 1
+                         Li         Loss of Yci                                                            η                         Learning rate
+
+                         yi         Local labels                                                           LLocal                    Local loss function
+                                                                                                           DLocal                    Local dataset
+                                                                                                           CauchyNoise(γ, σ)         Cauchy noise with scale σ and location γ
+
+
+                                    Table 2. Methodology Variable Definitions.
+
+
+
+                                    Model training with split federated learning
+                                    Our proposed SplitFed model is illustrated in Fig. 3. Additionally, we also provide a tabular definition for the
+                                    relevant variables in this research in Table 2.
+                                        Model Initialization We initialize the client-side and server-side models. These models are architecturally
+                                    identical and consist of convolutional layers followed by fully connected layers. The client and server models will
+                                    participate in the collaborative training process.
+                                        Data Partitioning The selected dataset is partitioned into multiple disjoint subsets, each corresponding to
+                                    data held by different healthcare institutions or clients. Each client holds a local dataset comprising MRI images
+                                    of brain tumors along with their corresponding labels.
+                                        Client-Side Training Each client i, independently trains its local model using its local dataset xi . Training
+                                    is conducted using the dataloader object, which iterates through batches of data shuffled with each iteration.
+                                    The client optimizer is used to update the parameters of the client model Yci based on the gradients computed
+                                    during backpropagation. The computations of activations were conducted using:
+                                                                                    hYci (xi ), for i ∈ {1, 2, . . . , k}(1)
+
+
+
+Scientific Reports |   (2025) 15:43625                        | https://doi.org/10.1038/s41598-025-27472-1                                                                      4
+www.nature.com/scientificreports/
+
+
+                                  After completing the forward pass through their local model, clients generate activations hYci (xi ) representing
+                                  the output of the last layer. These activations are used as input to the server model for further processing.
+                                      Server-Side Aggregation The server receives activations from all participating clients and aggregates them to
+                                  reconstruct the global model’s activation output (fYs (hYci (xi ))). The aggregated activations serve as input to
+                                  the server-side model Ys , allowing the server to perform computations on the combined information. With the
+                                  aggregated activations, the server performs forward and backward propagation through its server-side model
+                                  Ys . This process computes gradients representing the direction and magnitude of parameter updates needed to
+                                  improve the global model. The computed gradients are securely transmitted back to the respective clients for
+                                  further processing.
+
+                                  Server-side model updates
+                                  The Server-Side model updates can be denoted by:
+
+                                                                                            ∑
+                                                                                            k
+                                                                                                          ∂Li
+                                                                          Ys ← Ys − η              ni ·        (2)
+                                                                                                          ∂Yci
+                                                                                            i=1
+
+
+                                  Client-Side Model Update Upon receiving the gradients from the server, each client updates its local model’s
+                                  parameters based on the received gradients. The client optimizer is used to apply the gradients to the parameters
+                                  of the client model Yci , aligning it with the updates from the server. This iterative process of gradient descent
+                                  ensures that all participating clients contribute to the collective improvement of the global model. This is
+                                  represented by:
+
+                                                                             ∑
+                                                                             k
+                                                                                          ∂Li
+                                                            Yci ← Yci − η          ni ·        ,     for i ∈ {1, 2, . . . , k}(3)
+                                                                                          ∂Yci
+                                                                             i=1
+
+
+                                  Model Training and Loss Computation In each training iteration, we feed batches of images through the client
+                                  model. The client model processes the images and passes the resulting activations to the server model. Using the
+                                  activations received from the client model and the corresponding ground truth labels yi , we compute the loss
+                                  function Li , which quantifies the disparity between the predicted and actual labels. The loss is computed using:
+                                                                  Li (fYs (hYci (xi )), yi ), for i ∈ {1, 2, . . . , k}(4)
+
+                                  With the loss computed, we perform backpropagation to compute the gradients of the loss function Li for the
+                                  model parameters. These gradients indicate the direction and magnitude of adjustments needed to minimize
+                                  the loss.
+                                     Final Model Update After obtaining gradients from the loss function, we update the parameters of the client
+                                  Yci and server Ys models using an optimization algorithm. These updates aim to minimize the loss function Li
+                                  and improve the models’ performance.
+
+                                  Label infererence attack
+                                  Our proposed threat model is provided in 4a. Label inference attack is the type of attack where adversaries
+                                  exploit model updates to infer sensitive information about individual data samples. The proposed threat model
+                                  for SplitFed encompasses scenarios where malicious parties attempt to infer labels of data samples based on
+
+
+
+
+                                  Fig. 4. Experimental Results.
+
+
+Scientific Reports |   (2025) 15:43625                | https://doi.org/10.1038/s41598-025-27472-1                                                5
+www.nature.com/scientificreports/
+
+
+                                  model updates exchanged during the training process. Adversaries may have access to gradient values, input
+                                  data, and potentially even partial knowledge of the model architecture. The label inference attack aims to exploit
+                                  model updates to infer sensitive information about individual data samples, particularly in the context of brain
+                                  tumor classification using MRI images.
+                                     Model Training The SplitFed model architecture comprises convolutional layers followed by max-pooling
+                                  operations and fully connected layers for classification. Both the client f2 and server f1 models are trained
+                                  using the Adam optimizer. The training data consists of brain MRI images pre-processed using standard
+                                  transformations, including resizing and normalization.
+                                     Gradient Extraction After training the SplitFed model, we extracted the gradientsf2 (f1 (x)) of the model
+                                  parameters associated with each client’s update. These gradients represent the sensitivity of the model’s
+                                  parameters to changes in the input data.
+                                     Lone Model Initialization A clone model f˜2 , identical to the original client model f2 , is initialised. This clone
+                                  model serves as the adversary, attempting to infer the true labels of the input images based on the extracted
+                                  gradients.
+                                     Prediction Generation Using the gradients f2 (f1 (x)) obtained from the client model f2 through
+                                  backpropagation, the clone model generates predictions for each input image x. The predictions are based on
+                                  the clone model’s weights and biases, which are adjusted iteratively during training to minimize the loss function
+                                  L. The inferred labels are obtained using:
+                                                                               (                                          )
+                                                                                   ∂L(f2 (f1 (x)), y) ∂L(f˜2 (f1 (x)), z̃)
+                                                         z̃ ∗ = arg min MSE                          ,                     (5)
+                                                                    z̃∈Y                 ∂ϕ2                 ∂ ϕ̃2
+
+                                  where:
+
+                                  •   z̃ ∗ represents the predicted label that minimizes the mean squared error (MSE).
+                                  •   Y denotes the set of labels.
+                                  •   f2 (f1 (x)) represents the output of the client model f2 given the input x processed by the first layer f1 .
+                                  •   y is the true label associated with the input x.
+                                  •   L denotes the loss function.
+                                  •   f1 is the server model
+                                  •   Φ2 represents the parameters of the client model f2 .
+                                  •   f˜2 is the attacker’s clone model.
+                                  •   Φ̃2 represents the parameters of the attacker’s clone model f˜2 .Label Comparison The predicted labels z̃ ∗
+                                      generated by the clone model are compared against the true labels y of the input images x. This comparison
+                                      allows us to evaluate the accuracy of the label inference process and assess the model’s vulnerability to infer-
+                                      ence attacks.
+
+                                      Iterative Testing The label inference attack simulation is conducted iteratively on a subset of the test dataset.
+                                  By testing the model on multiple samples, we obtain a more comprehensive understanding of its vulnerability to
+                                  inference attacks across different scenarios and data distributions.
+
+                                  Differential privacy
+                                  To protect against the label inference attacks, we propose the usage of differential privacy (DP) in our SplitFed
+                                  training process. DP ensures that the output of the learning algorithm does not reveal information about any
+                                  individual in the dataset. The integration of DP in SplitFed involves the addition of carefully calibrated noise to
+                                  the model parameters during training. This noise obscures any patterns or information that could potentially
+                                  lead to the identification of individual data points within the training dataset, thus safeguarding the privacy of
+                                  each participant’s data. This noise is sampled from various distributions, including Gaussian, Laplace, Cauchy,
+                                  and exponential, and its scale is adjusted to achieve the desired level of privacy while minimising the impact on
+                                  model performance. Furthermore, we extend the DP protection to the data transmission process between clients
+                                  and the server. By adding noise to the activations transmitted from clients to the server, we enhance the privacy
+                                  of individual data points, mitigating the risk of information leakage during the training process.
+                                      Noise Addition to Model Parameters During the training phase, noise is added to the model parameters
+                                  to enhance privacy. This is achieved by introducing random noise sampled from a specified distribution and a
+                                  scaling factor. The noise is added to each parameter of the model, thereby perturbing its values. By doing so, the
+                                  sensitive information encoded in the model parameters is clouded, making it more challenging for adversaries
+                                  to infer specific details about the training data or the model itself. This is denoted by:
+                                                                           paramnoisy = param + noise(6)
+
+                                  where, paramnoisy represents the noisy model parameters, param represents the original model parameters,
+                                  and noise represents the noise sampled from a specific distribution.
+                                      Noise Addition to Data Transmissions Besides perturbing the model parameters, noise is introduced into
+                                  the data transmissions between the client and the server during training. This involves augmenting the input
+                                  data with random noise sampled from a predefined distribution and a scaling factor. The noisy input data
+                                  undergoes forward propagation through the client model and backward propagation through the server model.
+                                  Furthermore, noise is added to the gradients computed during backpropagation, ensuring that the information
+                                  exchanged between the client and the server is protected against potential privacy breaches. This is represented
+                                  as:
+
+
+Scientific Reports |   (2025) 15:43625                 | https://doi.org/10.1038/s41598-025-27472-1                                                    6
+www.nature.com/scientificreports/
+
+
+                                                               transmissionnoisy = transmission + noise(7)
+
+                                  where transmissionnoisy represents the noisy data transmission, transmission represents the original data
+                                  transmission (i.e. activations or gradients), and noise represents the noise added to the transmission.
+                                     Noise Generation The equation 8 provides the mechanism for integrating DP into our proposed SplitFed
+                                  architecture.
+
+                                                        θ(t+1) = θ(t) − η∇Llocal (θ(t) , Dlocal ) + CauchyNoise(γ, σ)(8)
+
+                                  Where:
+
+                                  •   θ(t) represents the model parameters at iteration t,
+                                  •   θ(t+1) represents the updated model parameters at iteration t + 1,
+                                  •   η is the learning rate,
+                                  •   Llocal is the local loss function,
+                                  •   Dlocal is the local dataset,
+                                  •   CauchyNoise(γ, σ) represents Cauchy noise with scale parameter σ and location parameter γ .
+
+                                  The Cauchy distribution has a location parameter γ and a scale parameter σ . The probability density function
+                                  (pdf) of the Cauchy distribution is given by:
+                                                                                                1
+                                                                        f (x|γ, σ) =      [     ( x−γ )2 ] (9)
+                                                                                       πσ 1 +        σ
+
+
+                                     Model Parameter Restoration To mitigate the potential accumulation of noise and ensure the stability of
+                                  the model, a mechanism for restoring the initial parameters of the model was implemented. This mechanism,
+                                  executed after each training iteration, helps maintain the integrity of the model parameters while still benefiting
+                                  from the privacy-preserving effect of DP integration.
+
+                                  Model evaluation
+                                  Periodic model evaluation is conducted on the test dataset to assess the performance of the trained model.
+                                  Evaluation metrics, including the classification report, confusion matrix, and accuracy, are computed to gauge
+                                  the effectiveness of the trained model in accurately classifying brain tumours.
+
+                                  Experimental setup and results
+                                  Experimentation setup
+                                  Setup Our proposed methodology is carried out using the Python Programming Language within the Jupyter
+                                  Notebook environment. The dataset used was the Brain Tumour MRI Dataset31 comprises a collection of 7023
+                                  MRI images of various human brain tumours combined from three datasets: Figshare32, SARTAJ33 and Br35H34
+                                  dataset, which is classified into four classes: no-tumour (0), glioma (1), meningioma (2), and pituitary (3)
+                                  tumour. For data pre-processing, we performed image resizing to fit the ML model, along with normalizing the
+                                  data to a range of [-1, 1] using the min-max technique.
+                                      Classification Model The BtmriNet architecture serves as the backbone of our SplitFed model for brain
+                                  tumour classification. It is a convolutional neural network (CNN) designed to extract meaningful features
+                                  from brain MRI images and classify them into relevant tumour categories. The architecture consists of multiple
+                                  convolutional layers followed by max-pooling operations, a flattened layer, and fully connected layers for
+                                  classification.
+                                      Label Inference Attack Model The model to perform the label inference attack is the same model as the
+                                  classification model. The only difference is that this model identifies the index of the candidate label with the
+                                  lowest MSE loss. This index is then used to retrieve the corresponding label from the actual BtmriNet, which is
+                                  returned as the inferred label.
+                                      DP Integration In addition to the standard BtmriNet architecture, we introduce a variant called NoisyBtmriNet
+                                  to enhance the robustness of the model against privacy attacks. NoisyBtmriNet incorporates DP mechanisms
+                                  during both training and inference stages to mitigate privacy risks associated with SplitFed.
+                                      Model Parameters Both BtmriNet and NoisyBtmriNet architectures are trained using the Adam optimizer
+                                  with a learning rate of 0.001 and batch size of 64, and AMSGrad optimization. The optimizer and learning rate
+                                  are based on empirical observations and experimentation to achieve optimal convergence and performance.
+                                      Evaluation Metrics For performance analysis, we use standardized classification metrics: accuracy, precision,
+                                  recall, f-measure, and label inference accuracy.
+
+                                  Results
+                                  In this section, we present the results of our Splitfed model performance and the vulnerability assessment
+                                  of the model, focusing on brain tumour classification using MRI images. We begin by assessing the model’s
+                                  performance on the classification of MRI images, which are illustrated in Table 3a. We observe that the accuracy
+                                  of the SplitFed model is 0.95. In addition, it achieved a macro-average precision score of 0.94, a macro-average
+                                  recall score of 0.94, and a macro-average f-measure score of 0.94. Additionally, it achieved a weighted-average
+                                  precision score of 0.95, a weighted-average recall score of 0.95, and a weighted-average f-measure score of 0.95.
+
+
+
+Scientific Reports |   (2025) 15:43625                | https://doi.org/10.1038/s41598-025-27472-1                                                 7
+www.nature.com/scientificreports/
+
+
+                                  (a) Classification Report
+                                  Class           Precision   Recall   F1-score   Support
+                                  0               0.93        0.90     0.92       300
+                                  1               0.94        0.88     0.91       306
+                                  2               0.99        1.00     0.99       405
+                                  3               0.91        0.99     0.95       300
+                                  Accuracy                             0.95       1311
+                                  Macro Avg       0.94        0.94     0.94       1311
+                                  Weighted Avg    0.95        0.95     0.95       1311
+                                  (b) Attack Classification Report
+                                                                       F1-
+                                  Class           Precision   Recall   Score      Support
+                                  0               1.00        1.00     1.00       300
+                                  1               1.00        1.00     1.00       306
+                                  2               1.00        1.00     1.00       405
+                                  3               1.00        1.00     1.00       300
+                                  Accuracy                             1.00       1311
+                                  Macro Avg       1.00        1.00     1.00       1311
+                                  Weighted Avg    1.00        1.00     1.00       1311
+
+
+                                  Table 3. Overall Performance Metrics.
+
+
+
+                                  These high metrics indicate the model’s capability to accurately discern between different tumour classes, thereby
+                                  aiding in precise diagnosis and treatment planning.
+                                      Next, we observe the vulnerability of the developed SplitFed model to label inference attacks. The primary
+                                  metric used for assessment is label inference accuracy, which indicates the attacker’s ability to predict the correct
+                                  labels of data samples based on model updates obtained during the SplitFed process. The results are provided in
+                                  Table 3b. We observe that the label inference attack model achieved an accuracy of 1.0. In addition, it achieved a
+                                  macro-average precision score of 1.0, a macro-average recall score of 1.0, and a macro-average f-measure score
+                                  of 1.0. Additionally, it achieved a weighted-average precision score of 1.0, a weighted-average recall score of
+                                  1.0, and a weighted-average f-measure score of 1.0.This indicates that the attacker could accurately predict the
+                                  labels of all evaluated data samples based on the information obtained from the SplitFed process. These results
+                                  underscore the importance of implementing robust defence mechanisms to mitigate the risk of label inference
+                                  attacks and enhance the security of SplitFed in healthcare applications.
+                                      Next, observe the performance of the SplitFed model against label inference attacks under DP. This is
+                                  illustrated in Fig. 4a. We note that the integration of DP into SplitFed provided significant improvement in the
+                                  defence against label inference attacks. Without DP, the label inference accuracy was observed to be 100%. After
+                                  implementing DP, the label inference accuracy was 0%. The precision of 100% to 0% shows that the noise added
+                                  through the DP mechanism effectively blocked sensitive information in the SplitFed process. This outcome
+                                  demonstrates the efficacy of DP in providing strong privacy guarantees, as the attacker’s ability to infer labels
+                                  from the model updates was effectively nullified.
+                                      Finally, we evaluate the achieved label inference accuracy under various noise types in DP, as shown in Fig. 4b.
+                                  Among the implemented noise techniques, Cauchy noise resulted in a label inference accuracy of 0%, indicating
+                                  that the attacker was unable to predict any labels correctly. In contrast, the least effective noise was Exponential
+                                  noise, which resulted in a label inference accuracy of 68%. Cauchy noise proved most effective at reducing
+                                  label inference accuracy due to its heavy-tailed nature35, which can produce large, unpredictable changes in
+                                  model outputs. These strong perturbations disrupt the relationship between outputs and true labels, preventing
+                                  attackers from reliably inferring them. Consequently, label inference becomes extremely difficult. However, it
+                                  should also be noted that the large perturbation of the Cauchy nose can also affect model performance for datasets
+                                  requiring precise output. On the other hand, noise types like Gaussian have a bell-shaped curve and produce
+                                  small, predictable perturbations36. The exponential noise performs worst because the limited magnitude of the
+                                  noise and one-sided nature mean that the attacker can often adjust for the bias or detect the trend in outputs, so
+                                  label inference remains feasible as compared to other noise types37.
+
+                                  Conclusion and future work
+                                  In this paper, we have addressed a gap in privacy-preserving ML for healthcare applications by investigating
+                                  the effectiveness of SplitFed against label inference attacks. The methodology investigates the usage of DP as
+                                  a way to protect against label inference attacks. We evaluate the efficacy of the SplitFed model under multiple
+                                  conditions and found that the label inference accuracy changes from 100% (No-DP) to 0% (with DP). This
+                                  indicates that integration of DP offers a robust mechanism for protecting patient privacy. Additionally, the
+                                  usage of Cauchy noise in DP provides the best protection out of all noise categories. For future work, we will
+                                  explore more advanced privacy mechanisms to enhance the privacy guarantees of SplitFed systems. We will
+                                  also perform longitudinal data analysis and evaluation of the long-term impact of SplitFed on patient outcomes
+                                  and healthcare delivery. In addition, we will also investigate the time and space complexity of the proposed
+
+
+Scientific Reports |   (2025) 15:43625                   | https://doi.org/10.1038/s41598-025-27472-1                                                8
+www.nature.com/scientificreports/
+
+
+                                  framework in practical deployment environments. Finally, we will also perform a comprehensive benchmark
+                                  of the benchmark downstream performance metrics for the proposed framework, targeting multiple healthcare
+                                  datasets in various applications like cancer diagnosis and neurological disorder identification.
+
+                                  Data availability
+                                  The brain tumor MRI dataset used in this study is publicly available on Kaggle at ​h​t​t​p​s​:​​/​/​w​w​w​.k​​ ​a​g​g​l​e​​.​c​o​m​/​d​​a​t​a​s​
+                                  e​​t​s​/​m​a​s​​o​u​d​n​ic​ ​​k​p​a​r​v​a​​r​/b
+                                                                                ​ ​r​a​i​n​-​t​u​m​or​ ​-​m​r​i​-​d​a​t​a​s​e​t.
+
+                                  Received: 21 July 2025; Accepted: 4 November 2025
+
+
+                                  References
+                                   1. Pfitzner, B., Steckhan, N. & Arnrich, B. Federated learning in a medical context: a systematic literature review. ACM Transa.
+                                      Internet Technol. (TOIT) 21, 1–31 (2021).
+                                   2. McMahan, B., Moore, E., Ramage, D., Hampson, S. & y Arcas, B. A. Communication-efficient learning of deep networks from
+                                      decentralized data. In Artificial Intelligence and Statistics, 1273–1282 (PMLR, 2017).
+                                   3. Gupta, K., Saxena, D., Gupta, R., Kumar, J. & Singh, A. K. Fedmup: Federated learning driven malicious user prediction model for
+                                      secure data distribution in cloud environments. Appl. Soft Comput. 157, 111519 (2024).
+                                   4. Moshawrab, M., Adda, M., Bouzouane, A., Ibrahim, H. & Raad, A. Reviewing federated learning aggregation algorithms; strategies,
+                                      contributions, limitations and future perspectives. Electronics 12, 2287 (2023).
+                                   5. Otoum, S., Guizani, N. & Mouftah, H. On the feasibility of split learning, transfer learning and federated learning for preserving
+                                      security in its systems. IEEE Transa. Intell. Transp. Syst. 24, 7462–7470 (2022).
+                                   6. Wan, W. et al. Misa: Unveiling the vulnerabilities in split federated learning. In ICASSP 2024-2024 IEEE International Conference
+                                      on Acoustics, Speech and Signal Processing (ICASSP), 6435–6439 (IEEE, 2024).
+                                   7. Rajesh, L. T., Das, T., Shukla, R. M. & Sengupta, S. Give and take: Federated transfer learning for industrial iot network intrusion
+                                      detection. In 2023 IEEE 22nd International Conference on Trust, Security and Privacy in Computing and Communications
+                                      (TrustCom), 2365–2371 (IEEE, 2023).
+                                   8. Gupta, K., Saxena, D., Gupta, R. & Singh, A. K. Maids: malicious agent identification-based data security model for cloud
+                                      environments. Cluster Computing 27, 6167–6184 (2024).
+                                   9. Singh, A. K., Chhabra, S., Gupta, R. & Saxena, D. A reliable client detection system during load balancing for multi-tenant cloud
+                                      environment. SN Comput. Sci. 4, 86 (2022).
+                                  10. Gupta, R., Saxena, D., Gupta, I., Makkar, A. & Singh, A. K. Quantum machine learning driven malicious user prediction for cloud
+                                      network communications. IEEE Networking Lett. 4, 174–178 (2022).
+                                  11. Saxena, D., Gupta, R., Singh, A. K. & Vasilakos, A. V. Emerging vm threat prediction and dynamic workload estimation for secure
+                                      resource management in industrial clouds. IEEE Transactions on Automation Science and Engineering (2023).
+                                  12. Mammen, P. M. Federated learning: Opportunities and challenges. arXiv preprint arXiv:2101.05428 (2021).
+                                  13. Liu, J., Lyu, X., Cui, Q. & Tao, X. Similarity-based label inference attack against training and inference of split learning. IEEE
+                                      Transa. Inform. Forensics Security 19, 2881–2895 (2024).
+                                  14. Fu, C. et al. Label inference attacks against vertical federated learning. In 31st USENIX security symposium (USENIX Security 22),
+                                      1397–1414 (2022).
+                                  15. Erdoğan, E., Küpçü, A. & Çiçek, A. E. Unsplit: Data-oblivious model inversion, model stealing, and label inference attacks against
+                                      split learning. In Proceedings of the 21st Workshop on Privacy in the Electronic Society, 115–124 (2022).
+                                  16. Singh, S., Rathore, S., Alfarraj, O., Tolba, A. & Yoon, B. A framework for privacy-preservation of iot healthcare data using federated
+                                      learning and blockchain technology. Future Generation Comput. Syst. 129, 380–388 (2022).
+                                  17. Akter, M., Moustafa, N., Lynar, T. & Razzak, I. Edge intelligence: Federated learning-based privacy protection framework for smart
+                                      healthcare systems. IEEE J. Biomed. Health Inform. 26, 5805–5816 (2022).
+                                  18. Hakak, S., Ray, S., Khan, W. Z. & Scheme, E. A framework for edge-assisted healthcare data analytics using federated learning. In
+                                      2020 IEEE International Conference on Big Data (Big Data), 3423–3427 (IEEE, 2020).
+                                  19. Poirot, M. G. et al. Split learning for collaborative deep learning in healthcare. arXiv preprint arXiv:1912.12115 (2019).
+                                  20. Adnan, M., Kalra, S., Cresswell, J. C., Taylor, G. W. & Tizhoosh, H. R. Federated learning and differential privacy for medical image
+                                      analysis. Scientific reports 12, 1953 (2022).
+                                  21. Yan, Z., Wicaksana, J., Wang, Z., Yang, X. & Cheng, K.-T. Variation-aware federated learning with multi-source decentralized
+                                      medical image data. IEEE J. Biomed. Health Inform. 25, 2615–2628 (2020).
+                                  22. Rauniyar, A. et al. Federated learning for medical applications: A taxonomy, current trends, challenges, and future research
+                                      directions. IEEE Internet of Things J. 11, 7374–7398. https://doi.org/10.1109/JIOT.2023.3329061 (2024).
+                                  23. Yin, X., Zhu, Y. & Hu, J. A comprehensive survey of privacy-preserving federated learning: A taxonomy, review, and future
+                                      directions. ACM Computing Surveys (CSUR) 54, 1–36 (2021).
+                                  24. Darzi, E., Dubost, F., Sijtsema, N. M. & van Ooijen, P. M. Exploring adversarial attacks in federated learning for medical imaging.
+                                      IEEE Transactions on Industrial Informatics (2024).
+                                  25. Gupta, O. & Raskar, R. Distributed learning of deep neural network over multiple agents. J. Network Comput. Appli. 116, 1–8
+                                      (2018).
+                                  26. Vepakomma, P., Gupta, O., Swedish, T. & Raskar, R. Split learning for health: Distributed deep learning without sharing raw patient
+                                      data. arXiv preprint arXiv:1812.00564 (2018).
+                                  27. Thapa, C., Arachchige, P. C. M., Camtepe, S. & Sun, L. Splitfed: When federated learning meets split learning. Proceed. AAAI Conf.
+                                      Artificial Intell. 36, 8485–8493 (2022).
+                                  28. Liu, J. & Lyu, X. Distance-based online label inference attacks against split learning. In ICASSP 2023-2023 IEEE International
+                                      Conference on Acoustics, Speech and Signal Processing (ICASSP), 1–5 (IEEE, 2023).
+                                  29. Choudhury, O. et al. Differential privacy-enabled federated learning for sensitive health data. arXiv preprint arXiv:1910.02578
+                                      (2019).
+                                  30. Wei, K. et al. Federated learning with differential privacy: Algorithms and performance analysis. IEEE Transa. Inform. Forensics
+                                      Security 15, 3454–3469 (2020).
+                                  31. Brain Tumor MRI Dataset − − − kaggle.com. ​h​t​t​p​s​:​/​/​w​w​w​.​k​a​g​g​l​e​.​c​o​m​/​d​a​t​a​s​e​t​s​/​m​a​s​o​u​d​n​i​c​k​p​a​r​v​a​r​/​b​r​a​i​n​-​t​u​m​o​r​-​m​r​i​-​d​a​t​a​s​e​t.
+                                      [Accessed 25-06-2025].
+                                  32. Cheng, J. Brain tumor dataset. FigShare (2015).
+                                  33. Kadam, A., Bhuvaji, S. & Deshpande, S. Brain tumor classification using deep learning algorithms. Int. J. Res. Appl. Sci. Eng.
+                                      Technol. 9, 417–426 (2021).
+                                  34. Hamada, A. Br35h : Brain tumor detection 2020, https://doi.org/10.21227/tbkk-q937 (2025).
+                                  35. Mlotshwa, T., van Deventer, H. & Bosman, A. S. Cauchy loss function: Robustness under gaussian and cauchy noise. In Southern
+                                      African Conference for Artificial Intelligence Research, 123–138 (Springer, 2022).
+
+
+Scientific Reports |   (2025) 15:43625                             | https://doi.org/10.1038/s41598-025-27472-1                                                                                                               9
+www.nature.com/scientificreports/
+
+
+                                  36. Nikolov, A. & Tang, H. General gaussian noise mechanisms and their optimality for unbiased mean estimation (2023).
+                                      arXiv:2301.13850.
+                                  37. Farah, G. N. & Lindner, B. Exponentially distributed noise–its correlation function and its effect on nonlinear dynamics. J. Phys.
+                                      Math. Theoretical 54, 035003. https://doi.org/10.1088/1751-8121/abd2fd (2020).
+
+                                  Author contributions
+                                  R.M.S conceived the research plan and the experiment, M.Y.O conducted the experiments, and T.D. wrote the
+                                  final version of the manuscript. All authors reviewed the manuscript.
+
+                                  Funding
+                                  No funding was received for conducting this study.
+
+                                  Declarations
+
+                                  Competing interests
+                                  The authors declare no competing interests.
+
+                                  Additional information
+                                  Correspondence and requests for materials should be addressed to R.M.S.
+                                  Reprints and permissions information is available at www.nature.com/reprints.
+                                  Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and
+                                  institutional affiliations.
+                                  Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which
+                                  permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give
+                                  appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and
+                                  indicate if changes were made. The images or other third party material in this article are included in the article’s
+                                  Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included
+                                  in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or
+                                  exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy
+                                  of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+
+                                  © The Author(s) 2025
+
+
+
+
+Scientific Reports |   (2025) 15:43625                   | https://doi.org/10.1038/s41598-025-27472-1                                                               10

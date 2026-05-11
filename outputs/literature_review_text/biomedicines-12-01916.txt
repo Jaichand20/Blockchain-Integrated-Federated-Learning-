@@ -1,0 +1,1935 @@
+             biomedicines
+Article
+Decentralized and Secure Collaborative Framework for
+Personalized Diabetes Prediction
+Md Rakibul Hasan                  , Qingrui Li, Utsha Saha         and Juan Li *
+
+
+                                           Department of Computer Science, North Dakota State University, Fargo, ND 58105, USA;
+                                           mdrakibul.hasan.3@ndsu.edu (M.R.H.); qingrui.li@ndsu.edu (Q.L.); utsha.saha@ndsu.edu (U.S.)
+                                           * Correspondence: j.li@ndsu.edu; Tel.: +1-701-231-9662
+
+
+                                           Abstract: Diabetes is a global epidemic with severe consequences for individuals and healthcare
+                                           systems. While early and personalized prediction can significantly improve outcomes, traditional
+                                           centralized prediction models suffer from privacy risks and limited data diversity. This paper
+                                           introduces a novel framework that integrates blockchain and federated learning to address these
+                                           challenges. Blockchain provides a secure, decentralized foundation for data management, access
+                                           control, and auditability. Federated learning enables model training on distributed datasets without
+                                           compromising patient privacy. This collaborative approach facilitates the development of more
+                                           robust and personalized diabetes prediction models, leveraging the combined data resources of
+                                           multiple healthcare institutions. We have performed extensive evaluation experiments and security
+                                           analyses. The results demonstrate good performance while significantly enhancing privacy and
+                                           security compared to centralized approaches. Our framework offers a promising solution for the
+                                           ethical and effective use of healthcare data in diabetes prediction.
+
+                                           Keywords: diabetes prediction; blockchain; federated learning; machine learning; personalized
+                                           healthcare
+
+
+
+
+                                           1. Introduction
+Citation: Hasan, M.R.; Li, Q.; Saha, U.;         Diabetes mellitus is a chronic disease reaching epidemic proportions worldwide. The
+Li, J. Decentralized and Secure            International Diabetes Federation estimates that over 530 million adults currently live with
+Collaborative Framework for                diabetes, a figure projected to rise dramatically in the coming decades [1]. Uncontrolled
+Personalized Diabetes Prediction.          diabetes significantly increases the risk of blindness, kidney failure, heart disease, stroke,
+Biomedicines 2024, 12, 1916.
+                                           and lower limb amputation, placing a tremendous burden on individuals, families, and
+https://doi.org/10.3390/
+                                           healthcare systems [2].
+biomedicines12081916
+                                                 Early detection and intervention are crucial in mitigating the devastating complications
+Academic Editor: Manfredi Tesauro          of diabetes [3]. Personalized prediction models have the potential to identify individuals at
+                                           high risk even before the onset of symptoms. This allows for proactive lifestyle modifica-
+Received: 27 July 2024
+                                           tions, targeted monitoring, and tailored treatment plans, ultimately leading to improved
+Revised: 17 August 2024
+                                           health outcomes and reduced healthcare costs [4].
+Accepted: 20 August 2024
+Published: 21 August 2024
+                                                 Traditional approaches to diabetes prediction often rely on centralized data reposi-
+                                           tories where vast amounts of patient information are aggregated [5]. While offering the
+                                           potential for large-scale analysis, these models pose significant challenges. Centralizing
+                                           sensitive patient data, including medical history, lab results, and lifestyle factors, creates a
+Copyright: © 2024 by the authors.          single point of vulnerability [6]. Data breaches or unauthorized access can have devastating
+Licensee MDPI, Basel, Switzerland.         consequences for individuals, leading to potential discrimination, insurance issues, and
+This article is an open access article     the misuse of personal health information [7]. The movement of data across networks and
+distributed under the terms and            its storage in centralized databases further increases these risks [8]. Furthermore, central-
+conditions of the Creative Commons         ized models often rely on datasets sourced from specific hospitals, healthcare systems, or
+Attribution (CC BY) license (https://      geographical regions. This can introduce biases that limit a model’s generalizability [9].
+creativecommons.org/licenses/by/
+4.0/).
+
+
+
+
+Biomedicines 2024, 12, 1916. https://doi.org/10.3390/biomedicines12081916                              https://www.mdpi.com/journal/biomedicines
+Biomedicines 2024, 12, 1916                                                                                              2 of 20
+
+
+
+                              Variations in demographics, environmental factors, and healthcare practices across differ-
+                              ent populations may not be adequately represented. Consequently, these models might
+                              underperform when applied to individuals or groups outside the original dataset’s scope.
+                                    These limitations raise ethical concerns about patient privacy and highlight the po-
+                              tential for inaccurate or inequitable predictions generated by centralized approaches. The
+                              risks of data breaches and the inherent biases within centralized datasets demand a more
+                              secure and inclusive approach to diabetes prediction. Moreover, the sensitive nature of
+                              healthcare data necessitates strict adherence to privacy regulations such as HIPAA [10] and
+                              GDPR [11]. Navigating the complex landscape of data sharing and analysis while ensuring
+                              compliance with these regulations presents a significant challenge.
+                                    Machine learning offers a powerful toolkit for diabetes prediction [12], with classic
+                              algorithms such as support vector machines (SVM) [13] and random forests [14] widely
+                              used due to their interpretability and ability to handle mixed data types. More recently,
+                              deep learning with neural networks [15] has gained traction, particularly for analyzing
+                              large, complex datasets and potentially extracting meaningful patterns from raw health
+                              data. Some studies aim to tailor predictions to specific risk factors. For instance, research
+                              might focus on the role of genetic markers [16], lifestyle factors, or specific demographic
+                              groups for individualized risk assessment.
+                                    Research on the use of blockchain in healthcare has rapidly expanded in recent years,
+                              demonstrating the technology’s potential to transform various aspects of the healthcare
+                              landscape. A key area of focus is the secure storage of electronic health records (EHRs).
+                              Blockchain’s decentralization offers resilience against data breaches, while its immutability
+                              creates a verifiable audit trail of medical data, crucial for ensuring integrity [17]. Blockchain-
+                              powered EHRs can empower patients with greater control over their data, allowing them
+                              to grant granular access permissions to different healthcare providers, facilitating seamless
+                              interoperability while protecting their privacy [18].
+                                    Moreover, blockchain enables patients to selectively share their health information,
+                              supporting secure medical research and personalized care [19]. Smart contracts on the
+                              blockchain streamline complex healthcare processes by automating data-sharing agree-
+                              ments, payments, and various workflows [20]. Additionally, blockchain’s strengths in
+                              tracking provenance are invaluable for ensuring the authenticity and quality control of
+                              pharmaceuticals and medical devices, vital for combating counterfeiting and supply chain
+                              inefficiencies [21].
+                                    Despite these benefits, research also highlights challenges that need to be addressed
+                              for widespread blockchain adoption in healthcare. Scalability issues arise due to the need
+                              to efficiently store and process large volumes of healthcare data [22]. While blockchain
+                              offers enhanced security, healthcare data are subject to stringent privacy regulations like
+                              HIPAA. Balancing the need for transparency and auditability on a public blockchain with
+                              the requirement to protect patient confidentiality poses a significant challenge [23]. Privacy-
+                              preserving techniques and encryption are being explored to address this issue.
+                                    To address the limitations of existing diabetes prediction models and bridge the gap
+                              between data privacy, regulatory compliance, and collaborative model development, this
+                              paper introduces a novel framework that synergistically integrates blockchain and federated
+                              learning. While previous studies have explored the individual applications of blockchain
+                              or federated learning in healthcare, our approach distinguishes itself by combining these
+                              technologies in a cohesive manner to create a decentralized, secure, and privacy-preserving
+                              environment for personalized diabetes prediction.
+                                    Furthermore, recognizing the scalability challenges that can arise in federated learning
+                              with large-scale networks and massive datasets, our framework employs a decentralized
+                              peer-to-peer (P2P) aggregation strategy to mitigate potential bottlenecks and enhance
+                              efficiency.
+                              •    Blockchain as the foundation: Blockchain technology provides a decentralized, im-
+                                   mutable, and transparent ledger for secure data management and access control.
+                                   Patient data can be registered on the blockchain, establishing ownership and en-
+Biomedicines 2024, 12, 1916                                                                                              3 of 20
+
+
+
+                                   abling fine-grained permissions for how the data can be used. Smart contracts on the
+                                   blockchain automate data-sharing agreements, ensuring compliance and facilitating
+                                   auditable transactions between healthcare institutions.
+                              •    Federated learning for privacy preservation: Federated learning allows machine
+                                   learning models to be trained on distributed datasets without requiring the movement
+                                   of sensitive patient data. Instead of sending data to a central server, local models
+                                   are trained on each institution’s dataset. Only model updates, such as gradients or
+                                   parameters, are exchanged, significantly reducing privacy risks.
+                              •    Blockchain securing federated learning: Blockchain further strengthens federated
+                                   learning by addressing potential vulnerabilities. It provides a secure channel for model
+                                   updates, preventing tampering or interception. Additionally, blockchain enables the
+                                   verification of participating institutions and a transparent audit trail for model training,
+                                   ensuring trust and accountability within the collaborative network.
+                                    This collaborative approach, built on the twin pillars of blockchain and federated learn-
+                              ing, enables more robust and personalized prediction models empowered by the combined
+                              data resources of multiple healthcare institutions. By preserving privacy and allowing
+                              for diverse data sources, the framework aims to overcome the bias and generalization
+                              issues inherent in traditional centralized models. Furthermore, our work contributes to
+                              the growing body of research exploring the intersection of blockchain, federated learning,
+                              and decentralized technologies, with potential implications for areas such as secure data
+                              sharing in edge computing and trust management in IoT environments.
+
+                              2. Materials and Methods
+                              2.1. System Overview
+                                    As shown in Figure 1, our proposed framework establishes a decentralized, privacy-
+                              preserving environment for diabetes prediction using federated learning and blockchain
+                              technologies. Key components include patients who generate health data, healthcare
+                              providers who store and contribute data as nodes on the blockchain network, and the
+                              federated learning model itself. A secure blockchain network, utilizing a consensus mech-
+                              anism like Proof-of-Stake [24], manages data transactions and ensures integrity. Smart
+                              contracts on the blockchain enforce data access permissions, automate model exchange,
+                              and potentially manage incentives for participation.
+                                    Sensitive patient data remains securely stored within each healthcare provider’s
+                              local repository. The federated learning model is initialized either on a central server or
+                              collaboratively by participants. Local training occurs at each healthcare provider, using only
+                              their own data. Encrypted model updates are shared with the blockchain network for secure
+                              aggregation, creating an improved global model. The updated model is then distributed
+                              for further local refinement. This iterative process emphasizes privacy throughout.
+                                    The blockchain provides several security features. It facilitates patient-controlled
+                              consent management, preventing unauthorized data use. Smart contracts streamline
+                              access verification based on these consents. Additionally, the blockchain authenticates
+                              healthcare providers to prevent malicious participation. Its immutable ledger ensures
+                              the auditability of all model exchanges and aggregations, aiding in anomaly detection.
+                              Secure communication through the blockchain prevents data leakage during the federated
+                              learning process.
+                                    To address the critical challenge of integrating our framework with diverse Electronic
+                              Health Record (EHR) systems, we are leveraging our prior experience in utilizing ontologies
+                              and knowledge graphs to achieve interoperability in healthcare data management [25–28].
+                              By mapping disparate data formats and terminologies onto a standardized schema, we
+                              aim to facilitate seamless data exchange and ensure consistent interpretation of healthcare
+                              information across different institutions and systems. This approach will be crucial for
+                              realizing the full potential of our collaborative framework in real-world healthcare settings.
+ Biomedicines2024,
+Biomedicines  2024,12,
+                    12,1916
+                        x FOR PEER REVIEW                                                                                                           44 of
+                                                                                                                                                       of 20
+                                                                                                                                                           21
+
+
+
+
+                                                          Local data                                       Local data
+
+                                                            Local model                                     Local model
+
+                                                          global model                   local model               global model
+                                     local model
+                                                          downloading                     uploading                downloading
+                                      uploading
+                                                                   verified block                                      verified block
+
+
+
+                                             Smart Contracts                         Blockchain
+                                       Create transactions                            Network
+                                            Insert to blockchain
+                                                                         Block                 Block                      Block
+                                    transactions
+                                                                       Header                 Header                      Header
+                                                                   Previous Block         Previous Block            Previous Block
+                                                                    Timestamp              Timestamp                    Timestamp
+                                                                       Nonce                 Nonce                        Nonce
+                                       Global model
+                                                                    Merkel Root            Merkel Root                  Merkel Root
+
+
+
+
+                                                    Local data                                              Local data
+
+                                                       Local model             patient                        Local model
+
+
+                                   Figure1.1.System
+                                  Figure      Systemframework.
+                                                     framework.
+
+                                  2.2. Privacy
+                                         SensitivePreservation
+                                                      patient data remains securely stored within each healthcare provider′s local
+                                   repository.    The federated
+                                        The foundation               learning
+                                                               of privacy         model is initialized
+                                                                              preservation      lies in theither      on a central
+                                                                                                               federated       learning server   or collab-
+                                                                                                                                             model    itself.
+                                   oratively
+                                  Patient   databynever
+                                                     participants.
+                                                           leaves the Local    trainingprovider’s
+                                                                         healthcare        occurs at local
+                                                                                                        each repository.
+                                                                                                                healthcare Instead,
+                                                                                                                                 provider,   theusing   only
+                                                                                                                                                  machine
+                                   their own
+                                  learning       data. “travels"
+                                               model    Encrypted   tomodel
+                                                                        the data updates    are shared
+                                                                                    for training.    Eachwith     the blockchain
+                                                                                                            healthcare        providernetwork
+                                                                                                                                            trains afor   se-
+                                                                                                                                                       local
+                                   cure aggregation,
+                                  copy   of the model creating
+                                                            using theiran improved
+                                                                            own dataset. global
+                                                                                              Thismodel.    The updated
+                                                                                                     drastically    reducesmodel  the riskis then   distrib-
+                                                                                                                                              of sensitive
+                                  data
+                                   utedbreaches
+                                         for further or local
+                                                         unauthorized
+                                                                refinement. exposure     compared
+                                                                                This iterative         to centralized
+                                                                                                   process   emphasizes     training.
+                                                                                                                                privacy throughout.
+                                        While    federated learning
+                                         The blockchain         providesprovides
+                                                                             several inherent
+                                                                                        securityprivacy,
+                                                                                                    features. additional      encryption
+                                                                                                                 It facilitates                safeguards
+                                                                                                                                      patient-controlled
+                                  are crucial.
+                                   consent       Sensitive model
+                                               management,             updatesunauthorized
+                                                                  preventing      (gradients, weights)      exchanged
+                                                                                                     data use.               during the
+                                                                                                                  Smart contracts             aggregation
+                                                                                                                                          streamline      ac-
+                                  process    are encrypted
+                                   cess verification      basedbefore      transmission.
+                                                                    on these      consents. Employ        strongthe
+                                                                                                Additionally,       encryption
+                                                                                                                          blockchain   techniques      (e.g.,
+                                                                                                                                            authenticates
+                                  homomorphic         encryption
+                                   healthcare providers               [29], secure
+                                                               to prevent     maliciousmulti-party     computation
+                                                                                            participation.                 [30]) toledger
+                                                                                                               Its immutable           guarantee
+                                                                                                                                               ensuresconfi-
+                                                                                                                                                         the
+                                  dentiality
+                                   auditability while   allowing
+                                                   of all           computations
+                                                          model exchanges          and on   the encrypted
+                                                                                        aggregations,          data.
+                                                                                                          aiding     inHomomorphic
+                                                                                                                         anomaly detection.    encryption
+                                                                                                                                                     Secure
+                                  allows    computations
+                                   communication        through to be
+                                                                    theperformed
+                                                                         blockchaindirectly
+                                                                                         preventsondataencrypted
+                                                                                                           leakage dataduring  without       the need
+                                                                                                                                   the federated         for
+                                                                                                                                                      learn-
+                                  decryption.
+                                   ing process.   In  our  framework,      homomorphic         encryption    can   be   used     to securely    aggregate
+                                  modelTo  updates
+                                              addressfrom     different
+                                                        the critical      participants
+                                                                       challenge            without revealing
+                                                                                     of integrating    our frameworkthe individual
+                                                                                                                              with diverseupdates.      This
+                                                                                                                                                 Electronic
+                                  ensures    that sensitive
+                                   Health Record       (EHR)model       information
+                                                                 systems,                remains confidential
+                                                                             we are leveraging                       even during
+                                                                                                     our prior experience               the aggregation
+                                                                                                                                     in utilizing   ontolo-
+                                  process.
+                                   gies andSecure      multi-party
+                                                knowledge       graphs computation
+                                                                          to achieve (MPC)        enables multiple
+                                                                                          interoperability                parties to
+                                                                                                                in healthcare           jointly
+                                                                                                                                      data        compute
+                                                                                                                                             management
+                                  a[25–28].
+                                    functionBy  over   their  inputs   while   keeping     those   inputs  private.
+                                                    mapping disparate data formats and terminologies onto a standardizedIn  our    framework,       MPC is
+                                  used  to  perform     secure    computations      on   encrypted    model     updates,
+                                   schema, we aim to facilitate seamless data exchange and ensure consistent interpretation  ensuring      that  no  single
+                                  party  has   access   to  the  raw   data   or the  intermediate      results   of  the  computation.
+                                   of healthcare information across different institutions and systems. This approach will be
+                                        Beyond
+                                   crucial          these technical
+                                              for realizing             safeguards,
+                                                                 the full    potentialour  of framework      is designed
+                                                                                               our collaborative                to align in
+                                                                                                                         framework         with    the core
+                                                                                                                                                real-world
+                                  principles     of  data
+                                   healthcare settings.    protection     regulations      such   as  HIPAA      and    GDPR.       Patient-controlled
+                                  consent management, where individuals explicitly grant permission for their data to be
+                                  used,   is a cornerstone
+                                   2.2. Privacy   Preservation   of our approach. The blockchain’s immutable ledger ensures that
+                                  these consents are recorded transparently and cannot be altered without authorization,
+                                         The foundation of privacy preservation lies in the federated learning model itself.
+                                  thus empowering patients and fostering trust. Furthermore, we are actively exploring the
+                                   Patient data never leaves the healthcare provider′s local repository. Instead, the machine
+                                  integration of data anonymization techniques to further enhance privacy. By removing or
+                                   learning model "travels" to the data for training. Each healthcare provider trains a local
+Biomedicines 2024, 12, 1916                                                                                            5 of 20
+
+
+
+                              modifying personally identifiable information, we can minimize the risk of re-identification
+                              while still preserving the utility of the data for model training and analysis.
+                                   The blockchain records granular, patient-generated consents as immutable transac-
+                              tions. Smart contracts automatically enforce these consents before granting access to data
+                              for model training, research, or other purposes. This puts patients in control and streamlines
+                              the consent management process.
+                                   Every model exchange, aggregation, and data access request creates a permanent
+                              record on the blockchain. This immutable ledger provides a powerful tool for auditing in
+                              cases of anomalies or suspected misuse. Additionally, the audit trail can boost transparency
+                              and trust in the collaborative system.
+
+                              2.3. Secure Collaboration
+                                    Our framework leverages smart contracts on the blockchain to enable secure and
+                              efficient collaboration among patients, healthcare providers, and researchers.
+
+                              2.3.1. Automating Security and Trust
+                                    Smart contracts are pivotal in automating and enforcing collaboration agreements
+                              among patients, healthcare providers, and researchers. These contracts codify essential
+                              terms such as the purpose of data use, duration, compensation, and validation criteria
+                              for model updates. By embedding these terms into immutable code, smart contracts
+                              ensure adherence to agreed-upon rules, thereby enhancing trust and compliance within the
+                              network.
+                                    A critical aspect of our smart contracts is the detailed access control mechanism they
+                              provide. This system defines who can access patient data, under what conditions, and for
+                              what specific purposes. By clearly outlining the roles of data producers (such as healthcare
+                              providers) and data consumers (such as researchers or other medical professionals), our
+                              framework ensures that only authorized parties can access sensitive health information.
+                              This role-based access control is crucial for maintaining patient privacy and data security.
+                                    Moreover, smart contracts play a crucial role in automating compliance with regulatory
+                              requirements. Data-sharing agreements, which outline the terms and conditions under
+                              which patient data can be accessed and used, can be encoded directly into smart contracts.
+                              This ensures that any data access or sharing activity is automatically executed in accordance
+                              with the predefined rules and regulations, minimizing the risk of non-compliance. Similarly,
+                              access control policies can be enforced through smart contracts, granting or revoking access
+                              permissions based on predefined criteria and regulatory requirements. This automation not
+                              only streamlines the compliance process but also enhances transparency and auditability,
+                              as all data access activities are recorded on the blockchain.
+                                    The authentication of participants within the network is securely managed through
+                              the Ethereum blockchain’s public-key infrastructure. This setup allows for the reliable
+                              verification of user identities by matching a participant’s public key with a pre-approved list
+                              of keys stored on the blockchain. Following authentication, the smart contracts handle the
+                              authorization process, determining the access level of each participant based on their role
+                              and the permissions granted to them. This two-step process ensures that sensitive health
+                              data are accessed only by verified and authorized entities, thereby preventing unauthorized
+                              access and potential data breaches.
+                                    To maintain active and continuous participation, our framework employs blockchain-
+                              based incentives. By rewarding healthcare providers for their contributions to data sharing
+                              and model training, we promote a collaborative spirit. Smart contracts facilitate the trans-
+                              parent and fair distribution of these incentives, ensuring that every contributor is recognized
+                              and compensated for their efforts.
+                                    We have designed and implemented a suite of smart contracts to manage various
+                              aspects of the system. Here we list some important contracts:
+Biomedicines 2024, 12, 1916                                                                                          6 of 20
+
+
+
+                                    The ModelUpdate smart contract plays a central role in orchestrating the secure and
+                              efficient aggregation of model updates from participating healthcare providers in our
+                              federated learning framework. Its core responsibilities include:
+                              •   Submission of Model Updates: Healthcare providers, acting as federated learning
+                                  clients, submit their locally trained model updates (e.g., gradients, weights) to the
+                                  ModelUpdate contract. These updates are encrypted to ensure data privacy during
+                                  transmission and storage on the blockchain.
+                              •   Authenticity Verification: The contract verifies the authenticity of each submitted
+                                  update using digital signatures. Each participating healthcare provider has a unique
+                                  cryptographic key pair, and the update is signed using their private key. The contract
+                                  then uses the provider’s public key to verify the signature, ensuring that the update
+                                  originated from an authorized participant.
+                              •   Validation and Integrity Checks: Before accepting an update, the contract performs
+                                  various validation and integrity checks to ensure the quality and trustworthiness of
+                                  the submitted model. These checks may include:
+                                  (1)     Data Validation: Verifying that the update adheres to the expected data format
+                                          and structure.
+                                  (2)     Model Performance Metrics: Checking if the update meets certain performance
+                                          criteria or thresholds to prevent the inclusion of potentially harmful or inaccu-
+                                          rate models.
+                                  (3)     Dataset Verification: Ensuring that the update was trained on an authorized
+                                          and relevant dataset, preventing the inclusion of models trained on biased or
+                                          irrelevant data.
+                              •   Secure Aggregation: Once the updates are validated, the contract employs secure
+                                  aggregation mechanisms to combine them into a new global model. This aggregation
+                                  process may utilize techniques such as:
+                                  (1)     Federated Averaging: A simple and widely used approach that averages the
+                                          model updates from different participants, weighted by the size of their local
+                                          datasets.
+                                  (2)     Secure Multi-Party Computation (MPC): Enables the computation of the aggre-
+                                          gated model without revealing the individual updates, ensuring data privacy.
+                                  (3)     Homomorphic Encryption: Allows computations to be performed directly on
+                                          encrypted data, further enhancing privacy during aggregation.
+                              •   Consensus Mechanisms: The contract leverages the underlying blockchain’s consensus
+                                  mechanism (e.g., Proof-of-Stake) to ensure agreement among network participants
+                                  on the final aggregated model. This prevents malicious actors from manipulating the
+                                  model or introducing biased updates.
+                              •   Model Distribution: After successful aggregation, the updated global model is securely
+                                  distributed back to the participating healthcare providers, enabling them to continue
+                                  local training and further refine the model in subsequent iterations.
+                                   Data Access Control: The DataAccessControl contract manages patient consent and
+                              data access permissions. It enforces fine-grained access control based on patient preferences
+                              and regulatory requirements, ensuring that data are used only for authorized purposes.
+                                   Incentive contract: The Incentive contract handles the distribution of rewards to
+                              healthcare providers for their contributions to data sharing and model training. It uses
+                              transparent and auditable logic to calculate and distribute incentives fairly, promoting
+                              active participation in the network.
+                                   These smart contracts are implemented using the Solidity programming language
+                              and deployed on the Ethereum blockchain. We have carefully designed the contract logic
+                              to be gas-efficient and secure, minimizing transaction costs and potential vulnerabilities.
+                              Detailed examples of smart contracts can be found in Section 3.3.2. Blockchain Smart
+                              Contract Evaluation with Use Cases.
+Biomedicines 2024, 12, 1916                                                                                            7 of 20
+
+
+
+                              2.3.2. Enhancing Security in Federated Learning
+                                   In addition to fostering collaboration, our framework emphasizes the security of the
+                              federated learning process, employing blockchain technology to protect data integrity and
+                              participant privacy.
+                              •    Model Authentication: Blockchain verifies the identities of healthcare providers par-
+                                   ticipating in federated learning, mitigating the risk of malicious actors or corrupted
+                                   model updates.
+                              •    Secure Parameter Aggregation: Smart contracts provide a safe channel for model
+                                   update exchange and aggregation. Advanced techniques like secure multi-party
+                                   computation or homomorphic encryption can be integrated into the smart contract
+                                   logic to ensure the confidentiality of updates during aggregation.
+                              •    Auditability and Quality Control: Storing model updates, metadata (e.g., hyperpa-
+                                   rameters, dataset origins), and aggregation outcomes on the blockchain creates an
+                                   immutable audit trail. This promotes transparency and facilitates the investigation
+                                   of anomalies. Smart contracts can enforce validation checks on model updates (for
+                                   accuracy, fairness, or adherence to agreed-upon datasets) before they are accepted into
+                                   the global model.
+
+                              2.3.3. Empowering Patients with Data Sovereignty
+                                   The framework seamlessly integrates patient-generated health data from wearables
+                              and personal devices. Blockchain technology empowers patients to directly contribute to
+                              research with granular control over data permissions. Smart contracts ensure that patient
+                              data are used solely in accordance with their preferences, driving personalized model
+                              development.
+
+                              2.4. Personalized Diabetes Prediction
+                                    In the development of our personalized diabetes prediction model, the choice of ma-
+                              chine learning techniques plays a pivotal role and is largely dictated by the characteristics
+                              of the data at hand. For instance, time series data such as continuous glucose monitoring
+                              (CGM) readings or sequential health records necessitate models like Recurrent Neural
+                              Networks (RNNs) [31] and Long Short-Term Memory Networks (LSTMs) [32], which are
+                              adept at capturing temporal patterns and long-range dependencies, respectively. These
+                              models are particularly useful for analyzing trends in glucose levels over time. For struc-
+                              tured data, which includes demographics, lab results, and medication logs presented in
+                              tabular form, models like Decision Trees [33] or Random Forests [34] are preferred for
+                              their interpretability and ability to handle diverse data types. Support Vector Machines
+                              (SVMs) [35] are another option, known for their efficacy in classification tasks and capability
+                              to manage high-dimensional spaces, making them suitable for complex datasets. When
+                              it comes to medical image analysis, such as identifying signs of diabetic retinopathy in
+                              retinal scans, Convolutional Neural Networks (CNNs) [36] are the go-to choice. These deep
+                              learning models are specifically designed for image processing, enabling them to extract
+                              intricate features that are indicative of diabetes-related complications.
+                                    The federated learning process underpins the personalization aspect of the model.
+                              Initially, a global model is either trained on a small, curated dataset that complies with pri-
+                              vacy regulations or is collaboratively initialized by participants sharing secure parameters.
+                              Subsequently, each healthcare provider enhances this global model with their local data,
+                              contributing only encrypted model updates back to the network, thereby safeguarding
+                              patient privacy.
+                                    The aggregation of these updates into a refined global model is managed through
+                              smart contracts, ensuring a secure and verifiable process. These contracts not only receive
+                              the encrypted updates but also oversee the execution of secure aggregation methods, like
+                              federated averaging, to integrate the updates into an improved model. This model is then
+                              redistributed to all participants for further local tuning, with the cycle of updates and
+Biomedicines 2024, 12, 1916                                                                                           8 of 20
+
+
+
+                              aggregation continuing until the model converges or reaches a predetermined number of
+                              iterations.
+                                   The strength of federated learning lies in its ability to learn from the vast and varied
+                              data across multiple healthcare providers, enhancing the robustness of the global model.
+                              This diversity enables the model to make more accurate predictions across different patient
+                              demographics, treatment regimens, and risk factors. Moreover, the analysis of aggregated
+                              model updates can uncover unique patient subgroups, offering insights into tailored
+                              treatment approaches and contributing to more personalized diabetes care in the future.
+
+                              2.5. Scalability Considerations
+                                    Blockchain networks, particularly public ones like Ethereum, face inherent scalability
+                              challenges due to their decentralized nature and consensus mechanisms. These challenges
+                              become especially critical in the context of healthcare applications, where the handling
+                              of large datasets and the need for frequent transactions are commonplace. Ethereum’s
+                              limitations, such as high gas fees and limited transaction throughput, can significantly
+                              impact the practicality and cost-effectiveness of any blockchain-based solution.
+                                    In our framework, we have taken a proactive approach to address these scalability
+                              concerns through careful design choices and targeted technical implementations. One key
+                              strategy involves leveraging the InterPlanetary File System (IPFS) for off-chain data storage.
+                              IPFS, a decentralized and peer-to-peer file storage system, allows for efficient and secure
+                              management of large datasets. In our implementation, we utilize IPFS to store sensitive
+                              patient data and computationally intensive model updates, thereby reducing the burden
+                              on the Ethereum blockchain. Only the corresponding hashes and essential metadata are
+                              recorded on-chain, significantly decreasing the on-chain data footprint and transaction
+                              volume, ultimately leading to improved scalability and reduced gas fees.
+                                    Furthermore, we have meticulously designed our smart contracts with a focus on gas
+                              efficiency and minimizing unnecessary computations. This optimization involves utilizing
+                              efficient data structures like mappings and arrays to streamline the storage and retrieval
+                              of information within the contract, thus reducing storage costs and enhancing execution
+                              speed. We have also employed optimized algorithms for critical functions such as data
+                              validation, access control, and model aggregation, aiming to minimize gas consumption
+                              during contract execution. Additionally, we have adopted a modular approach by breaking
+                              down complex operations into smaller, reusable functions. This enhances code readability
+                              and reduces the overall contract size, thereby lowering both deployment and execution
+                              costs.
+                                    Crucially, our federated learning process employs a decentralized, peer-to-peer (P2P)
+                              model aggregation strategy. This approach eliminates the reliance on a central server, which
+                              can become a bottleneck in traditional federated learning implementations. By enabling
+                              direct communication and aggregation of model updates among participating nodes, we
+                              distribute the computational and communication load, enhancing the overall scalability
+                              and fault tolerance of the system. This P2P approach also allows for parallel processing
+                              of model updates, further improving efficiency as the number of participants and data
+                              volume increase.
+                                    As will be further elaborated in the future work section, we are also committed to
+                              exploring additional scalability-enhancing mechanisms, such as batching, aggregation, and
+                              the adoption of alternative consensus mechanisms, to ensure our framework’s continued
+                              adaptability and effectiveness in the face of evolving blockchain technologies and healthcare
+                              data demands.
+
+                              3. Results
+                                   Our study leverages a publicly available diabetes prediction dataset, which we deploy
+                              on the Ethereum blockchain [37], to simulate realistic scenarios of data sharing and pre-
+                              diction in a decentralized healthcare context. This approach allows us to not only explore
+                              the practical applications of blockchain technology in managing sensitive health data but
+Biomedicines 2024, 12, 1916                                                                                            9 of 20
+
+
+
+                              also rigorously evaluate the performance, privacy, and security aspects of our proposed
+                              framework.
+
+                              3.1. Experimental Setup
+                              3.1.1. Blockchain Network
+                              •    Platform: We utilized the Ethereum blockchain as the foundation for our decentralized
+                                   network due to its mature ecosystem, extensive developer tools, and support for smart
+                                   contracts.
+                              •    Nodes: We simulated a network of five participating nodes, each representing a
+                                   healthcare provider or institution, to emulate a collaborative environment for data
+                                   sharing and model training.
+                              •    Smart Contracts: We developed and deployed a suite of smart contracts on the
+                                   Ethereum blockchain using the Solidity programming language. These contracts
+                                   handle key functionalities such as user registration, authentication, data access control,
+                                   model update management, and incentive mechanisms.
+                              •    Development Environment: The smart contracts were developed and tested using
+                                   the Remix Integrated Development Environment (IDE) [38], which provides a user-
+                                   friendly interface for interacting with and deploying smart contracts on the Ethereum
+                                   network.
+
+                              3.1.2. Dataset
+                              •   Source: We employed the publicly available diabetes prediction dataset [39], which
+                                  comprises medical and demographic data from patients along with their diabetes
+                                  status (positive or negative).
+                              •   Data Partitioning: To simulate a distributed data scenario, we partitioned the dataset
+                                  into five distinct chunks, each assigned to a different node on the blockchain network.
+                                  This emulates the real-world situation where healthcare providers hold their own
+                                  portions of patient data.
+                              •   Data Preprocessing: Prior to model training, we performed comprehensive data
+                                  preprocessing steps to ensure data quality and consistency:
+                                  (1)     Missing Value Handling: Missing values were addressed using imputation
+                                          techniques [40] (e.g., mean/median replacement) or deletion based on the
+                                          extent and distribution of missingness.
+                                  (2)     Categorical Feature Encoding: Categorical features like gender and smoking
+                                          history were encoded using one-hot encoding [41] or ordinal encoding [42].
+                                  (3)     Normalization and Scaling: Continuous features such as BMI and HbA1c levels
+                                          were normalized and scaled to enhance model stability and convergence.
+                                  (4)     Class Imbalance Handling: To address the class imbalance in the dataset (fewer
+                                          positive diabetes cases), we applied undersampling techniques [43] to create a
+                                          more balanced distribution.
+
+                              3.1.3. Model Selection and Training
+                              •   Algorithm: We chose the XGBoost algorithm [44] as our primary model due to its
+                                  proven effectiveness in handling structured healthcare data and its ability to manage
+                                  complex feature interactions.
+                              •   Hyperparameter Optimization: We utilized Optuna [45], a hyperparameter opti-
+                                  mization framework, to fine-tune the XGBoost model and identify the most effective
+                                  combination of hyperparameters to maximize performance metrics, such as the F1
+                                  score.
+
+                              3.2. Blockchain-Based Federated Learning Workflow
+                                   To replicate a real-world scenario of distributed healthcare data, we strategically
+                              partition the diabetes dataset into chunks. Each chunk is then deployed to a distinct
+Biomedicines 2024, 12, 1916                                                                                                           10 of 20
+
+
+
+                               node within our blockchain network. This simulates a scenario where diverse healthcare
+                               providers securely store their own portions of patient data.
+                                     Before initiating federated learning, we train a base global model using a small portion
+                               of the dataset. This initial model serves as a common starting point for all participants in
+                               the federated learning process. Each node on the blockchain network receives a copy of the
+                               initialized global model. This marks the beginning of the federated learning process.
+                                     Each node, acting as a healthcare provider, fine-tunes the global model using the locally
+                               stored chunk of the dataset. Importantly, only the model updates (gradients or parameters)
+                               are shared with the blockchain, ensuring the raw patient data remains protected within
+                               each node. The blockchain network uses the smart contract to securely aggregate the model
+                               updates received from all nodes. The updated global model is distributed back to all nodes
+                               in the network through a smart contract. These steps are repeated until the global model
+                               achieves the desired performance level.
+
+                               3.3. Evaluation Results
+                               3.3.1. Federated Learning Model Performance
+                               •      Metrics: We evaluated the performance of the federated learning model on an inde-
+                                      pendent test set using key metrics, including accuracy, precision, recall, and F1-score.
+                               •      Convergence: We observed that the accuracy, precision, recall, and F1-score of the
+                                      individual client models improved over the training rounds, converging towards
+                                      stable and high performance after approximately four rounds (Figures 2–5).
+                               •      Comparison with Centralized Learning: We also compared the communication over-
+                                      head of our federated learning approach with that of centralized learning, demonstrat-
+                                      ing a significant reduction in communication costs (Figure 6).
+                                     We initiated a global XGBoost model, distributing it to five participating clients for
+Biomedicines 2024, 12, x FOR PEER REVIEW
+                                   training on their respective local datasets.         The cornerstone of our federated learning      11 of 21
+
+                               approach lies in aggregating these individually trained models back into a unified global
+                               model. This aggregation is achieved by retraining the global model on a compilation of
+                               predictions
+                                predictionsfrom
+                                             fromeach
+                                                    eachlocal
+                                                          localmodel,
+                                                                  model, effectively
+                                                                           effectively synthesizing
+                                                                                         synthesizing diverse
+                                                                                                         diverselearnings   intointo
+                                                                                                                    learnings    a cohesive
+                                                                                                                                       a cohe-
+                               whole.
+                                sive whole.
+                                     To
+                                     Torefine
+                                        refineand
+                                                andenhance
+                                                     enhancethe theglobal
+                                                                      globalmodel,
+                                                                              model,we  weemployed
+                                                                                           employedan   aniterative
+                                                                                                            iterativeprocess
+                                                                                                                       processof  ofsending
+                                                                                                                                     sending
+                               the
+                                themodel
+                                    modelback
+                                            backtotoeach
+                                                     eachclient
+                                                            clientforforfurther
+                                                                         furthertraining,
+                                                                                   training,followed
+                                                                                              followedby bythetheaggregation
+                                                                                                                   aggregationstep.step. This
+                                                                                                                                          This
+                               cycle
+                                cyclewas
+                                      wasrepeated
+                                           repeatedoverover1010rounds,
+                                                                 rounds,aiming
+                                                                            aiming  toto
+                                                                                       progressively
+                                                                                         progressively improve
+                                                                                                          improve  thethe
+                                                                                                                       model’s
+                                                                                                                           model’spredictive
+                                                                                                                                       predic-
+                               performance.    UponUpon
+                                tive performance.       completion,     the federated
+                                                              completion,                 learning
+                                                                               the federated        model’s
+                                                                                                learning         efficacy
+                                                                                                           model’s         was rigorously
+                                                                                                                       efficacy   was rigor-
+                               evaluated   on an  independent      test  set, focusing   on  accuracy,  precision,
+                                ously evaluated on an independent test set, focusing on accuracy, precision, recall,  recall, and   F1-score
+                                                                                                                                           and
+                               to assess its generalization    capabilities.
+                                F1-score to assess its generalization capabilities.
+                                     As
+                                     Asdepicted
+                                         depictedininFigure
+                                                       Figure2,2,the
+                                                                   theaccuracy
+                                                                        accuracy  ofofeach client’s
+                                                                                        each        model
+                                                                                             client′s model improved
+                                                                                                               improved  over   thethe
+                                                                                                                             over    training
+                                                                                                                                         train-
+                               rounds,  converging    towards    a stable  and   high  performance    after approximately
+                                ing rounds, converging towards a stable and high performance after approximately               four   rounds.
+                                                                                                                                           four
+                               This  demonstrates
+                                rounds.              the effectiveness
+                                         This demonstrates                  of the federated
+                                                                 the effectiveness              learning learning
+                                                                                       of the federated    approachapproach
+                                                                                                                        in collaboratively
+                                                                                                                                   in collab-
+                               enhancing   the model’s
+                                oratively enhancing     theability
+                                                            model’s to correctly
+                                                                        ability toclassify  instances
+                                                                                     correctly classifyof  diabetes.of diabetes.
+                                                                                                         instances
+
+
+                                                 1
+                                               0.9
+                                               0.8
+                                               0.7
+                                               0.6
+                                    ACCURACY
+
+
+
+
+                                                                                                       client_1
+                                               0.5
+                                                                                                       client_2
+                                               0.4
+                                                                                                       client_3
+                                               0.3
+                                               0.2                                                     client_4
+                                               0.1                                                     client_5
+                                                 0
+                                                     0   1     2       3       4       5        6       7         8      9
+                                                                           ROUND
+
+                               Figure2.2. Accuracy
+                               Figure     Accuracyof
+                                                   ofindividual
+                                                      individualclient
+                                                                 clientlearners
+                                                                        learnersover
+                                                                                 overtime.
+                                                                                      time.
+
+                                     Figure 3 illustrates the precision evolution across the training rounds. The precision
+                                of each client improves as training progresses. This indicates the model′s increasing ability
+                                to minimize false positive predictions.
+                                                       0.3
+                                                       0.2                                                                           client_4
+                                                       0.1                                                                           client_5
+                                                         0
+                                                               0         1       2       3           4       5           6           7          8       9
+                                                                                                 ROUND
+Biomedicines 2024, 12, 1916                                                                                                                                                11 of 20
+                                     Figure 2. Accuracy of individual client learners over time.
+
+                                          Figure
+                                          Figure33illustrates
+                                                      illustratesthe
+                                                                   theprecision
+                                                                       precisionevolution
+                                                                                 evolutionacross thethe
+                                                                                            across    training  rounds.
+                                                                                                         training       TheThe
+                                                                                                                  rounds.   precision  of
+                                                                                                                               precision
+                                     each client
+                                     of each      improves
+                                              client improves as training  progresses.
+                                                                  as training          This
+                                                                              progresses.   indicates
+                                                                                          This         thethe
+                                                                                               indicates    model’s increasing
+                                                                                                               model′s         ability
+                                                                                                                       increasing      to
+                                                                                                                                  ability
+                                     minimize    false positive  predictions.
+                                     to minimize false positive predictions.
+
+                                                          1
+                                                        0.9
+                                                        0.8
+                                                        0.7
+                                           PRECISION    0.6
+                                                                                                                                        client_1
+                                                        0.5
+                                                                                                                                        client_2
+                                                        0.4
+                                                                                                                                        client_3
+                                                        0.3
+                                                        0.2                                                                             client_4
+                                                        0.1                                                                             client_5
+                                                          0
+                                                                 0       1       2       3           4           5           6           7          8       9
+                                                                                                 ROUND
+
+                                     Figure3.3. Precision
+                                     Figure     Precisionof
+                                                          ofindividual
+                                                             individualclient
+                                                                        clientlearners
+                                                                               learnersover
+                                                                                        overtime.
+                                                                                             time.
+
+                                              InFigure
+                                             In Figure4,4,we
+                                                          weobserve
+                                                             observea aconsistent
+                                                                        consistentupward
+                                                                                   upward  trend
+                                                                                         trend in in recall
+                                                                                                   recall forfor each
+                                                                                                              each    client,
+                                                                                                                   client,    highlight-
+                                                                                                                           highlighting
+Biomedicines 2024, 12, x FOR PEER REVIEW
+                                    ingmodel’s
+                                   the the model′s enhanced
+                                               enhanced     ability
+                                                        ability     to identify
+                                                                to identify truetrue positive
+                                                                                 positive     cases
+                                                                                          cases andand reduce
+                                                                                                    reduce thethe     12 of of
+                                                                                                                  occurrence
+                                                                                                               occurrence    21
+                                     false negatives.
+                                      of false        TheThe
+                                               negatives. recall values
+                                                             recall     largely
+                                                                    values      converge
+                                                                           largely       after
+                                                                                   converge    the the
+                                                                                             after  fourth round.
+                                                                                                       fourth round.
+    Biomedicines 2024, 12, x FOR PEER REVIEW                                                                                                                    12 of 21
+
+
+                                                           1
+                                                        0.9
+                                                        0.8
+                                                         1
+                                                       0.9
+                                                        0.7
+                                                       0.8
+                                                        0.6
+                                              RECALL
+
+
+
+
+                                                       0.7                                                                            client_1
+                                                        0.5
+                                                       0.6                                                                            client_2
+                                          RECALL
+
+
+
+
+                                                        0.4                                                                  client_1
+                                                       0.5                                                                            client_3
+                                                        0.3                                                                  client_2
+                                                       0.4                                                                            client_4
+                                                        0.2                                                                  client_3
+                                                       0.3
+                                                        0.1
+                                                       0.2                                                                   client_4 client_5
+                                                       0.1 0                                                                 client_5
+                                                        0        0       1       2           3       4           5           6           7          8       9
+                                                             0       1       2       3            4
+                                                                                                 ROUND 5             6           7        8         9
+                                                                                         ROUND
+                                      Figure4.4.Recall
+                                     Figure     Recallof
+                                                       ofindividual
+                                                          individualclient
+                                                                     clientlearners
+                                                                            learnersover
+                                                                                     overtime.
+                                                                                          time.
+                                     Figure 4. Recall of individual client learners over time.
+                                             The
+                                             TheF1-score,
+                                                  F1-score,aabalanced
+                                                                 balancedmetric
+                                                                              metriccombining
+                                                                                       combiningprecision
+                                                                                                    precisionand
+                                                                                                               andrecall,
+                                                                                                                     recall,showcases
+                                                                                                                              showcases aasteady
+                                                                                                                                               steady
+                                             The F1-score, a balanced metric combining precision and recall, showcases a steady
+                                     improvement
+                                      improvementacrossacross
+                                                        across  training
+                                                                 training  rounds
+                                                                            rounds  in   Figure
+                                                                                      in Figure 5. Notably,
+                                                                                                 5. Notably, the  F1 scores   for all clients
+                                                                                                                                       clientsreach
+                                      improvement             training   rounds  in Figure  5. Notably, the F1the  F1 scores
+                                                                                                               scores          for allreach
+                                                                                                                      for all clients           reach
+                                     aastable
+                                        stable  point
+                                                 pointafter
+                                                       after the
+                                                              the  fourth
+                                                                    fourth  round,
+                                                                             round, reflecting
+                                                                                     reflecting  the
+                                                                                                  themodel’s
+                                                                                                      model′s  growing
+                                                                                                                growing   capability
+                                                                                                                           capability   to
+                                                                                                                                         tostrike
+                                                                                                                                            strike an
+                                                                                                                                                    an
+                                      a stable point after the fourth round, reflecting the model′s growing capability to strike an
+                                     optimal
+                                      optimal   balance
+                                                 balance between
+                                                          between     minimizing
+                                                                        minimizing   false  positives
+                                                                                        false         and
+                                                                                              positives    false
+                                                                                                         and     negatives,
+                                                                                                              false negatives,
+                                      optimal balance between minimizing false positives and false negatives, ultimately lead- ultimately
+                                                                                                                                  ultimately leading
+                                                                                                                                                 lead-
+                                     to
+                                      ing
+                                      inga to
+                                           more   robust
+                                            toaamore
+                                                 more     and
+                                                       robust
+                                                     robust   andreliable
+                                                                 and       diabetes
+                                                                       reliable
+                                                                    reliable           prediction
+                                                                                 diabetes
+                                                                              diabetes              model.
+                                                                                             prediction
+                                                                                        prediction       model.
+                                                                                                    model.
+
+
+                                                         11
+                                                       0.9
+                                                        0.9
+                                                       0.8
+                                                        0.8
+                                                       0.7
+                                                        0.7
+                                                       0.6
+                                          F1F1
+
+
+
+
+                                                        0.6                                                                  client_1
+                                                       0.5                                                                            client_1
+                                                        0.5                                                                  client_2
+                                                       0.4
+                                                        0.4                                                                  client_3 client_2
+                                                       0.3
+                                                        0.3
+                                                       0.2                                                                   client_4 client_3
+                                                        0.2
+                                                       0.1                                                                   client_5 client_4
+                                                         0
+                                                        0.1                                                                              client_5
+                                                           00        1       2       3       4           5           6           7        8         9
+                                                                 0       1       2     4 ROUND
+                                                                                          3      5                           6           7          8       9
+                                                                                  ROUND
+                                     Figure 5.
+                                     Figure 5. F1-score
+                                               F1-scoreofofindividual client
+                                                             individual      learners
+                                                                         client       overover
+                                                                                learners   time.time.
+                                     Figure 5. F1-score of individual client learners over time.
+                                          In conclusion, our decentralized, federated learning approach successfully demon-
+                                     strates the potential of collaborative learning in enhancing the performance of diabetes
+                                           In conclusion, our decentralized, federated learning approach successfully demon-
+                                     prediction models. The iterative training and aggregation process led to significant im-
+                                     strates the potential of collaborative learning in enhancing the performance of diabetes
+                                     provements in accuracy, precision, recall, and F1-score, with convergence observed after
+                                     prediction models.
+                                     approximately          The iterative
+                                                     four rounds.          training
+                                                                   This highlights theand  aggregation
+                                                                                       power             process
+                                                                                              of harnessing       led
+                                                                                                            diverse   to sources
+                                                                                                                    data significant im-
+Biomedicines 2024, 12, 1916                                                                                                           12 of 20
+
+
+
+                                         In conclusion, our decentralized, federated learning approach successfully demon-
+                                   strates the potential of collaborative learning in enhancing the performance of diabetes
+                                   prediction models. The iterative training and aggregation process led to significant im-
+                                   provements in accuracy, precision, recall, and F1-score, with convergence observed after
+                                   approximately four rounds. This highlights the power of harnessing diverse data sources
+                                   while preserving privacy.
+                                         A significant advantage of federated learning over centralized approaches lies in its
+                                   dramatically reduced communication overhead. In centralized learning, the entirety of the
+                                   raw data from all clients must be transmitted to a central server for model training. This
+                                   process not only incurs substantial communication costs, especially when dealing with
+                                   large and complex datasets, but also raises significant privacy concerns as sensitive patient
+                                   information is exposed during transmission. In contrast, our federated learning framework
+                                   drastically minimizes communication overhead by only transmitting model parameters
+                                   or updates between the clients and the central server. These updates are typically much
+                                   smaller in size compared to the raw data, resulting in significantly reduced communication
+                                   requirements. This efficiency is particularly crucial in healthcare settings, where bandwidth
+Biomedicines 2024, 12, x FOR PEER REVIEW
+                                   limitations and privacy regulations may pose challenges to data transfer.                           13 of 21
+                                         Figure 6 visually illustrates the stark difference in communication overhead between
+                                   centralized and federated learning. The bar represents centralized learning towers over
+                                   those
+                                    thoseof offederated
+                                               federatedlearning,
+                                                           learning,emphasizing
+                                                                      emphasizingthe   thesubstantial
+                                                                                          substantialcommunication
+                                                                                                       communicationsavings
+                                                                                                                          savingsachieved
+                                                                                                                                     achieved
+                                   by  the   latter.   This  reduction    in communication      not only   improves
+                                    by the latter. This reduction in communication not only improves the efficiency    the  efficiency    and
+                                                                                                                                   and scala-
+                                   scalability
+                                    bility of theof the  training
+                                                     training       process
+                                                                process  butbutalsoalso enhances
+                                                                                     enhances     privacy
+                                                                                               privacy  by by  minimizing
+                                                                                                            minimizing     thethe  exposure
+                                                                                                                                exposure     of
+                                   of sensitivedata
+                                    sensitive      dataduring
+                                                         duringtransmission.
+                                                                  transmission.Furthermore,
+                                                                                   Furthermore,thethe decentralized
+                                                                                                      decentralized nature
+                                                                                                                      nature of of federated
+                                                                                                                                    federated
+                                   learning
+                                    learning eliminates
+                                                eliminates thethe need
+                                                                   need for
+                                                                         for aasingle
+                                                                                singlepoint
+                                                                                        pointof
+                                                                                              ofdata
+                                                                                                 datacollection,
+                                                                                                       collection,further
+                                                                                                                    furthermitigating
+                                                                                                                             mitigating thethe
+                                   risk
+                                    risk of data breaches and unauthorized access. By keeping the data localizedat
+                                         of data  breaches    and  unauthorized     access. By keeping  the data   localized  at each
+                                                                                                                                 each client,
+                                                                                                                                        client,
+                                   our
+                                    ourapproach
+                                         approachensures
+                                                       ensuresthat
+                                                                thatpatient
+                                                                     patientprivacy
+                                                                               privacyisismaintained
+                                                                                          maintainedwhile
+                                                                                                        whilestill
+                                                                                                              stillenabling
+                                                                                                                    enablingcollaborative
+                                                                                                                               collaborative
+                                   model    training.
+                                    model training.
+
+                                                               250,000
+
+                                                               200,000       Centralzied   Federated
+                                        ACCUMULATED OVERHEAD
+
+
+
+
+                                                               150,000
+                                               (bytes)
+
+
+
+
+                                                               100,000
+
+                                                                50,000
+
+                                                                    0
+                                                                         1          2              3             4
+                                                                                  ROUND
+
+
+                                   Figure6.6.Communication
+                                  Figure     Communicationoverhead
+                                                           overheadbetween
+                                                                    betweencentralized
+                                                                            centralizedand
+                                                                                        andfederated
+                                                                                            federatedlearning.
+                                                                                                      learning.
+
+                                         Insummary,
+                                        In  summary,the  thereduced
+                                                             reducedcommunication
+                                                                       communicationoverhead
+                                                                                          overheadof offederated
+                                                                                                        federatedlearning,
+                                                                                                                   learning,as
+                                                                                                                             asclearly
+                                                                                                                                clearly
+                                   demonstrated
+                                  demonstrated      in Figure  6,  makes  it a highly  attractive solution for privacy-conscious
+                                                        Figure 6, makes it a highly attractive solution for privacy-conscious       and
+                                   resource-constrained     healthcare   environments.     By  minimizing   the amount
+                                  and resource-constrained healthcare environments. By minimizing the amount of data     of data trans-
+                                   mitted and avoiding
+                                  transmitted               the need
+                                                 and avoiding          for centralized
+                                                                  the need               data data
+                                                                             for centralized   storage, our framework
+                                                                                                    storage,             offersoffers
+                                                                                                             our framework      a morea
+                                   efficient,
+                                  more        secure,
+                                         efficient,    and scalable
+                                                    secure,          approach
+                                                            and scalable          to diabetes
+                                                                           approach            prediction.
+                                                                                       to diabetes  prediction.
+
+                                  3.3.2.
+                                   3.3.2.Blockchain
+                                         BlockchainSmart
+                                                      SmartContract
+                                                              ContractEvaluation
+                                                                         Evaluationwith
+                                                                                      withUse
+                                                                                            UseCases
+                                                                                                 Cases
+                                        We
+                                         We showcased the effectiveness of our smart contractsin
+                                            showcased    the effectiveness  of  our smart  contracts  inenhancing
+                                                                                                         enhancingdata
+                                                                                                                     dataprivacy
+                                                                                                                          privacyand
+                                                                                                                                   and
+                                  security
+                                   security through
+                                             through aa series
+                                                        seriesofofuse
+                                                                   usecases,
+                                                                        cases,illustrating
+                                                                                illustrating their
+                                                                                           their   functionalities
+                                                                                                 functionalities forfor user
+                                                                                                                     user    registra-
+                                                                                                                          registration,
+                                  tion, authentication,
+                                   authentication,  datadata   access
+                                                          access       control,
+                                                                  control, securesecure
+                                                                                    modelmodel   aggregation,
+                                                                                            aggregation,  and and  malicious
+                                                                                                               malicious       update
+                                                                                                                          update   pre-
+                                  prevention   (Figures  7–12).
+                                   vention (Figures 7–12).
+                                        Our implementation of the Ethereum blockchain allowed us to rigorously assess how
+                                   smart contracts enhance data privacy and security within the healthcare system. We pre-
+                                   sent the following use cases, each illustrated with screenshots of smart contract execution
+                                   results, to demonstrate the effectiveness of our approach.
+                                   •      Data Owner Registration
+Biomedicines 2024, 12, 1916                                                                                                       13 of 20
+
+
+
+                                      Our implementation of the Ethereum blockchain allowed us to rigorously assess how
+                                 smart contracts enhance data privacy and security within the healthcare system. We present
+                                 the following use cases, each illustrated with screenshots of smart contract execution results,
+                                 to demonstrate the effectiveness of our approach.
+                                 •    Data Owner Registration
+                                         Nora, a patient, has chosen to utilize our blockchain-based application for the secure
+                                    and decentralized management of her health records. By registering on the platform with
+                                    her Ethereum address (0x5B3....eddC4), Nora establishes a unique identifier that ensures all
+Biomedicines 2024, 12, x FOR PEER REVIEW                                                                                  14 of 21
+                                    her health data generated during hospital visits is securely stored and exclusively accessible
+                                    through the application.
+
+
+
+
+                                 Figure 7. A new patient (Data Owner) is registered.
+                                Figure 7. A new patient (Data Owner) is registered.
+                                 •     Granting Access to Healthcare Providers
+                                •     Granting  Access
+                                       Nora wishes    to to Healthcare
+                                                          grant   her new  Providers
+                                                                              healthcare provider, Dr. Alex (Ethereum address
+                                      Nora wishesaccess
+                                 0xAb8....35cb2),    to grant     herhealth
+                                                             to her    new healthcare
+                                                                              records. She provider,
+                                                                                              registers Dr.
+                                                                                                          Dr.Alex
+                                                                                                               Alex(Ethereum     address
+                                                                                                                      in the system   and
+                                0xAb8....35cb2),  access   to  her health   records.  She  registers   Dr. Alex   in the
+                                 assigns him the role of a healthcare practitioner (producer). Figure 8a,b demonstrate   system   and as-
+                                signs  him  the role  of  a healthcare     practitioner  (producer).     Figure  8a,b  demonstrate
+                                 the corresponding smart contract and the execution log. The smart contract successfully              the
+                                corresponding   smart
+                                 registers Dr. Alex      contract
+                                                      with          and the execution
+                                                             the designated      role and log. The smart
+                                                                                           establishes       contract
+                                                                                                         a link        successfully
+                                                                                                                 between             reg-
+                                                                                                                            his Ethereum
+                                isters Dr.and
+                                 address   AlexNora’s
+                                                with the    designated
+                                                       health    data. Therole   and establishes
+                                                                             transaction   receipt aconfirms
+                                                                                                      link between    his Ethereum
+                                                                                                               the successful         ad-
+                                                                                                                                execution,
+                                dress  andcontract’s
+                                 and the    Nora′s health
+                                                     internal data. The
+                                                                 state    transaction
+                                                                       reflects         receipt
+                                                                                 the granted     confirms
+                                                                                               access        the successful
+                                                                                                        permissions.           execution,
+                                                                                                                        This ensures  that
+                                and
+                                 Dr. the
+                                     Alexcontract′s internal
+                                           can securely         state
+                                                           access     reflects
+                                                                    and         the granted
+                                                                         potentially          accesstopermissions.
+                                                                                       contribute       Nora’s health  This ensures
+                                                                                                                         data  withinthat
+                                                                                                                                       the
+                                 platform.
+                                Dr.  Alex can securely access and potentially contribute to Nora′s health data within the
+                                platform.
+                                    corresponding smart contract and the execution log. The smart contract successfully reg-
+                                    isters Dr. Alex with the designated role and establishes a link between his Ethereum ad-
+                                    dress and Nora′s health data. The transaction receipt confirms the successful execution,
+                                    and the contract′s internal state reflects the granted access permissions. This ensures that
+   Biomedicines 2024, 12, 1916      Dr. Alex can securely access and potentially contribute to Nora′s health data within     the
+                                                                                                                          14 of 20
+                                    platform.
+
+
+
+
+Biomedicines 2024, 12, x FOR PEER REVIEW                                                                                        15 of 21
+
+
+                                                                     (a) Smart contracts
+
+
+
+
+                                                                (b) Transaction receipt
+                                 Figure 8. Data
+                                    Figure      Owner
+                                            8. Data   (Nora)
+                                                    Owner    hashas
+                                                          (Nora) granted herher
+                                                                    granted  patient data
+                                                                                patient   access
+                                                                                        data     to Data
+                                                                                             access      Producer
+                                                                                                    to Data       (Dr.(Dr.
+                                                                                                            Producer   Alex).
+                                                                                                                           Alex).
+
+                                 • • Revoking
+                                         Revoking Access
+                                                      Access
+                                       Nora decides
+                                         Nora   decidesto revoke
+                                                           to revokeDr.Dr.
+                                                                        Alex′s access
+                                                                            Alex’s      to her
+                                                                                   access       health
+                                                                                            to her       records
+                                                                                                    health         duedue
+                                                                                                             records    to atochange
+                                                                                                                               a changein in
+                                 healthcare  providers    or  privacy  concerns.   Utilizing  the smart    contract′s  RevokeAccess()
+                                    healthcare providers or privacy concerns. Utilizing the smart contract’s RevokeAccess()
+                                 function, Nora
+                                    function,  Norasuccessfully
+                                                      successfullyremoves
+                                                                     removesDr.Dr.
+                                                                                Alex′s  permissions
+                                                                                   Alex’s  permissions to her   health
+                                                                                                           to her      data.
+                                                                                                                   health     As As
+                                                                                                                          data.   shown
+                                                                                                                                     shown
+                                 in Figure 9, the
+                                    in Figure      transaction
+                                               9, the transactionreceipt confirms
+                                                                    receipt        thethe
+                                                                            confirms    execution,
+                                                                                           execution,andand
+                                                                                                          thethe
+                                                                                                               contract′s internal
+                                                                                                                  contract’s        state
+                                                                                                                              internal state
+                                 is updated  to reflect
+                                    is updated           thethe
+                                                 to reflect  revoked   access.
+                                                                 revoked       This
+                                                                           access.   ensures
+                                                                                   This        thatthat
+                                                                                         ensures     Dr.Dr.
+                                                                                                          Alex  cancan
+                                                                                                             Alex    no no
+                                                                                                                        longer
+                                                                                                                           longerview  or or
+                                                                                                                                    view
+                                 modify  Nora′s
+                                    modify  Nora’shealth  information,
+                                                      health             upholding
+                                                              information,  upholdingherher
+                                                                                          control  andand
+                                                                                              control   autonomy
+                                                                                                            autonomy over  herher
+                                                                                                                        over    personal
+                                                                                                                                   personal
+                                 data.
+                                    data.
+                                  healthcare providers or privacy concerns. Utilizing the smart contract′s RevokeAccess()
+                                  function, Nora successfully removes Dr. Alex′s permissions to her health data. As shown
+                                  in Figure 9, the transaction receipt confirms the execution, and the contract′s internal state
+                                  is updated to reflect the revoked access. This ensures that Dr. Alex can no longer view or
+Biomedicines 2024, 12, 1916       modify Nora′s health information, upholding her control and autonomy over her personal 15 of 20
+                                  data.
+
+
+
+
+                                  Figure 9.
+                                  Figure    Accesshas
+                                         9. Access hasbeen
+                                                      beenrevoked
+                                                           revoked by
+                                                                   by the
+                                                                       the data
+                                                                           data owner.
+                                                                                owner.
+
+                                  •
+                                  •
+                                          Unauthorized Access Prevention
+                                         Unauthorized Access Prevention
+                                         AAmalicious
+                                            maliciousactor,
+                                                        actor,not
+                                                                not registered
+                                                                  registered  in in
+                                                                                 thethe  system
+                                                                                     system        (e.g.,
+                                                                                               (e.g.,     0xdD8. . ..92148),
+                                                                                                      0xdD8….92148),          attempts
+                                                                                                                        attempts         to
+                                                                                                                                   to gain
+                                    gain  unauthorized    access  to Nora’s  health   data   or  modify   her  medication
+                                   unauthorized access to Nora′s health data or modify her medication records, such as      records,  such
+                                                                                                                                      pre-
+Biomedicines 2024, 12, x FOR PEER REVIEW                                                                                           16 of 21
+                                    as previous   medication.    The  smart  contract’s   access   control  mechanism     detects
+                                   vious medication. The smart contract’s access control mechanism detects that the request-      that the
+                                    requesting  entity lacks  the necessary   permissions.    The   transaction is automatically
+                                   ing entity lacks the necessary permissions. The transaction is automatically denied, re-        denied,
+                                    returning
+                                   turning      a “false”
+                                             a “false”     state.
+                                                       state.  AnyAny   attempted
+                                                                    attempted         changes
+                                                                                 changes          are reverted,
+                                                                                            are reverted,        ensuring
+                                                                                                            ensuring         the integrity
+                                                                                                                       the integrity  and
+                                    and confidentiality
+                                    confidentiality       of Nora’s
+                                                     of Nora′s        health
+                                                                 health       information.
+                                                                        information.    This This    demonstrates
+                                                                                               demonstrates          the system’s
+                                                                                                               the system′s   robustrobust
+                                                                                                                                      pro-
+                                    protection
+                                    tection     against
+                                            against     unauthorized
+                                                     unauthorized        intrusion.
+                                                                     intrusion.  OnlyOnly   if the
+                                                                                       if the      actor
+                                                                                                actor getsgets authorized
+                                                                                                           authorized      (then
+                                                                                                                        (then     he must
+                                                                                                                               he must  be
+                                    be a producer)   can he  modify   the patient’s  (Nora)    medication
+                                    a producer) can he modify the patient′s (Nora) medication records.      records.
+
+
+
+
+                                  Figure 10. Access
+                                             Access from
+                                                    from an unauthorized entity is denied.
+
+                                  •     Secure Model Aggregation of Federated Learning
+                                       Multiple
+                                       Multiple authorized
+                                                  authorized FL FL clients,
+                                                                    clients, such
+                                                                             such as
+                                                                                   as hospitals
+                                                                                      hospitals and
+                                                                                                 and research centers,
+                                                                                                               centers, submit
+                                                                                                                        submit their
+                                  locally trained models to the blockchain. The   The smart
+                                                                                       smart contract
+                                                                                              contract verifies the authenticity and
+                                  integrity of
+                                            of each
+                                                eachsubmitted
+                                                      submittedmodel,
+                                                                   model,ensuring
+                                                                           ensuring that only
+                                                                                       that   updates
+                                                                                            only       from
+                                                                                                  updates    authorized
+                                                                                                           from          participants
+                                                                                                                  authorized  partici-
+                                  are included   in the  aggregation    process.  As  shown   in Figure  11, after several rounds
+                                  pants are included in the aggregation process. As shown in Figure 11, after several rounds        of
+                                  secure  aggregation,   the global  model’s   accuracy  reaches  86%. This  demonstrates
+                                  of secure aggregation, the global model’s accuracy reaches 86%. This demonstrates the     the  smart
+                                  contract’s
+                                  smart       crucial
+                                         contract′s    role in
+                                                    crucial    maintaining
+                                                             role             the security
+                                                                  in maintaining            andand
+                                                                                   the security  validity of the
+                                                                                                     validity     federated
+                                                                                                              of the         learning
+                                                                                                                     federated  learn-
+                                  ing process, ultimately leading to a more accurate and reliable model without compro-
+                                  mising data privacy.
+                                   •       Secure Model Aggregation of Federated Learning
+                                        Multiple authorized FL clients, such as hospitals and research centers, submit their
+                                   locally trained models to the blockchain. The smart contract verifies the authenticity and
+                                   integrity of each submitted model, ensuring that only updates from authorized partici-
+Biomedicines 2024, 12, 1916        pants are included in the aggregation process. As shown in Figure 11, after several rounds
+                                                                                                                            16 of 20
+                                   of secure aggregation, the global model’s accuracy reaches 86%. This demonstrates the
+                                   smart contract′s crucial role in maintaining the security and validity of the federated learn-
+                                   ing process,
+                                    process,      ultimately
+                                              ultimately     leading
+                                                         leading  to ato a more
+                                                                       more     accurate
+                                                                            accurate and and   reliable
+                                                                                          reliable modelmodel  without
+                                                                                                          without       compro-
+                                                                                                                   compromising
+                                   mising  data privacy.
+                                    data privacy.
+
+
+
+
+                                    Figure11.
+                                   Figure      Localmodels
+                                           11.Local  modelsare
+                                                            areaggregated
+                                                                aggregatedinto
+                                                                           intoglobal
+                                                                                globalmodels.
+                                                                                       models.
+
+                                       •   Mitigating Malicious Model Updates of Federated Learning
+                                   •     Mitigating Malicious Model Updates of Federated Learning
+                                         InInaasimulated
+                                                 simulatedattack,
+                                                               attack,aacompromised
+                                                                          compromisedFL    FLclient
+                                                                                               clientattempts
+                                                                                                       attemptstotoinject
+                                                                                                                      injectmalicious
+                                                                                                                              maliciousmodel
+                                                                                                                                           model
+                                     updates    into  the  federated    learning   process.  The   smart    contract’s  security
+                                   updates into the federated learning process. The smart contract′s security mechanisms,         mechanisms,
+                                     includingdata
+                                   including      datavalidation
+                                                        validationand andintegrity
+                                                                           integritychecks,
+                                                                                      checks,successfully
+                                                                                               successfullydetect
+                                                                                                               detectmalicious
+                                                                                                                        maliciousupdates.
+                                                                                                                                   updates.As  As
+                                     shownin
+                                   shown      inFigure
+                                                 Figure 12,
+                                                          12, aa non-registered
+                                                                  non-registeredFL  FLClient
+                                                                                       Client(0xdD8.   . ..92148) tried
+                                                                                               (0xdD8….92148)       triedto to
+                                                                                                                            submit  a malicious
+                                                                                                                               submit   a17mali-
+Biomedicines 2024, 12, x FOR PEER REVIEW                                                                                                    of 21
+                                   cious update. The smart contract rejects the particular model update and revertstransaction
+                                     update.   The   smart   contract  rejects  the particular  model    update   and   reverts the  the trans-
+                                     to thetoinitial
+                                   action             state state
+                                               the initial   sincesince
+                                                                    onlyonly
+                                                                          registered   participants
+                                                                               registered             cancan
+                                                                                           participants     perform
+                                                                                                               perform thethe
+                                                                                                                           model   submission.
+                                                                                                                               model   submis-
+                                     The contract rejects the submission and prevents the compromised model from influencing
+                                   sion. The contract rejects the submission and prevents the compromised model from
+                                    influencing    the global
+                                     the global model.           model.
+                                                              This        This demonstrates
+                                                                    demonstrates                the effectiveness
+                                                                                     the effectiveness              of blockchain-based
+                                                                                                           of blockchain-based      defensesde-in
+                                    fenses   in maintaining
+                                     maintaining                 the and
+                                                     the integrity   integrity  and trustworthiness
+                                                                          trustworthiness                of the learning
+                                                                                            of the federated    federatedprocess,
+                                                                                                                             learning  process,
+                                                                                                                                     even  in the
+                                    even   in potential
+                                     face of  the face ofthreats.
+                                                            potential threats.
+
+
+
+
+                                    Figure12.
+                                   Figure     Maliciousmodel
+                                           12.Malicious modelupdates
+                                                              updatesare
+                                                                      areavoided.
+                                                                          avoided.
+
+                                   4.4.Discussion
+                                       Discussion
+                                          Ourstudy
+                                         Our   studydemonstrates
+                                                       demonstrates  thethe  successful
+                                                                          successful       integration
+                                                                                       integration       of blockchain
+                                                                                                     of blockchain          technology
+                                                                                                                     technology             and
+                                                                                                                                     and fed-
+                                    federated
+                                   erated       learning
+                                           learning  (FL) (FL)  for privacy-preserving
+                                                          for privacy-preserving              diabetes
+                                                                                       diabetes          prediction.
+                                                                                                  prediction.            By leveraging
+                                                                                                               By leveraging       the decen-the
+                                    decentralized
+                                   tralized  nature nature  of blockchain
+                                                    of blockchain   and the and     the collaborative
+                                                                              collaborative    learning learning   capabilities
+                                                                                                         capabilities                of FL, we
+                                                                                                                        of FL, we achieved
+                                    achieved significant
+                                   significant             improvements
+                                                improvements      in model in     model performance
+                                                                               performance                 while safeguarding
+                                                                                                 while safeguarding        sensitivesensitive
+                                                                                                                                       patient
+                                    patient  data. The  key findings   and  interpretations     are summarized
+                                   data. The key findings and interpretations are summarized as follows:           as  follows:
+                                    (1) Enhanced
+                                   (1)    EnhancedModel
+                                                      ModelPerformance:
+                                                              Performance:   TheThe   federated
+                                                                                  federated        learning
+                                                                                               learning      approach,
+                                                                                                          approach,         as evidenced
+                                                                                                                      as evidenced            by
+                                                                                                                                         by the
+                                          the convergence    of accuracy,    precision,   recall,  and  F1-score  after   just
+                                         convergence of accuracy, precision, recall, and F1-score after just a few rounds (Fig- a few   rounds
+                                          (Figures
+                                         ures  2–5),2–5), demonstrates
+                                                      demonstrates     the the  power
+                                                                            power     of of  collaborative
+                                                                                          collaborative      learningfrom
+                                                                                                           learning      fromdiverse
+                                                                                                                                 diversedata
+                                                                                                                                           data
+                                          sources.  This suggests   that  the  model   can  effectively  generalize   to  new,
+                                         sources. This suggests that he model can effectively generalize to new, unseen data,    unseen    data,
+                                          makingititaapromising
+                                         making        promisingtooltoolfor
+                                                                         forreal-world
+                                                                              real-worlddiabetes
+                                                                                            diabetesprediction.
+                                                                                                       prediction.
+                                    (2)   Robust   Privacy and  Security:   The  implementation
+                                   (2) Robust Privacy and Security: The implementation of smart      of smartcontracts
+                                                                                                               contractson  onthe
+                                                                                                                                theEthereum
+                                                                                                                                     Ethereum
+                                          blockchain   ensured   the  secure   management       of patient  data throughout
+                                         blockchain ensured the secure management of patient data throughout the process.         the  process.
+                                          The  use  cases illustrated   the  efficacy   of  access  control  mechanisms
+                                         The use cases illustrated the efficacy of access control mechanisms in preventing un- in  preventing
+                                          unauthorized
+                                         authorized       access
+                                                      access       and modification
+                                                             and modification            attempts
+                                                                                   attempts   (Figures(Figures
+                                                                                                         7–10). 7–10).     Additionally,
+                                                                                                                Additionally,      the securethe
+                                       aggregation of local models in federated learning further reinforced data privacy.
+                                   (3) Reduced Communication Overhead: The significant reduction in communication
+                                       overhead compared to centralized learning (Figure 6) not only improves efficiency
+                                       but also minimizes potential data breaches. This is particularly important in
+                                       healthcare settings, where privacy regulations and bandwidth limitations are critical
+Biomedicines 2024, 12, 1916                                                                                          17 of 20
+
+
+
+                                    secure aggregation of local models in federated learning further reinforced data
+                                    privacy.
+                              (3)   Reduced Communication Overhead: The significant reduction in communication
+                                    overhead compared to centralized learning (Figure 6) not only improves efficiency but
+                                    also minimizes potential data breaches. This is particularly important in healthcare
+                                    settings, where privacy regulations and bandwidth limitations are critical considera-
+                                    tions.
+                                   Our blockchain-powered collaborative framework significantly enhances security
+                              and privacy in diabetes prediction. By keeping patient data decentralized and utilizing
+                              federated learning, we inherently minimize the risk of data breaches and unauthorized
+                              access. Additionally, the integration of smart contracts on the Ethereum blockchain provides
+                              robust defenses against various threats:
+                              (1)   Secure model sharing: Blockchain’s immutable ledger ensures a transparent and
+                                    tamper-proof record of model updates, safeguarding against unauthorized modifica-
+                                    tions.
+                              (2)   Malicious update prevention: Simulated attacks, such as the injection of malicious
+                                    model updates, were successfully thwarted by our smart contract’s data validation
+                                    and integrity checks.
+                              (3)   Access control: Smart contracts enforce strict authorization and access control, using
+                                    token-based mechanisms and Solidity modifiers to prevent unauthorized actions and
+                                    mitigate reentrancy attacks.
+                              (4)   Transparency and traceability: The blockchain ledger’s transparency enables the
+                                    tracking of all model updates and data access requests, ensuring auditability and
+                                    accountability.
+                              (5)   DoS mitigation: The Ethereum network’s gas fee requirement naturally limits the
+                                    number of requests a single source can make, effectively mitigating Denial of Service
+                                    (DoS) attacks.
+                              (6)   MITM and replay attack prevention: Token-based authentication with private/public
+                                    key verification secures communications within the network, preventing Man-in-the-
+                                    Middle (MITM) and replay attacks.
+                              (7)   Input validation and sanitization: Smart contracts rigorously validate and sanitize all
+                                    incoming data, including model updates and patient consent, to prevent malicious
+                                    data injection or manipulation.
+                              (8)   Anomaly detection: The blockchain’s immutable ledger and transparent transaction
+                                    history enable the implementation of anomaly detection mechanisms to identify and
+                                    address suspicious activities or potential security breaches.
+                              (9)   Blockchain-specific attack mitigation: We have considered potential blockchain-
+                                    specific attacks such as 51% attacks and double-spending. Our framework leverages
+                                    the security features of the underlying blockchain network and employs additional
+                                    safeguards within the smart contract logic to mitigate these risks.
+                                   These multifaceted security measures, combined with the inherent privacy advantages
+                              of federated learning, establish our framework as a trustworthy and reliable solution for
+                              diabetes prediction in the healthcare domain.
+
+                              5. Conclusions
+                                   This study presents a novel framework that combines blockchain technology and
+                              federated learning to address the critical challenges of privacy, security, and data diversity
+                              in diabetes prediction. Our approach leverages the strengths of both technologies to
+                              create a decentralized, secure, and collaborative environment for developing personalized
+                              prediction models.
+                                   The evaluation results demonstrate the effectiveness of our framework in achieving
+                              high predictive performance while preserving patient privacy. The federated learning
+                              approach, with its iterative model training and aggregation, significantly improved model
+                              accuracy, precision, recall, and F1 score. The smart contract-based system on the Ethereum
+Biomedicines 2024, 12, 1916                                                                                                     18 of 20
+
+
+
+                              blockchain ensured secure data management, access control, and model exchange, safe-
+                              guarding sensitive patient information throughout the process.
+                                   Furthermore, our framework’s robust security measures, including data validation,
+                              access controls, and blockchain-based authentication, effectively mitigated various potential
+                              threats, such as unauthorized access, malicious model updates, and denial-of-service
+                              attacks. The immutability and transparency of the blockchain ledger provided an additional
+                              layer of trust and accountability, further enhancing the overall security of the system.
+                                   The successful implementation of our framework using a real-world diabetes dataset
+                              showcases the practicality and potential impact of this approach in the healthcare domain.
+                              By enabling secure and collaborative model training without compromising data privacy,
+                              we pave the way for the development of more accurate and personalized diabetes prediction
+                              models, ultimately leading to improved patient outcomes and healthcare delivery.
+                                   However, challenges such as scalability, integration with existing healthcare systems,
+                              and evolving regulatory frameworks need to be addressed for the widespread adoption
+                              of blockchain-based federated learning in healthcare. Future research should focus on
+                              optimizing the scalability of blockchain networks, developing standardized data models
+                              and ontologies, and establishing clear legal frameworks to ensure compliance with privacy
+                              regulations and data protection laws.
+                                   In particular, we recognize the need to further enhance the scalability of our framework
+                              to accommodate the growing volume of healthcare data and the increasing number of par-
+                              ticipants in federated learning networks. Future work will investigate the implementation
+                              of advanced scalability-enhancing mechanisms, such as:
+                              •    Batching and Aggregation: Combining multiple model updates or data transactions
+                                   into a single transaction to reduce the overall number of on-chain transactions and
+                                   associated gas fees.
+                              •    Alternative Consensus Mechanisms: Exploring consensus mechanisms like Proof-
+                                   of-Stake (PoS) or Delegated Proof-of-Stake (DPoS) that offer improved scalability
+                                   compared to Ethereum’s current Proof-of-Work (PoW) mechanism.
+                                    By addressing these challenges and incorporating these advancements, we aim to
+                              create a truly scalable, secure, and privacy-preserving framework that can revolutionize
+                              the way healthcare data are shared, analyzed, and utilized for personalized and preventive
+                              care.
+                                    In conclusion, our proposed framework represents a significant step towards a more
+                              secure, privacy-conscious, and collaborative future for healthcare data sharing and analysis.
+                              By harnessing the power of blockchain and federated learning, we have demonstrated a
+                              promising pathway for unlocking the full potential of healthcare data while upholding
+                              ethical and regulatory standards, paving the way for a new era of personalized and
+                              preventive healthcare.
+
+                              Author Contributions: Conceptualization, Q.L. and J.L.; methodology, M.R.H. and J.L.; software,
+                              M.R.H. and U.S.; validation, M.R.H., U.S. and J.L.; formal analysis, J.L.; investigation, M.R.H. and J.L.;
+                              writing—original draft preparation, M.R.H. and Q.L.; writing—review and editing, J.L.; visualization,
+                              M.R.H. and U.S.; supervision, J.L.; project administration, J.L.; funding acquisition, J.L. All authors
+                              have read and agreed to the published version of the manuscript.
+                              Funding: This work was supported by the National Science Foundation (NSF) with award numbers
+                              1722913 and 2218046.
+                              Institutional Review Board Statement: Not applicable.
+                              Informed Consent Statement: Not applicable.
+                              Data Availability Statement: The diabetes prediction dataset can be found at: https://www.kaggle.
+                              com/datasets/iammustafatz/diabetes-prediction-dataset/data (accessed on 20 August 2024).
+Biomedicines 2024, 12, 1916                                                                                                      19 of 20
+
+
+
+                                  Acknowledgments: The authors would like to express their sincere gratitude to the anonymous
+                                  reviewers for their insightful comments and constructive suggestions, which have significantly
+                                  improved the quality and clarity of this manuscript.
+                                  Conflicts of Interest: The authors declare no conflicts of interest.
+
+References
+1.    Diabetes Facts and Figures. International Diabetes Federation. Available online: https://idf.org/about-diabetes/diabetes-facts-
+      figures/ (accessed on 18 July 2024).
+2.    Diabetes. Division of Global Health Protection. Global Health. CDC. Available online: https://www.cdc.gov/globalhealth/
+      healthprotection/ncd/diabetes.html (accessed on 18 July 2024).
+3.    Herman, W.H.; Ye, W.; Griffin, S.J.; Simmons, R.K.; Davies, M.J.; Khunti, K.; Rutten, G.E.H.M.; Sandbaek, A.; Lauritzen, T.;
+      Borch-Johnsen, K.; et al. Early Detection and Treatment of Type 2 Diabetes Reduce Cardiovascular Morbidity and Mortality: A
+      Simulation of the Results of the Anglo-Danish-Dutch Study of Intensive Treatment in People with Screen-Detected Diabetes in
+      Primary Care (ADDITION-Europe). Diabetes Care 2015, 38, 1449–1455. [CrossRef] [PubMed]
+4.    Dennis, J.M. Precision Medicine in Type 2 Diabetes: Using Individualized Prediction Models to Optimize Selection of Treatment.
+      Diabetes 2020, 69, 2075–2085. [CrossRef]
+5.    Hulsen, T.; Jamuar, S.S.; Moody, A.R.; Karnes, J.H.; Varga, O.; Hedensted, S.; Spreafico, R.; Hafler, D.A.; McKinney, E.F. From Big
+      Data to Precision Medicine. Front. Med. 2019, 6, 34. [CrossRef]
+6.    Thapa, C.; Camtepe, S. Precision Health Data: Requirements, Challenges and Existing Techniques for Data Security and Privacy.
+      Comput. Biol. Med. 2021, 129, 104130. [CrossRef]
+7.    Cushman, R.; Froomkin, M.; Cava, A.; Abril, P.; Goodman, K.W. Ethical, Legal and Social Issues for Personal Health Records and
+      Applications. J. Biomed. Inform. 2010, 43, S51–S55. [CrossRef]
+8.    Anand, D.; Khemchandani, V. Data Security and Privacy Functions in Fog Computing for Healthcare 4.0. In Studies in Big Data;
+      Springer: Cham, Switzerland, 2020; Volume 76, pp. 387–420. [CrossRef]
+9.    Huang, W.; Ye, M.; Shi, Z.; Wan, G.; Li, H.; Du, B.; Yang, Q. Federated learning for generalization, robustness, fairness: A survey
+      and benchmark. IEEE Trans. Pattern Anal. Mach. Intell. 2024, 1–20.
+10.   HIPAA Home. HHS.Gov. Available online: https://www.hhs.gov/hipaa/index.html (accessed on 15 August 2024).
+11.   General Data Protection Regulation (GDPR)—Legal Text. Available online: https://gdpr-info.eu/ (accessed on 15 August 2024).
+12.   Sisodia, D.; Sisodia, D.S. Prediction of Diabetes Using Classification Algorithms. Procedia Comput. Sci. 2018, 132, 1578–1585.
+13.   Santhanam, T.; Padmavathi, M.S. Application of K-Means and Genetic Algorithms for Dimension Reduction by Integrating SVM
+      for Diabetes Diagnosis. Procedia Comput. Sci. 2015, 47, 76–83. [CrossRef]
+14.   Maniruzzaman, M.; Kumar, N.; Menhazul Abedin, M.; Shaykhul Islam, M.; Suri, H.S.; El-Baz, A.S.; Suri, J.S. Comparative
+      Approaches for Classification of Diabetes Mellitus Data: Machine Learning Paradigm. Comput. Methods Programs Biomed. 2017,
+      152, 23–34. [CrossRef]
+15.   Yasashvini, R.; Raja Sarobin, M.V.; Panjanathan, R.; Graceline Jasmine, S.; Jani Anbarasi, L. Diabetic Retinopathy Classification
+      Using CNN and Hybrid Deep Convolutional Neural Networks. Symmetry 2022, 14, 1932. [CrossRef]
+16.   Mohsen, F.; Al-Absi, H.R.H.; Yousri, N.A.; El Hajj, N.; Shah, Z. A Scoping Review of Artificial Intelligence-Based Methods for
+      Diabetes Risk Prediction. Npj Digit. Med. 2023, 6, 197. [CrossRef] [PubMed]
+17.   Dubovitskaya, A.; Baig, F.; Xu, Z.; Shukla, R.; Zambani, P.S.; Swaminathan, A.; Jahangir, M.M.; Chowdhry, K.; Lachhani, R.;
+      Idnani, N.; et al. ACTION-EHR: Patient-Centric Blockchain-Based Electronic Health Record Data Management for Cancer Care. J.
+      Med. Internet Res. 2020, 22, e13598. [CrossRef] [PubMed]
+18.   Al Mamun, A.; Azam, S.; Gritti, C. Blockchain-Based Electronic Health Records Management: A Comprehensive Review and
+      Future Research Direction. IEEE Access 2022, 10, 5768–5789. [CrossRef]
+19.   Mettler, M. Blockchain Technology in Healthcare: The Revolution Starts Here. In Proceedings of the 2016 IEEE 18th International
+      Conference on e-Health Networking, Applications and Services (Healthcom), Munich, Germany, 14–16 September 2016; pp. 1–3.
+      [CrossRef]
+20.   Mayer, A.H.; da Costa, C.A.; Righi, R.d.R. Electronic Health Records in a Blockchain: A Systematic Review. Health Inform. J. 2020,
+      26, 1273–1288. [CrossRef]
+21.   Ghadge, A.; Bourlakis, M.; Kamble, S.; Seuring, S. Blockchain Implementation in Pharmaceutical Supply Chains: A Review and
+      Conceptual Framework. Int. J. Prod. Res. 2023, 61, 6633–6651. [CrossRef]
+22.   Mazlan, A.A.; Daud, S.M.; Sam, S.M.; Abas, H.; Rasid, S.Z.A.; Yusof, M.F. Scalability Challenges in Healthcare Blockchain
+      System-A Systematic Review. IEEE Access 2020, 8, 23663–23673. [CrossRef]
+23.   Benaich, R.; El Mendili, S.; Gahi, Y. Advancing Healthcare Security: A Cutting-Edge Zero-Trust Blockchain Solution for Protecting
+      Electronic Health Records. HighTech Innov. J. 2023, 4, 630–652. [CrossRef]
+24.   Gazi, P.; Kiayias, A.; Zindros, D. Proof-of-Stake Sidechains. In Proceedings of the 2019 IEEE Symposium on Security and Privacy
+      (SP), San Francisco, CA, USA, 19–23 May 2019; pp. 139–156. [CrossRef]
+25.   Sarani Rad, F.; Hendawi, R.; Yang, X.; Li, J. Personalized Diabetes Management with Digital Twins: A Patient-Centric Knowledge
+      Graph Approach. J. Pers. Med. 2024, 14, 359. [CrossRef] [PubMed]
+Biomedicines 2024, 12, 1916                                                                                                        20 of 20
+
+
+
+26.   Hendawi, R.; Li, J. Comprehensive Personal Health Knowledge Graph for Effective Management and Utilization of Personal
+      Health Data. In Proceedings of the 2024 IEEE 1st International Conference on Artificial Intelligence for Medicine, Health and
+      Care, AIMHC 2024, Laguna Hills, CA, USA, 5–7 February 2024; pp. 92–100. [CrossRef]
+27.   Pandey, V.; Li, J.; Alian, S. Evaluation and Evolution of NAOnto—An Ontology for Personalized Diabetes Management for Native
+      Americans. In Proceedings of the 7th International Conference on Computer and Communications, ICCC 2021, Chengdu, China,
+      10–13 December 2021; pp. 1635–1641. [CrossRef]
+28.   Hendawi, R.; Alian, S.; Li, J. Breaking Down Barriers: Empowering Diabetes Patients with User-Friendly Medical Explanations.
+      In Proceedings of the the 15th IEEE International Conference on Information and Communication Systems (ICICS 2024), Irbid,
+      Jordan, 13–15 August 2024.
+29.   Yi, X.; Paulet, R.; Bertino, E. Homomorphic Encryption; SpringerBriefs in Computer Science; Springer: Cham, Switzerland, 2014;
+      pp. 27–46. [CrossRef]
+30.   Knott, B.; Venkataraman, S.; Hannun, A.; Sengupta, S.; Ibrahim, M.; van der Maaten, L. CrypTen: Secure Multi-Party Computation
+      Meets Machine Learning. Adv. Neural Inf. Process Syst. 2021, 34, 4961–4973.
+31.   Schmidt, R.M. Recurrent Neural Networks (RNNs): A Gentle Introduction and Overview. arXiv 2019, arXiv:1912.05911.
+32.   Fischer, T.; Krauss, C. Deep Learning with Long Short-Term Memory Networks for Financial Market Predictions. Eur. J. Oper. Res.
+      2018, 270, 654–669.
+33.   Kotsiantis, S.B. Decision Trees: A Recent Overview. Artif. Intell. Rev. 2013, 39, 261–283. [CrossRef]
+34.   Cutler, A.; Cutler, D.R.; Stevens, J.R. Random Forests. In Ensemble Machine Learning, 2nd ed.; Zhang, C., Ma, Y.Q., Eds.; Springer:
+      New York, NY, USA, 2012; pp. 157–175. [CrossRef]
+35.   Huang, S.; Nianguang, C.A.I.; Penzuti Pacheco, P.; Narandes, S.; Wang, Y.; Wayne, X.U. Applications of Support Vector Machine
+      (SVM) Learning in Cancer Genomics. Cancer Genom. Proteom. 2018, 15, 41. [CrossRef]
+36.   Kattenborn, T.; Leitloff, J.; Schiefer, F.; Hinz, S. Review on Convolutional Neural Networks (CNN) in Vegetation Remote Sensing.
+      ISPRS J. Photogramm. Remote Sens. 2021, 173, 24–49. [CrossRef]
+37.   Vujičić, D.; Jagodić, D.; Randić, S. Blockchain Technology, Bitcoin, and Ethereum: A Brief Overview. In Proceedings of the 2018
+      17th International Symposium on INFOTEH-JAHORINA (INFOTEH), East Sarajevo, Bosnia and Herzegovina, 21–23 March 2018;
+      pp. 1–6. [CrossRef]
+38.   Remix—Ethereum IDE & Community. Available online: https://remix-project.org/?lang=en (accessed on 18 July 2024).
+39.   Diabetes Prediction Dataset. Available online: https://www.kaggle.com/datasets/iammustafatz/diabetes-prediction-dataset/
+      data (accessed on 18 July 2024).
+40.   Zhang, Z. Missing Data Imputation: Focusing on Single Imputation. Ann. Transl. Med. 2016, 4, 9. [CrossRef]
+41.   Seger, C. An Investigation of Categorical Variable Encoding Techniques in Machine Learning: Binary versus One-Hot and Feature
+      Hashing. Bachelor’s Thesis, KTH Royal Institute of Technology, Stockholm, Sweden, 2018.
+42.   Sadr, J.; Mukherjee, S.; Thoresz, K.; Sinha, P. The Fidelity of Local Ordinal Encoding. Adv. Neural Inf. Process Syst. 2001, 14, 1–8.
+43.   Mohammed, R.; Rawashdeh, J.; Abdullah, M. Machine Learning with Oversampling and Undersampling Techniques: Overview
+      Study and Experimental Results. In Proceedings of the 11th International Conference on Information and Communication
+      Systems (ICICS), Irbid, Jordan, 7–9 April 2020; pp. 243–248. [CrossRef]
+44.   Chen, T.; Guestrin, C. XGBoost: A Scalable Tree Boosting System. In Proceedings of the ACM SIGKDD International Conference
+      on Knowledge Discovery and Data Mining 2016, San Francisco, CA, USA, 13–17 August 2016; pp. 785–794. [CrossRef]
+45.   Akiba, T.; Sano, S.; Yanase, T.; Ohta, T.; Koyama, M. Optuna: A Next-Generation Hyperparameter Optimization Framework. In
+      Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining 2019, Anchorage, AK,
+      USA, 4–8 August 2019; pp. 2623–2631. [CrossRef]
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.

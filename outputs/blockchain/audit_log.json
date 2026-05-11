@@ -1,0 +1,331 @@
+{
+  "method": "fedprox",
+  "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "account": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "submitted_count": 20,
+  "chain_log_count": 20,
+  "submitted": [
+    {
+      "round": 1,
+      "client_id": "fedprox_global",
+      "model_hash": "0x9c6f586ad7baa8eaf2c58842605864bff4590f912a881ef4d7381c28e4d8fe08",
+      "validation_metric": 163,
+      "tx_hash": "ae02352522eb66444888dbc5b350c7328d960adbe713964112da620b4293618d",
+      "block_number": 2
+    },
+    {
+      "round": 2,
+      "client_id": "fedprox_global",
+      "model_hash": "0x09612bc23805fc89d041768dce1a1123bf3ea9b630ae925c903005b740e1ce76",
+      "validation_metric": 4158,
+      "tx_hash": "8c2d03047445b5e6c12ffc99d8c51ac337ee2db77c9d2eafaf651662493460ec",
+      "block_number": 3
+    },
+    {
+      "round": 3,
+      "client_id": "fedprox_global",
+      "model_hash": "0x6e3c87693a6018e8ee582ea90796b32d401c3a7c40fbbabbe0c0f6c4e6fd554c",
+      "validation_metric": 6540,
+      "tx_hash": "09e2292444f809f9bc9ace09089c83857a1b132fa49e32e845b759e1d716c7f5",
+      "block_number": 4
+    },
+    {
+      "round": 4,
+      "client_id": "fedprox_global",
+      "model_hash": "0x0a13d97f386248a4a35218f4f139eab32ed67c11a40bbd5a79ebbd55e4f2cb75",
+      "validation_metric": 7145,
+      "tx_hash": "974f8ebe8d2bb572616277c0d148a8b811da022b206e1abf4c9167dddb363265",
+      "block_number": 5
+    },
+    {
+      "round": 5,
+      "client_id": "fedprox_global",
+      "model_hash": "0x1e6127bd9226c598ba32c156f54efdbf9275b03b2bfe950101461d5a127fd5ff",
+      "validation_metric": 7248,
+      "tx_hash": "28fdc3d2445fdcd05f377843e0b3cc7d2b29e5bd41ca0fb5445e1591b90ddd60",
+      "block_number": 6
+    },
+    {
+      "round": 6,
+      "client_id": "fedprox_global",
+      "model_hash": "0xa5a1c9c1691aa28fbf41091459e6f8fe518ebe5294fe311941d95aa777f02659",
+      "validation_metric": 7224,
+      "tx_hash": "0e09f795a4e60e69d7f857dafc40cbc654c2caacc842c5ed92b80041b7132388",
+      "block_number": 7
+    },
+    {
+      "round": 7,
+      "client_id": "fedprox_global",
+      "model_hash": "0x57a5b4d766533d5300807c917c06803e81a852b773d6b40372700ca1e7dc608d",
+      "validation_metric": 7203,
+      "tx_hash": "c7ea0fb523bc93c055b56298abf5c712714ab0c916d5c1162e039291378bf52e",
+      "block_number": 8
+    },
+    {
+      "round": 8,
+      "client_id": "fedprox_global",
+      "model_hash": "0x7be07285801d3f861003b77f48c4bb88c0dfc53e1f3c532115c1da2a37957bac",
+      "validation_metric": 7134,
+      "tx_hash": "692be93e05daebd5e5a794e38ff560145569bd6495ad2f516765556cd282ff8d",
+      "block_number": 9
+    },
+    {
+      "round": 9,
+      "client_id": "fedprox_global",
+      "model_hash": "0x4ebd8ecb22c963509a9ba0228bc909ee16cdd94837f5b2c6d282490b9ba08f99",
+      "validation_metric": 7116,
+      "tx_hash": "783ab0bb886b8b83071b9d6373fdca1da0396c234a9f4e5bd9675a0ce01573fa",
+      "block_number": 10
+    },
+    {
+      "round": 10,
+      "client_id": "fedprox_global",
+      "model_hash": "0xf516c55914c5d0d388805267da56f21303413e24612545fb57efe39c3f54d55a",
+      "validation_metric": 7049,
+      "tx_hash": "8946801493f4b6e83ea5eb04117b878a93e6b627d06de3e9ece6a656e8f88688",
+      "block_number": 11
+    },
+    {
+      "round": 11,
+      "client_id": "fedprox_global",
+      "model_hash": "0x3aaef2ab99c94608166cd3b871ac6fb874fa2ac6e22f95bb43afc320064b039c",
+      "validation_metric": 7104,
+      "tx_hash": "7c8be1dae441d2624ee9c6b52d1f1193253e81a9e14dad5899ab21f3ed60086a",
+      "block_number": 12
+    },
+    {
+      "round": 12,
+      "client_id": "fedprox_global",
+      "model_hash": "0xc040039cf38d162a3c7f60079f0dafa48758a0f4732cd4d2dd588861b4358a22",
+      "validation_metric": 7120,
+      "tx_hash": "1cc7cbb0c691b48899b6f56fe55b3ff06aa14e794be2e8872f7b22c406485edb",
+      "block_number": 13
+    },
+    {
+      "round": 13,
+      "client_id": "fedprox_global",
+      "model_hash": "0x7ebc281b1a396852e0e1f984d3371e5fa93c7695c4e4bf26326e2d2cee936d17",
+      "validation_metric": 7091,
+      "tx_hash": "f536ac4276f4cd2eb7ef3befb129809aa90023b7af089a4465b6feb726c438d3",
+      "block_number": 14
+    },
+    {
+      "round": 14,
+      "client_id": "fedprox_global",
+      "model_hash": "0x43572b0380a23d621cd40dc9f7b5ddb7d1491a03684f408ad601253e20f4ab89",
+      "validation_metric": 7105,
+      "tx_hash": "b71e8165f198a05ba0cfb78a83cff351942aab58d83729f9adfdc8dfb42fe926",
+      "block_number": 15
+    },
+    {
+      "round": 15,
+      "client_id": "fedprox_global",
+      "model_hash": "0x26f8a956e5461a718fa86757694f23ca6f03e85eea64250af193290ee86c67f4",
+      "validation_metric": 7055,
+      "tx_hash": "6ddd2caf12da625cf5f7dcf33669b0b759ed0eccb9ed2e04524c7136956c6eea",
+      "block_number": 16
+    },
+    {
+      "round": 16,
+      "client_id": "fedprox_global",
+      "model_hash": "0x586802f1320fcba036cc50a7d44e1ade5e831aee7506e7ad51d4fe404c3b3198",
+      "validation_metric": 7055,
+      "tx_hash": "2329586091baac35f3581f062beb44ea97df5874970e310d84ea14452d735cd0",
+      "block_number": 17
+    },
+    {
+      "round": 17,
+      "client_id": "fedprox_global",
+      "model_hash": "0x87dbdb77b99a5b8461994c328f7d4ab49dfbbaa66a7ffb068854518cf155755b",
+      "validation_metric": 7060,
+      "tx_hash": "1e82ad57252f7c3ea34c0c0abc33f0a47af23223fa639a3b8ea044cb576b8bb7",
+      "block_number": 18
+    },
+    {
+      "round": 18,
+      "client_id": "fedprox_global",
+      "model_hash": "0x4b5a14ca0ff924f82b5d35cc964fb3704db180a2304f9ac88929c48ab81571d1",
+      "validation_metric": 7085,
+      "tx_hash": "0334957103257321f24c4f02f9acc9a575fc3fd3c076852a5bf6de2524db145c",
+      "block_number": 19
+    },
+    {
+      "round": 19,
+      "client_id": "fedprox_global",
+      "model_hash": "0x1070c8cefe9bd20b66f0e25cf2fc16705db575995ea255eb3f4f5c247be0b424",
+      "validation_metric": 7060,
+      "tx_hash": "0f0438c546e280eefcef7a115e5507eef624d489a0aada9286270fad472eaad6",
+      "block_number": 20
+    },
+    {
+      "round": 20,
+      "client_id": "fedprox_global",
+      "model_hash": "0xfd3f4e4fd3990bbbee7933101d5d84356b68711e417b8df9cbb13ba279ba68b5",
+      "validation_metric": 7064,
+      "tx_hash": "932e18998885b312d36d265ab58989205e31a81bc2d921306f01719907a28da2",
+      "block_number": 21
+    }
+  ],
+  "chain_logs": [
+    {
+      "round": 1,
+      "client_id": "fedprox_global",
+      "model_hash": "0x9c6f586ad7baa8eaf2c58842605864bff4590f912a881ef4d7381c28e4d8fe08",
+      "timestamp": 1777365670,
+      "validation_metric": 163,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 2,
+      "client_id": "fedprox_global",
+      "model_hash": "0x09612bc23805fc89d041768dce1a1123bf3ea9b630ae925c903005b740e1ce76",
+      "timestamp": 1777365671,
+      "validation_metric": 4158,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 3,
+      "client_id": "fedprox_global",
+      "model_hash": "0x6e3c87693a6018e8ee582ea90796b32d401c3a7c40fbbabbe0c0f6c4e6fd554c",
+      "timestamp": 1777365672,
+      "validation_metric": 6540,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 4,
+      "client_id": "fedprox_global",
+      "model_hash": "0x0a13d97f386248a4a35218f4f139eab32ed67c11a40bbd5a79ebbd55e4f2cb75",
+      "timestamp": 1777365673,
+      "validation_metric": 7145,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 5,
+      "client_id": "fedprox_global",
+      "model_hash": "0x1e6127bd9226c598ba32c156f54efdbf9275b03b2bfe950101461d5a127fd5ff",
+      "timestamp": 1777365674,
+      "validation_metric": 7248,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 6,
+      "client_id": "fedprox_global",
+      "model_hash": "0xa5a1c9c1691aa28fbf41091459e6f8fe518ebe5294fe311941d95aa777f02659",
+      "timestamp": 1777365675,
+      "validation_metric": 7224,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 7,
+      "client_id": "fedprox_global",
+      "model_hash": "0x57a5b4d766533d5300807c917c06803e81a852b773d6b40372700ca1e7dc608d",
+      "timestamp": 1777365676,
+      "validation_metric": 7203,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 8,
+      "client_id": "fedprox_global",
+      "model_hash": "0x7be07285801d3f861003b77f48c4bb88c0dfc53e1f3c532115c1da2a37957bac",
+      "timestamp": 1777365677,
+      "validation_metric": 7134,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 9,
+      "client_id": "fedprox_global",
+      "model_hash": "0x4ebd8ecb22c963509a9ba0228bc909ee16cdd94837f5b2c6d282490b9ba08f99",
+      "timestamp": 1777365678,
+      "validation_metric": 7116,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 10,
+      "client_id": "fedprox_global",
+      "model_hash": "0xf516c55914c5d0d388805267da56f21303413e24612545fb57efe39c3f54d55a",
+      "timestamp": 1777365679,
+      "validation_metric": 7049,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 11,
+      "client_id": "fedprox_global",
+      "model_hash": "0x3aaef2ab99c94608166cd3b871ac6fb874fa2ac6e22f95bb43afc320064b039c",
+      "timestamp": 1777365680,
+      "validation_metric": 7104,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 12,
+      "client_id": "fedprox_global",
+      "model_hash": "0xc040039cf38d162a3c7f60079f0dafa48758a0f4732cd4d2dd588861b4358a22",
+      "timestamp": 1777365681,
+      "validation_metric": 7120,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 13,
+      "client_id": "fedprox_global",
+      "model_hash": "0x7ebc281b1a396852e0e1f984d3371e5fa93c7695c4e4bf26326e2d2cee936d17",
+      "timestamp": 1777365682,
+      "validation_metric": 7091,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 14,
+      "client_id": "fedprox_global",
+      "model_hash": "0x43572b0380a23d621cd40dc9f7b5ddb7d1491a03684f408ad601253e20f4ab89",
+      "timestamp": 1777365683,
+      "validation_metric": 7105,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 15,
+      "client_id": "fedprox_global",
+      "model_hash": "0x26f8a956e5461a718fa86757694f23ca6f03e85eea64250af193290ee86c67f4",
+      "timestamp": 1777365684,
+      "validation_metric": 7055,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 16,
+      "client_id": "fedprox_global",
+      "model_hash": "0x586802f1320fcba036cc50a7d44e1ade5e831aee7506e7ad51d4fe404c3b3198",
+      "timestamp": 1777365685,
+      "validation_metric": 7055,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 17,
+      "client_id": "fedprox_global",
+      "model_hash": "0x87dbdb77b99a5b8461994c328f7d4ab49dfbbaa66a7ffb068854518cf155755b",
+      "timestamp": 1777365686,
+      "validation_metric": 7060,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 18,
+      "client_id": "fedprox_global",
+      "model_hash": "0x4b5a14ca0ff924f82b5d35cc964fb3704db180a2304f9ac88929c48ab81571d1",
+      "timestamp": 1777365687,
+      "validation_metric": 7085,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 19,
+      "client_id": "fedprox_global",
+      "model_hash": "0x1070c8cefe9bd20b66f0e25cf2fc16705db575995ea255eb3f4f5c247be0b424",
+      "timestamp": 1777365688,
+      "validation_metric": 7060,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    {
+      "round": 20,
+      "client_id": "fedprox_global",
+      "model_hash": "0xfd3f4e4fd3990bbbee7933101d5d84356b68711e417b8df9cbb13ba279ba68b5",
+      "timestamp": 1777365689,
+      "validation_metric": 7064,
+      "sender": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    }
+  ]
+}

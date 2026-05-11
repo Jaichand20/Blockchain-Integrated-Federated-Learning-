@@ -1,0 +1,129 @@
+{
+  "project_name": "A Blockchain-Integrated Federated Learning Framework for Privacy-Preserving Diabetes Diagnosis Across Non-IID Healthcare Institutions",
+  "seed": 42,
+  "raw_data_path": "data/raw/diabetes_prediction_dataset.csv",
+  "processed_train_path": "data/processed/train.csv",
+  "processed_test_path": "data/processed/test.csv",
+  "summary_path": "outputs/summaries/data_summary.json",
+  "central_model_path": "models/central_model.pt",
+  "central_metrics_path": "outputs/results/central_metrics.json",
+  "local_model_dir": "models/local",
+  "local_metrics_path": "outputs/results/local_metrics.json",
+  "fedavg_model_path": "models/fedavg_model.pt",
+  "fedavg_metrics_path": "outputs/results/fedavg_metrics.json",
+  "fedprox_model_path": "models/fedprox_model.pt",
+  "fedprox_metrics_path": "outputs/results/fedprox_metrics.json",
+  "test_size": 0.2,
+  "clients": {
+    "count": 3,
+    "split_column": "age",
+    "split_method": "risk_profile"
+  },
+  "training": {
+    "epochs": 120,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "hidden_size": 16,
+    "threshold": 0.5
+  },
+  "federated": {
+    "rounds": 20,
+    "local_epochs": 3
+  },
+  "fedprox": {
+    "mu": 0.01
+  },
+  "fedprox_tuning": {
+    "mu_values": [
+      0.001,
+      0.01,
+      0.05,
+      0.1
+    ],
+    "metrics_path": "outputs/results/fedprox_tuning.json",
+    "model_dir": "models/fedprox_tuning"
+  },
+  "multi_seed": {
+    "seeds": [
+      1,
+      7,
+      21,
+      42,
+      99
+    ],
+    "metrics_path": "outputs/results/multi_seed_summary.json",
+    "csv_path": "outputs/results/multi_seed_summary.csv",
+    "metrics_dir": "outputs/results/multi_seed",
+    "model_dir": "models/multi_seed",
+    "include_poisoning": true
+  },
+  "poisoning": {
+    "poisoned_client_id": 3,
+    "update_scale": 6.0,
+    "anomaly_multiplier": 2.0,
+    "metrics_path": "outputs/results/poisoning_anomaly_metrics.json",
+    "poisoned_model_path": "models/poisoned_fedavg_model.pt",
+    "defended_model_path": "models/anomaly_defended_model.pt"
+  },
+  "blockchain": {
+    "rpc_url": "http://127.0.0.1:8545",
+    "contract_artifact_path": "smart-contracts/artifacts/contracts/TrainingAuditLog.sol/TrainingAuditLog.json",
+    "contract_address_path": "outputs/blockchain/contract_address.json",
+    "audit_log_path": "outputs/blockchain/audit_log.json",
+    "anomaly_audit_log_path": "outputs/blockchain/anomaly_audit_log.json",
+    "tamper_report_path": "outputs/blockchain/tamper_report.json",
+    "tampered_metrics_path": "outputs/blockchain/tampered_metrics_demo.json",
+    "default_account_index": 0,
+    "metric_name": "f1"
+  },
+  "explainability": {
+    "model_path": "models/fedprox_model.pt",
+    "summary_path": "outputs/results/shap_summary.json",
+    "global_plot_path": "outputs/figures/shap_global_importance.png",
+    "local_plot_path": "outputs/figures/shap_patient_example.png",
+    "background_rows": 50,
+    "sample_rows": 60,
+    "local_sample_index": 0
+  },
+  "figures": {
+    "model_comparison_f1_path": "outputs/figures/model_comparison_f1.png",
+    "poisoning_defense_f1_path": "outputs/figures/poisoning_defense_f1.png",
+    "federated_round_f1_path": "outputs/figures/federated_round_f1.png"
+  },
+  "comparison_output_path": "outputs/results/model_comparison.csv",
+  "comparison_json_path": "outputs/results/model_comparison.json",
+  "target_column": "diabetes",
+  "feature_columns": [
+    "age",
+    "hypertension",
+    "heart_disease",
+    "bmi",
+    "HbA1c_level",
+    "blood_glucose_level",
+    "gender_Female",
+    "gender_Male",
+    "gender_Other",
+    "smoking_history_No Info",
+    "smoking_history_current",
+    "smoking_history_ever",
+    "smoking_history_former",
+    "smoking_history_never",
+    "smoking_history_not current"
+  ],
+  "required_columns": [
+    "gender",
+    "age",
+    "hypertension",
+    "heart_disease",
+    "smoking_history",
+    "bmi",
+    "HbA1c_level",
+    "blood_glucose_level",
+    "diabetes"
+  ],
+  "categorical_columns": [
+    "gender",
+    "smoking_history"
+  ],
+  "zero_missing_columns": []
+}

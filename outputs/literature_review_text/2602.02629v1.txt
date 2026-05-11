@@ -1,0 +1,1702 @@
+                                        Trustworthy Blockchain-based Federated Learning
+                                             for Electronic Health Records: Securing
+                                        Participant Identity with Decentralized Identifiers
+                                                    and Verifiable Credentials
+
+                                          Rodrigo Tertulino1*, Ricardo Almeida1 and Laercio Alencar1
+arXiv:2602.02629v1 [cs.CR] 2 Feb 2026
+
+
+
+
+                                          1*
+                                               Federal Institute of Education, Science, and Technology of Rio
+                                                       Grande do Norte (IFRN), Natal, RN, Brazil.
+
+
+                                         *Corresponding author(s). E-mail(s): rodrigo.tertulino@ifrn.edu.br;
+
+
+                                                                            Abstract
+                                         The digitization of healthcare has generated massive volumes of Electronic
+                                         Health Records (EHRs), offering unprecedented opportunities for training Arti-
+                                         ficial Intelligence (AI) models. However, stringent privacy regulations such as
+                                         GDPR and HIPAA have created data silos that prevent centralized training.
+                                         Federated Learning (FL) has emerged as a promising solution that enables
+                                         collaborative model training without sharing raw patient data. Despite its
+                                         potential, FL remains vulnerable to poisoning and Sybil attacks, in which mali-
+                                         cious participants corrupt the global model or infiltrate the network using
+                                         fake identities. While recent approaches integrate Blockchain technology for
+                                         auditability, they predominantly rely on probabilistic reputation systems rather
+                                         than robust cryptographic identity verification. This paper proposes a Trust-
+                                         worthy Blockchain-based Federated Learning (TBFL) framework integrating
+                                         Self-Sovereign Identity (SSI) standards. By leveraging Decentralized Identifiers
+                                         (DIDs) and Verifiable Credentials (VCs), our architecture ensures only authenti-
+                                         cated healthcare entities contribute to the global model. Through comprehensive
+                                         evaluation using the MIMIC-IV dataset, we demonstrate that anchoring trust in
+                                         cryptographic identity verification rather than behavioral patterns significantly
+                                         mitigates security risks while maintaining clinical utility. Our results show the
+                                         framework successfully neutralizes 100% of Sybil attacks, achieves robust pre-
+                                         dictive performance (AUC = 0.954, Recall = 0.890), and introduces negligible
+                                         computational overhead (<0.12%). The approach provides a secure, scalable, and
+                                         economically viable ecosystem for inter-institutional health data collaboration,
+
+
+
+
+                                                                                1
+     with total operational costs of approximately $18 for 100 training rounds across
+     multiple institutions.
+
+     Keywords: Federated Learning, Blockchain, Self-Sovereign Identity, Electronic Health
+     Records, Verifiable Credentials, Decentralized Identifiers, Healthcare Security,
+     Privacy-Preserving Machine Learning
+
+
+
+
+1 Introduction
+The digital transformation of healthcare has catalyzed an exponential growth in Elec-
+tronic Health Records (EHRs) (Shah and Khan 2020), creating vast repositories of
+clinical data with substantial potential for training high-performance Artificial Intel-
+ligence (AI) models. These models promise to enhance diagnostic accuracy, predict
+patient outcomes, and optimize treatment strategies (McMahan et al. 2017). Never-
+theless, the utility of this data is severely constrained by stringent privacy regulations,
+including the General Data Protection Regulation (GDPR) (Mittal et al. 2024) in
+Europe and the Health Insurance Portability and Accountability Act (HIPAA) (Jensen
+et al. 2007) in the United States. These regulatory frameworks mandate strict controls
+on patient data, effectively creating isolated data silos that prohibit the centralization
+of sensitive medical information across institutions.
+    In response to these challenges, Federated Learning (FL) has emerged as a
+compelling decentralized paradigm that enables multiple healthcare institutions to
+collaboratively train machine learning models without directly sharing their local
+datasets (Benarba and Bouchenak 2025). Instead of centralizing raw data, FL
+participants exchange only computational updates, specifically, model gradients or
+parameters, thereby preserving patient privacy while enabling collaborative intelli-
+gence (Malaviya et al. 2023). This approach represents a fundamental shift from
+traditional centralized learning architectures, offering a promising solution to the
+inherent tension between data utility and privacy protection in healthcare analytics.
+    However, despite its privacy-preserving design, FL in healthcare environments faces
+significant trust and security challenges. Recent systematic reviews have identified
+critical vulnerabilities in traditional FL architectures, particularly concerning the ver-
+ification and authentication of participating entities (Qammar et al. 2023). Among the
+most severe threats are poisoning attacks, wherein malicious actors inject corrupted or
+adversarially crafted gradients to compromise the integrity of the global model, and
+Sybil attacks, wherein adversaries create multiple fake identities to gain disproportion-
+ate influence over the consensus mechanism and model aggregation process (Samy and
+Girdzijauskas 2023; Lian et al. 2023; Zhang and Li 2026; Krauß and Dmitrienko 2023).
+    To address these security concerns, researchers have increasingly turned to
+Blockchain technology as a complementary infrastructure for FL systems. Blockchain
+integration offers several advantages, including providing an immutable audit trail
+for all transactions, removing single points of failure associated with central aggre-
+gators, and enabling transparent enforcement of consensus protocols (Cocco and
+Tonelli 2024). Furthermore, novel frameworks have explored sophisticated incentive
+
+
+                                              2
+mechanisms designed to reward honest participation and penalize malicious behavior
+(Houtan et al. 2020). These blockchain-based FL (BFL) systems represent significant
+progress toward more secure collaborative learning environments.
+    Nevertheless, a critical gap persists in current BFL architectures: the overwhelm-
+ing majority of existing solutions rely on post-hoc reputation scoring mechanisms
+rather than a priori cryptographic identity verification (Nguyen et al. 2022). In these
+systems, trust is typically established reactively, based on the statistical quality of
+submitted gradients or participants’ historical behavior, rather than through proactive
+institutional authentication. This approach proves insufficient for critical healthcare
+environments, where verifying the legitimacy of a participating node, for instance,
+confirming that it represents a licensed hospital or authorized research institution, is
+paramount to ensuring both data security and clinical safety (Zhan et al. 2025).
+    To bridge this fundamental gap, this paper proposes a comprehensive Trustwor-
+thy Blockchain-based Federated Learning (TBFL) (Yang et al. 2023) framework that
+integrates Self-Sovereign Identity (SSI) standards into the collaborative learn-
+ing infrastructure. Specifically, our architecture leverages Decentralized Identifiers
+(DIDs) and Verifiable Credentials (VCs) to shift the trust model from “trust
+in behavior” to “trust in identity.” By enforcing strict authentication protocols at
+the network entry point, we ensure that only verified healthcare providers with legit-
+imate credentials can participate in the federation, thereby preemptively neutralizing
+potential security threats (Das et al. 2023; Shin 2011; Verdonck and Poels 2020).
+    The principal contributions of this research are threefold. First, we systematically
+identify and analyze the critical lack of robust authentication mechanisms in current
+BFL schemes, establishing this gap as a primary security vulnerability that enables
+both Sybil and poisoning attacks. Second, we design and implement a novel TBFL
+architecture that strictly gates participation on the verification of Verifiable Creden-
+tials, ensuring that only authenticated and authorized healthcare providers can submit
+model updates to the aggregation process. Third, we demonstrate, through rigorous
+experimental validation, how DIDs can be seamlessly integrated with Ethereum-based
+Smart Contracts to verify the institutional legitimacy of FL participants before the
+computationally intensive aggregation process commences, thereby optimizing both
+security and efficiency (Dannen et al. 2017).
+    The remainder of this paper is structured as follows. Section 2 provides a compre-
+hensive review of related work in FL security, Blockchain integration, and decentralized
+identity management. Section 3 describes the experimental methodology, dataset pre-
+processing pipeline, and algorithmic implementation. Section 4 presents the detailed
+design of our proposed TBFL architecture, including the integration of DIDs and VCs.
+Section 5 presents the empirical results, including convergence analysis, clinical perfor-
+mance metrics, and an assessment of operational overhead. Finally, Section 6 concludes
+the study by discussing the findings and outlining directions for future research.
+
+2 Related Work
+This section systematically analyzes the evolution of secure collaborative learning in
+healthcare contexts. We categorize existing literature into three primary domains:
+
+
+
+                                            3
+security vulnerabilities inherent in Federated Learning, the integration of Blockchain
+technology to enhance transparency and accountability, and the emerging need for
+robust decentralized identity management systems.
+
+2.1 Security Vulnerabilities in Healthcare Federated Learning
+While Federated Learning effectively mitigates direct data leakage by design, since raw
+patient data never leaves local institutional boundaries, recent studies challenge the
+assumption that gradient sharing is inherently private. As demonstrated by (Valadi
+et al. 2025), sophisticated gradient inversion attacks can reconstruct raw training data
+from shared model updates, particularly when models operate in standard training
+modes without robust obfuscation. This vulnerability is highlighted in the compre-
+hensive survey by (Jimenez-Gutierrez et al. 2025), which categorizes the dual threats
+of privacy leakage and security breaches, emphasizing that mechanisms designed to
+protect one aspect often inadvertently weaken the other.
+    In terms of model integrity, the distributed nature of FL creates opportunities
+for adversarial manipulation that are fundamentally different from those encountered
+in centralized learning. In some research (Campos et al. 2025), these adversaries
+are defined as “Byzantine clients”, malicious participants who inject poisoned model
+updates to induce misclassification or degrade global model performance. In Elec-
+tronic Health Record (EHR) environments, distinguishing these malicious acts from
+legitimate data heterogeneity is exceptionally difficult (Tahir and et al. 2023). This
+challenge is exacerbated by the non-IID nature of medical data, where natural demo-
+graphic variations can mimic the statistical footprint of a poisoning attack (Arbaoui
+et al. 2024).
+    Furthermore, traditional FL architectures often rely on a central aggregator,
+assumed to be honest, which is a single point of failure and lacks transparency. Work
+by (Weng et al. 2021) argues that without an immutable audit trail, it is impossible
+to verify whether the aggregation was performed correctly or if participants behaved
+honestly, necessitating incentive-based and auditable frameworks. Additionally, in
+hierarchical healthcare systems, (Singh et al. 2025) note that integrating differential
+privacy with secure multi-party computation adds computational overhead that can
+hinder real-time applicability.
+    Finally, without robust access control, FL networks remain susceptible to Sybil
+attacks, in which a single adversary masquerades as multiple independent clients to
+influence the global model disproportionately (Srivastava et al. 2024). In healthcare
+contexts, such vulnerabilities underscore the urgent need for architectures that extend
+beyond simple cryptographic management to encompass comprehensive identity
+verification, auditability, and Byzantine-robust aggregation (Rieke et al. 2020).
+
+2.2 Blockchain Integration and Incentive Mechanisms
+The convergence of Blockchain technology and Federated Learning has been exten-
+sively studied to enhance transparency, accountability, and trust in collaborative
+
+
+
+
+                                           4
+learning systems. Blockchain’s inherent properties, including immutability, decen-
+tralization, and cryptographic security, align well with the security requirements of
+distributed machine learning environments.
+    A comprehensive survey by (Ning et al. 2024) systematically examines various
+BFL architectures, demonstrating how smart contracts can effectively automate model
+aggregation procedures while maintaining immutable audit trails of all participant
+contributions. This automation not only reduces the need for trusted third-party
+intermediaries but also ensures that all transactions are transparently recorded and
+verifiable by authorized parties. Beyond mere auditing capabilities, recent research
+has increasingly focused on addressing fairness concerns in collaborative learning
+environments.
+    For instance, (Wang et al. 2022) proposed using Shapley values, a game-theoretic
+concept that quantifies individual contributions to collective outcomes, to calculate
+fair reward distributions among FL participants. Building upon this foundation, (Khan
+and et al. 2024) introduced RewardChain, a specialized incentive mechanism designed
+specifically for the Internet of Medical Things (IoMT) ecosystem. This framework aims
+to incentivize high-quality data contributions while penalizing free-riding behavior or
+malicious participation.
+    However, despite these significant advances, current BFL solutions predominantly
+focus on evaluating the output of participants, namely the quality and utility of submit-
+ted model updates, rather than rigorously validating the source of these contributions.
+This output-centric approach creates a fundamental security gap by assuming that
+gradient quality alone is sufficient to establish trust, without verifying whether the
+submitting entity is a legitimate healthcare institution with proper authorization to
+access and process sensitive medical data.
+
+2.3 The Critical Gap: Identity Verification and Trust
+    Establishment
+The prevailing reliance on algorithmic reputation scoring in current BFL systems
+introduces a critical “cold start” problem that undermines both security and fairness.
+Specifically, a newly established, entirely legitimate hospital or research institution
+enters the network with no prior reputation, potentially leading to unjustified distrust
+and exclusion from collaborative learning opportunities. Conversely, a sophisticated
+adversary could strategically build a reputation over an extended period by submit-
+ting benign updates before ultimately launching a coordinated poisoning attack once
+sufficient trust has been established.
+    Recent comprehensive work by Naghmouchi and Laurent (Naghmouchi and
+Laurent 2025) provides an in-depth analysis of Self-Sovereign Identity systems,
+emphasizing the critical importance of privacy-by-design principles in digital identity
+management. Their systematic component-level analysis demonstrates that SSI frame-
+works, particularly those that use Decentralized Identifiers and Verifiable Credentials,
+provide robust mechanisms for establishing cryptographic trust without relying on
+centralized authorities. However, as the authors acknowledge, the practical integration
+of SSI technologies into automated machine learning workflows, especially in regulated
+healthcare environments, remains largely unexplored territory. Furthermore, López
+
+
+                                           5
+Martı́nez et al. (Martı́nez et al. 2026) demonstrate the successful implementation of
+SSI-based access control mechanisms in healthcare contexts, specifically addressing
+the challenge of managing diverse stakeholder identities while maintaining FHIR (Fast
+Healthcare Interoperability Resources) compatibility. Their framework validates that
+role-based access control, when coupled with blockchain-enforced credential verifica-
+tion, can effectively manage complex healthcare ecosystems at a national scale while
+satisfying stringent privacy regulations such as GDPR and HIPAA.
+    The work by (Kubach and Roßnagel 2024) addresses the broader challenges of
+Self-Sovereign Identity adoption, noting that while SSI provides a theoretically sound
+framework for user-centric identity control and privacy preservation, its practical inte-
+gration into automated machine learning workflows remains largely unexplored. The
+authors highlight specific technical and operational challenges, including the complex-
+ity of credential issuance processes, the need for standardized verification protocols,
+and the computational overhead associated with cryptographic identity verification.
+    Our research directly addresses this identified gap by bridging the theoretical
+promise of SSI with the practical requirements of secure healthcare FL. Unlike the
+approach taken by (Lo et al. 2022), which primarily focuses on post-hoc account-
+ability mechanisms that trace malicious behavior after model corruption has already
+occurred, our framework emphasizes preventive security through strict entry control.
+Specifically, we leverage DIDs and VCs to enforce rigorous authentication require-
+ments, ensuring that no participant can contribute to the collaborative learning process
+until they are authenticated.
+    By validating credentials issued by trusted authorities, such as national Ministries
+of Health, medical licensing boards, or accredited healthcare consortia, directly within
+the smart contract execution layer, we effectively prevent unauthorized nodes from
+ever submitting model updates. This proactive approach fundamentally neutralizes
+both Sybil attacks (by ensuring each credential corresponds to exactly one verified
+institution) and poisoning attacks (by limiting participation to entities with verified
+institutional legitimacy and regulatory compliance). Consequently, our TBFL frame-
+work represents a paradigm shift from reactive threat detection to proactive threat
+prevention in collaborative healthcare machine learning.
+
+3 Methodology
+This section presents the comprehensive experimental methodology employed to
+validate the proposed TBFL framework. We describe the data acquisition and prepro-
+cessing pipeline, the algorithmic formalization of both on-chain security mechanisms
+and off-chain learning procedures, and the experimental setup used for empirical
+evaluation.
+
+3.1 Data Acquisition and Preprocessing Pipeline
+To ensure clinical relevance, experimental reproducibility, and alignment with real-
+world healthcare scenarios, we established a rigorous data extraction and preprocessing
+pipeline anchored on the Medical Information Mart for Intensive Care (MIMIC-IV)
+database version 3.1 (Johnson and et al. 2023), as illustrated in Figure 1. MIMIC-IV
+
+
+                                           6
+is a publicly available, de-identified clinical database comprising comprehensive health
+data from patients admitted to intensive care units at Beth Israel Deaconess Medical
+Center. The database was hosted on a local PostgreSQL instance to facilitate efficient
+querying and data manipulation.
+    To enable robust mortality prediction, the feature set extends beyond administra-
+tive data. We extracted 25 features, including:
+• Demographics: Age, Gender, Ethnicity, Insurance Type.
+• Clinical Context: Admission Location (Emergency/Referral), First Care Unit
+  (MICU/SICU), Charlson Comorbidity Index.
+• Physiological Proxies: Length of Stay (LOS), ICD-10 Groupings (Sepsis, Heart
+  Failure codes).
+
+3.1.1 Federated Partitioning and Leakage Prevention
+The simulation environment comprised K = 10 distinct client nodes. To simulate a
+realistic non-IID (Non-Independently and Identically Distributed) healthcare environ-
+ment, data was partitioned using a Dirichlet distribution with concentration parameter
+α = 0.5, creating significant heterogeneity in class prevalence across clients.
+    A strict chronological and stratified split (80% Training, 20% Testing) was per-
+formed locally at each client before any resampling technique was applied. The
+SMOTETomek algorithm was applied exclusively to the local training folds. The val-
+idation and test sets remained imbalanced (with the original distribution) to ensure
+realistic performance evaluation.
+
+3.1.2 Model Architecture and Hyperparameters
+The local model is a Multi-Layer Perceptron (MLP) with the following architecture:
+Input Layer (25 neurons) → Hidden Layer 1 (64 neurons, ReLU, Dropout 0.2) → Hid-
+den Layer 2 (32 neurons, ReLU) → Output Layer (1 neuron, Sigmoid). Optimization
+was performed using SGD with Learning Rate η = 0.01, Momentum=0.9, and Weight
+Decay=1e − 5. For the FedProx algorithm, the proximal term µ was set to 0.01 to
+handle statistical heterogeneity. The federation ran for R = 100 global rounds, with
+E = 3 local epochs per round and Batch Size B = 32.
+
+3.1.3 Cohort Selection via Structured Query Language
+The initial data filtration was executed directly within the PostgreSQL database
+engine to maximize computational efficiency and minimize data transfer overhead.
+Specifically, we defined a materialized view, mimiciv hosp.mortalidade features,
+that aggregates demographic information, admission characteristics, and relevant
+clinical indicators from multiple normalized tables in the MIMIC-IV schema.
+    The cohort inclusion criteria were rigorously defined to ensure clinical validity
+and statistical consistency. First, we restricted the study population to adult patients
+aged 18 years or older at the time of hospital admission to avoid pediatric cases that
+may exhibit fundamentally different clinical patterns and require specialized model-
+ing approaches. Second, to prevent data leakage and eliminate potential correlation
+
+
+                                           7
+Fig. 1 Detailed Experimental Pipeline. Note the explicit separation of the Test Set before applying
+SMOTETomek to prevent data leakage. The Blockchain layer acts as a gatekeeper between local
+training and global aggregation.
+
+
+biases arising from repeated admissions of the same individual, we selected only the
+first hospital admission per unique patient identifier. This constraint ensures statis-
+tical independence among training samples, a critical assumption for reliable model
+evaluation. Third, we excluded all records containing missing values for the binary
+target variable hospital expire flag, which encodes in-hospital mortality status (0
+for survival, 1 for death during hospitalization).
+    Following these stringent inclusion criteria, the SQL-level filtering process yielded
+a base cohort comprising N = 546,028 unique hospital admissions, representing a
+large-scale, clinically diverse dataset suitable for training robust predictive models.
+
+3.1.4 Feature Engineering and Class Balancing Techniques
+The transition from the SQL-based extraction to the Federated Learning training
+environment necessitated several critical preprocessing steps to ensure data quality
+and model convergence. The extracted dataset includes both categorical features, such
+as patient gender, self-reported race, insurance type, and admission care unit, and
+numerical indicators related to admission characteristics.
+    Two essential preprocessing transformations were applied to prepare the data for
+neural network training. First, categorical variables were systematically converted to
+numerical tensor representations via label encoding. Specifically, string descriptors for
+clinical units, demographic categories, and insurance types were mapped to unique
+integer indices compatible with the Multi-Layer Perceptron (MLP) input layer (Pic-
+cioni Costa et al. 2023). This encoding preserves the categorical nature of variables
+while enabling efficient tensor operations during backpropagation.
+
+
+                                                8
+    Second, recognizing the severe class imbalance characteristic of mortality predic-
+tion datasets, where survival cases vastly outnumber mortality events, potentially
+leading to models that trivially predict survival for all cases, we applied the SMOTE-
+Tomek algorithm (Batista et al. 2004) locally at each federated client. SMOTETomek
+is a hybrid resampling technique that synergistically combines two complementary
+strategies: Synthetic Minority Over-sampling Technique (SMOTE), which generates
+synthetic examples of the minority class by interpolating in feature space, and
+Tomek Links removal, which eliminates borderline and noisy examples to clean deci-
+sion boundaries. This combined approach results in balanced training sets for each
+federated participant while mitigating the risk of overfitting to synthetic samples.
+
+3.2 Algorithmic Formalization
+To ensure experimental reproducibility and provide a clear specification of the pro-
+posed system’s security guarantees, we formalize the TBFL framework through two
+complementary algorithms. Algorithm 1 details the access control logic enforced by
+the Ethereum Smart Contract, operating on-chain to verify participant credentials.
+Algorithm 2 describes the Federated Learning orchestration process, integrating the
+FedProx optimization algorithm with blockchain-based identity verification.
+
+
+Algorithm 1 Smart Contract Access Control (On-Chain Verification)
+Require: Sender Address addrsender , Model Update Hash hmodel
+ 1: Global State: Registry ← {DIDissuer : True}
+ 2: Event: U pdateAccepted(round, hmodel )
+ 3: // Function: AuthorizeWorker (Called by Credential Issuer)
+ 4: if msg.sender ̸= Issuer then
+ 5:    Revert “Unauthorized: Only designated Issuer can grant credentials”
+ 6: end if
+ 7: Registry [addrworker ] ← True
+ 8: Emit W orkerAuthorized(addrworker )
+ 9:
+10: // Function: SubmitUpdate (Called by FL Participant)
+11: is authorized ← Registry [msg.sender]
+12: if is authorized is False then
+13:    Revert “Access Denied: No Valid Verifiable Credential”
+14: end if
+15: CurrentT ask.hash ← hmodel
+16: Emit U pdateAccepted(CurrentT ask.round, hmodel )
+17: Return True
+
+
+
+   Algorithm 1 implements a deterministic gatekeeper mechanism that enforces strict
+access control at the blockchain level. Notably, the computational cost, measured in
+Ethereum Gas units, is minimized by storing only the boolean authorization sta-
+tus and cryptographic hashes of model updates, rather than the high-dimensional
+
+
+
+                                          9
+weight matrices themselves (Madrigal-Cianci et al. 2025). This design decision ensures
+scalability while maintaining security guarantees.
+    The smart contract maintains a global registry mapping worker addresses to
+their authorization status. When a credential issuer (verified through the msg.sender
+attribute) authorizes a new participant, the registry is updated accordingly. Subse-
+quently, when a participant attempts to submit a model update, the contract first
+verifies their authorization status before accepting the submission. This two-step pro-
+cess ensures that only pre-verified entities can contribute to the federated learning
+process.
+
+
+Algorithm 2 Secure Federated Learning Orchestration (Off-Chain Training)
+Require: Authorized Participants P = {1, ..., K}, Training Rounds R, Initial Global
+    Model w0 , Proximal Term µ
+ 1: for round t = 1 to R do
+ 2:   Server broadcasts current global model wt−1 to all participants k ∈ P
+ 3:   Initialize empty set of validated updates: St ← ∅
+ 4:   for each client k ∈ P in parallel do
+ 5:      Local Training Phase (Off-Chain):
+ 6:      Execute FedProx optimization: wkt ← arg minw Lk (w) + µ2 ∥w − wt−1 ∥2
+ 7:      Compute cryptographic hash: hk ← SHA256(wkt )
+ 8:
+ 9:     Identity Verification Phase (On-Chain):
+10:     Submit transaction: tx ← SmartContract.SubmitUpdate(hk )
+11:     if tx is Confirmed on Blockchain then
+12:        Transmit local model update wkt to aggregation server
+13:        St ← St ∪ {k}
+14:     else
+15:        Discard update and log potential security violation
+16:     end if
+17:   end for
+18:
+19:   Secure Aggregation Phase: P
+20:   Compute weighted average: wt ← k∈St P nk nj wkt
+                                                j∈St
+21:   where nk represents the number of training samples at client k
+22: end for
+23: return Converged global model wR
+
+
+
+    Algorithm 2 illustrates the complete federated learning workflow, highlighting the
+critical integration point between off-chain computation and on-chain verification. The
+algorithm employs FedProx (Li et al. 2020), a robust variant of Federated Averaging
+(FedAvg) that adds a proximal term µ to penalize large deviations from the global
+model, thereby improving convergence stability in heterogeneous data environments.
+
+
+
+
+                                          10
+    The key innovation in our approach is reflected in steps 8 through 12, where local
+training results are propagated to the aggregation server if and only if the correspond-
+ing blockchain transaction is successfully mined and confirmed. This strict coupling
+between identity verification and model aggregation mathematically precludes unau-
+thorized nodes from influencing the global model, regardless of the sophistication of
+their attack strategy.
+    The formalization provided by these algorithms establishes clear security guaran-
+tees that are both deterministic (not probabilistic) and verifiable through blockchain
+consensus. By explicitly requiring blockchain confirmation before accepting any model
+update (Algorithm 2, line 11), and by implementing strict access control within the
+smart contract (Algorithm 1, lines 10-13), we create a provably secure framework where
+the integrity of the global model is mathematically protected against unauthorized
+manipulation.
+
+4 Proposed Architecture
+To systematically address the security vulnerabilities identified in Section 2, par-
+ticularly Sybil and poisoning attacks, we propose a comprehensive Trustworthy
+Blockchain-based Federated Learning (TBFL) framework. In contrast to traditional
+architectures that rely primarily on post-training validation or centralized whitelist-
+ing, our approach enforces a strict “Identity-First” security policy. This architectural
+paradigm shift prioritizes cryptographic identity verification as the foundational layer
+upon which all subsequent collaborative learning operations are built.
+    The TBFL architecture is structured around three synergistic logical layers: the
+Identity Layer, which implements Self-Sovereign Identity standards; the Coordination
+Layer, which leverages Blockchain technology for consensus and access control; and
+the Learning Layer, which executes the federated machine learning protocol. Figure 2
+provides a high-level overview of the complete architecture and the interaction flows
+between these layers.
+
+4.1 Architectural Components
+4.1.1 The Identity Layer: Self-Sovereign Identity Infrastructure
+The Identity Layer serves as the foundational mechanism for establishing trust,
+cryptographically verifying the legitimacy of all network participants before any com-
+putational tasks commence. This layer implements two core standards defined by the
+World Wide Web Consortium (W3C), specifically designed to enable decentralized,
+privacy-preserving identity management (Sporny et al. 2022).
+    Decentralized Identifiers (DIDs): Each participating entity in the TBFL net-
+work, including hospitals, research institutions, clinical laboratories, and aggregation
+nodes, generates a globally unique Decentralized Identifier (Alzahrani 2026). Unlike
+traditional centralized identity systems, where identifiers are issued and controlled by
+certificate authorities, DIDs are self-generated and cryptographically secured through
+public-key cryptography. Each DID is intrinsically linked to a private-public key pair,
+where the private key remains exclusively under the control of the entity that created
+
+
+                                          11
+Fig. 2 High-level architecture of the proposed TBFL framework, illustrating the integration of the
+Identity Layer (SSI with DIDs and VCs), Coordination Layer (Blockchain-based smart contracts),
+and Learning Layer (Federated Learning with FedProx).
+
+
+it, thereby ensuring that no central authority can revoke, modify, or impersonate the
+identity without cryptographic proof.
+     The DID specification follows the format did:method:identifier, where the
+method component specifies the blockchain or distributed ledger used for DID resolu-
+tion. For instance, a hospital might possess a DID such as did:ethr:0x1234...abcd,
+which can be publicly resolved on the Ethereum blockchain to retrieve the associ-
+ated public key and service endpoints. This design ensures both global uniqueness and
+cryptographic verifiability while eliminating single points of failure associated with
+centralized identity providers.
+     Verifiable Credentials (VCs): While DIDs establish cryptographic identity,
+they alone cannot distinguish between a legitimate healthcare institution and a mali-
+cious actor. To address this limitation, we introduce the role of a Trusted Issuer,
+typically a regulatory body such as a Ministry of Health, a national medical licens-
+ing board, or an accredited healthcare consortium. The Trusted Issuer is responsible
+for conducting rigorous off-chain verification of an entity’s real-world credentials,
+including institutional licenses, regulatory compliance certifications, and ethical review
+approvals (Sporny et al. 2019).
+     Upon successful verification, the Issuer creates a Verifiable Credential that for-
+mally attests to specific attributes of the healthcare institution. For example, a VC
+might assert that “Hospital A is a licensed Level-III Trauma Center authorized to
+process patient data for research purposes.” This credential is then cryptographically
+signed using the Issuer’s private key and transmitted to the hospital’s digital iden-
+tity wallet. The credential structure includes essential metadata such as issuance date,
+
+
+
+                                               12
+expiration date, and revocation status identifiers, enabling dynamic trust management
+throughout the credential lifecycle.
+    Critically, VCs leverage zero-knowledge proof techniques when appropriate, allow-
+ing institutions to prove possession of certain attributes (e.g., “is a licensed hospital”)
+without revealing unnecessary details (e.g., specific patient volume or financial data).
+This selective disclosure mechanism preserves institutional privacy while maintaining
+the necessary trust guarantees for secure collaboration.
+
+4.1.2 The Coordination Layer: Blockchain-Based Access Control
+The Coordination Layer implements the enforcement mechanisms for the identity poli-
+cies defined in the Identity Layer. Rather than processing computationally intensive
+model weight matrices directly on-chain, which would be prohibitively expensive given
+current blockchain transaction costs, this layer employs smart contracts as lightweight
+yet cryptographically secure gatekeepers.
+    Registry Smart Contract: The Registry Contract maintains an immutable,
+append-only mapping of DIDs to their corresponding public keys and authorization
+status. This contract implements two primary functions. First, it stores the verification
+results of Verifiable Credentials, recording which DIDs have been authenticated by
+which Trusted Issuers. Second, it manages the revocation registry, enabling Issuers to
+invalidate credentials in cases of institutional misconduct, license expiration, or secu-
+rity breaches. All state changes within the Registry Contract are logged as blockchain
+events, creating a permanent audit trail that can be retrospectively analyzed for
+security monitoring and compliance verification.
+    Federated Learning Task Contract: The FL Task Contract orchestrates indi-
+vidual training rounds and enforces participation requirements. When a new federated
+learning task is initialized, for instance, training a sepsis prediction model across
+oncology centers, the task creator specifies eligibility criteria through a combination
+of required credential types and issuer whitelist. For example, eligibility might be
+restricted to institutions holding VCs issued by specific national health authorities
+and certified for oncological data processing.
+    When a participant wishes to join a specific training round, they submit a transac-
+tion containing a Verifiable Presentation derived from their VC. The smart contract
+executes a deterministic verification protocol: it retrieves the Issuer’s public key from
+the Registry Contract, validates the cryptographic signature on the credential, checks
+the credential’s expiration and revocation status, and confirms that the credential
+attributes match the task requirements. Only if all verification steps succeed is the
+participant’s DID added to the authorized set for that specific round. This gran-
+ular, per-round authorization enables fine-grained access control while maintaining
+computational efficiency.
+
+4.1.3 The Learning Layer: Privacy-Preserving Model Training
+The Learning Layer implements the actual machine learning computations while
+leveraging the security guarantees provided by the lower layers. To address scala-
+bility concerns and minimize on-chain storage costs, we adopt a hybrid architecture
+combining off-chain computation with on-chain verification.
+
+
+                                            13
+    Local Training: Authorized healthcare institutions download the current global
+model from a distributed storage system, such as the InterPlanetary File System
+(IPFS) (Tahir et al. 2024). Each institution then performs local training on its pri-
+vate EHR dataset using the FedProx algorithm, which extends standard Federated
+Averaging by adding a proximal term that limits parameter drift. This modification is
+particularly beneficial in healthcare settings where data heterogeneity across institu-
+tions is substantial, driven by variations in patient demographics, disease prevalence,
+and clinical practices.
+    Secure Model Update Submission: Rather than uploading multi-megabyte
+model parameter matrices directly to the blockchain, which would incur prohibitive
+transaction costs and exceed block size limits, participants employ a content-addressed
+storage approach. Specifically, the locally trained model parameters are uploaded to
+IPFS, which returns a unique Content Identifier (CID), a cryptographic hash that
+serves as an immutable pointer to the data. Only this compact CID (typically 46
+bytes) is submitted to the FL Task Contract along with a digital signature created
+using the participant’s DID private key.
+    This design achieves multiple objectives simultaneously. First, it drastically reduces
+blockchain storage requirements and associated costs. Second, it preserves the integrity
+of the content guarantee, as any modification to the model parameters would result
+in a different CID. Third, it creates a non-repudiable audit trail, as the blockchain
+permanently records which DID submitted which model version at what timestamp.
+Finally, it enables efficient verification, as the aggregation server can retrieve mod-
+els from IPFS using the CIDs recorded on-chain while verifying the authenticity of
+submissions through blockchain consensus.
+
+4.2 Trustworthy Federated Learning Workflow
+The interaction between the three architectural layers follows a carefully designed
+four-phase security protocol, as illustrated in Figure 3. Each phase builds on the
+cryptographic guarantees established in the previous phase. This sequential approach
+ensures that security is enforced at every stage of the collaborative learning process,
+from initial participant onboarding through final model aggregation.
+    Phase 1: Onboarding and Credential Issuance.
+    Before any entity can participate in the federated learning network, it must
+first undergo a rigorous authentication process conducted by the Trusted Issuer.
+A prospective participant Pi initiates this process by submitting a formal request
+for accreditation, accompanied by verifiable documentation of institutional legiti-
+macy, such as medical licenses, regulatory compliance certificates, and ethical review
+approvals. The Trusted Issuer conducts thorough due diligence, potentially includ-
+ing site visits, background checks, and verification of credentials with regulatory
+authorities. Upon successful verification, the Issuer creates a Verifiable Credential that
+formally attests to Pi attributes and authorization scope. This VC is cryptographi-
+cally signed using the Issuer’s private key and transmitted to Pi digital identity wallet.
+Simultaneously, Pi registers its DID on the blockchain by submitting a transaction
+that anchors its public key to the distributed ledger, establishing a publicly verifiable
+identity anchor.
+
+
+                                           14
+Fig. 3 Trustworthy Federated Learning (TBFL) Workflow. The timeline illustrates the four sequen-
+tial security phases: (1) Onboarding and Credential Issuance via a Trusted Issuer; (2) Authentication
+and Task Selection managed by the Smart Contract; (3) Authenticated Model Update Submission
+leveraging IPFS and DID signatures; and (4) Secure Aggregation, where only verified updates are
+incorporated into the global model.
+
+
+    Phase 2: Authentication and Task Selection.
+    When a new federated learning task is initialized, for example, collaborative train-
+ing of a mortality prediction model across intensive care units, the task coordinator
+publishes the participation requirements to the FL Task Contract. These require-
+ments may include specific credential types (e.g., ”Licensed ICU facility”), issuer
+constraints (e.g., credentials must be issued by designated national health authorities),
+and data quality prerequisites. A participant Pi interested in joining the task submits
+a blockchain transaction containing a Verifiable Presentation, which is a cryptographic
+proof derived from its VC that selectively discloses only the attributes necessary for
+eligibility verification. The smart contract executes a deterministic verification algo-
+rithm: it retrieves the Issuer’s public key from the Registry Contract, validates the
+cryptographic signature on the presentation, verifies that the credential has not expired
+or been revoked, and confirms that the disclosed attributes satisfy the task require-
+ments. If all verification steps succeed, Pi DID is added to the whitelist of authorized
+participants for that specific training round.
+    Phase 3: Authenticated Model Update Submission.
+    Once authorized, Pi downloads the current global model from IPFS and performs
+local training on its private dataset using the FedProx algorithm. After local training
+converges, Pi computes the updated model parameters Wi and uploads them to IPFS,
+receiving a Content Identifier CIDi in return. To create a non-repudiable proof of
+authorship, Pi computes a cryptographic hash of both the model parameters and
+relevant metadata, then signs this hash using its DID private key. This digital signature
+
+
+                                                 15
+ensures that no other entity can falsely claim authorship of Pi contribution. Pi then
+submits a blockchain transaction to the FL Task Contract containing the CIDi , the
+cryptographic signature, and a timestamp. The smart contract validates the signature
+against Pi public key (retrieved from the DID registry) and verifies that Pi remains
+authorized for the current round. Only if both conditions are satisfied does the contract
+accept the submission and emit an event logging the contribution.
+    Phase 4: Secure Aggregation and Model Update. The aggregation node
+monitors blockchain events to identify all successfully submitted model updates for
+the current round. For each accepted submission, the aggregator retrieves the corre-
+sponding model parameters from IPFS using the recorded CID. Before incorporating
+any update into the aggregation process, the aggregator performs a final verification.
+If the aggregator bypasses earlier security checks, their malicious update will be fil-
+tered out before it affects. If DID possesses a valid and non-revoked VC, and validates
+the cryptographic signature on the model hash. Only updates that pass all three ver-
+ification checks are included in the weighted average aggregation. This multi-layered
+verification approach ensures that even if an attacker somehow bypasses earlier secu-
+rity checks, their malicious update will be filtered out before affecting the global model.
+Once aggregation is complete, the new global model is uploaded to IPFS, and its CID
+is recorded on the blockchain, making it available for the next training round.
+    By strictly coupling each phase of the federated learning workflow with cryp-
+tographic identity verification, our TBFL architecture effectively neutralizes Sybil
+attacks at their source. An attacker would need to compromise the Trusted Issuer,
+a significantly more difficult challenge than simply generating random cryptographic
+keys, to create valid VCs for fake institutional identities. Furthermore, the immutable
+audit trail maintained on the blockchain enables retrospective security analysis, facil-
+itating the detection of sophisticated multi-phase attacks and supporting compliance
+with healthcare data governance regulations.
+
+5 Experimental Results and Discussion
+This section presents a thorough empirical evaluation of the proposed Trustworthy
+Blockchain-based Federated Learning (TBFL) architecture. Our experimental study
+was conducted over 100 communication rounds using the MIMIC-IV dataset. We
+designed an evaluation framework to systematically assess four critical dimensions of
+system performance: algorithmic stability and convergence properties; clinical predic-
+tive reliability and safety; operational feasibility, including computational overhead
+and economic viability; and a security analysis focused on Sybil attack mitigation.
+Through this comprehensive analysis, we demonstrate that integrating SSI-based iden-
+tity verification enhances security without compromising learning efficiency or clinical
+utility.
+
+5.1 Convergence Stability and Robustness Against
+    Adversarial Attacks
+A fundamental concern in decentralized learning environments is maintaining algorith-
+mic stability under two challenging conditions: the presence of adversarial participants
+
+
+                                            16
+attempting to corrupt the global model and the inherent statistical heterogeneity
+of data distributed across multiple institutions. To evaluate the TBFL framework’s
+resilience under these conditions, we conducted extensive experiments comparing the
+convergence behavior of our secured architecture against an unprotected baseline
+system lacking identity verification.
+    Figure 4 illustrates the temporal evolution of the global model’s performance
+across 100 training rounds. The left panel demonstrates that the TBFL frame-
+work achieves rapid convergence, with global accuracy stabilizing at approximately
+Round 4 and maintaining a consistent performance level above 88% thereafter. This
+rapid stabilization indicates that the FedProx algorithm, combined with our secure
+aggregation mechanism, effectively synthesizes knowledge from heterogeneous insti-
+tutional datasets despite their non-IID characteristics. The right panel depicts the
+corresponding loss trajectory, showing a smooth monotonic decrease that asymptot-
+ically approaches L ≈ 0.272, confirming robust optimization without oscillations or
+divergence.
+
+
+
+
+Fig. 4 Long-term convergence analysis over 100 federated learning rounds. Left panel: Global accu-
+racy rapidly stabilizes around Round 4, achieving approximately 88.1% and maintaining stability
+throughout subsequent rounds. Right panel: Global loss exhibits consistent minimization, converging
+to L ≈ 0.272, demonstrating robust optimization free from adversarial perturbations.
+
+
+    Critically, this stability was maintained even under simulated adversarial attacks.
+During the experimental evaluation, we introduced a malicious node that attempted to
+participate without valid credentials, submitting corrupted gradient updates designed
+to degrade model performance. The TBFL framework’s smart contract layer suc-
+cessfully detected and rejected 100% of these unauthorized submission attempts,
+preventing any malicious updates from influencing the aggregation process. To quan-
+tify the security benefit, we conducted a comparative experiment using an unprotected
+baseline system that lacked identity verification. In the baseline scenario, the same
+adversarial node was able to inject corrupted updates, resulting in a statistically sig-
+nificant degradation in model accuracy (mean accuracy drop of 12.3%, p < 0.001
+
+
+
+
+                                                17
+based on an independent samples t-test). This stark contrast confirms that cryp-
+tographic identity verification provides a robust defense mechanism that traditional
+reputation-based approaches cannot match.
+    To further assess the robustness of the FedProx algorithm within our secure
+architecture, particularly under realistic conditions of data heterogeneity, we ana-
+lyzed the individual performance trajectories of three representative federated clients
+with substantially different patient population characteristics. Figure 5 presents this
+comparative analysis.
+
+
+
+
+Fig. 5 Impact of data heterogeneity on individual client and global model performance. Despite sig-
+nificant variations in local data distributions, as illustrated by the divergent performance trajectories
+of Hospital A (serving a predominantly elderly population) and Hospital C (specializing in trauma
+cases), the aggregated global model (black line) maintains stable, high performance, demonstrating
+effective knowledge synthesis across heterogeneous institutional datasets.
+
+
+    As shown in Figure 5, individual hospitals exhibit noticeable performance variance
+throughout the training process. For instance, Hospital C, which specializes in complex
+trauma cases with higher baseline mortality rates, demonstrates lower local accuracy
+initially compared to Hospital A, which serves a more general patient population.
+However, the aggregated global model successfully synthesizes complementary knowl-
+edge from all participants, maintaining a stable upward trajectory that eventually
+outperforms individual local models. This result confirms two important properties of
+our framework. First, the proximal term in FedProx (µ = 0.01) effectively mitigates
+the risk of catastrophic divergence that can occur when aggregating models trained
+on highly non-IID data. Second, the blockchain-based verification mechanism ensures
+that only legitimate institutional updates, regardless of their immediate performance,
+contribute to the global model, thereby preventing malicious nodes from exploiting
+data heterogeneity to mask adversarial updates (Broshka and Jahankhani 2025).
+
+
+
+
+                                                   18
+5.2 Clinical Predictive Performance and Safety Metrics
+While algorithmic stability is necessary, it is not sufficient to ensure clinical deploy-
+ment readiness. Healthcare prediction models must additionally demonstrate robust
+performance on clinically relevant metrics, particularly those related to patient safety.
+In the context of ICU mortality prediction, minimizing False Negatives, instances in
+which the model incorrectly predicts survival for patients who subsequently die, is
+of paramount importance, as these errors could result in inadequate monitoring or
+delayed interventions for high-risk patients.
+    Figure 6 presents the temporal evolution of four critical performance metrics
+throughout the 100 training rounds: precision, recall (sensitivity), F1-score, and Area
+Under the Receiver Operating Characteristic Curve (AUC-ROC) (Tharwat 2020). The
+AUC-ROC converges to 0.954, indicating excellent discriminative ability and suggest-
+ing that the model can effectively distinguish between patients at high and low risk of
+mortality. Notably, the recall metric stabilizes at 0.890, demonstrating that the model
+successfully identifies approximately 89% of actual mortality cases, thereby minimizing
+the clinically dangerous False Negative rate.
+
+
+
+
+Fig. 6 Evolution of clinical performance metrics across 100 federated learning rounds. The rapid
+convergence and sustained high performance across precision (0.876), recall (0.890), F1-score (0.883),
+and AUC-ROC (0.954) demonstrate the model’s clinical reliability and safety profile for mortality
+prediction tasks.
+
+
+    To provide deeper insight into the model’s decision-making characteristics and
+clinical safety profile, Figure 7 presents the confusion matrix of the final converged
+global model evaluated on a held-out test set comprising 54,603 patient admissions.
+    The confusion matrix reveals several clinically favorable characteristics. First, the
+model achieves a high True Positive rate (5,342 correctly identified mortality cases),
+ensuring that patients requiring intensive monitoring are appropriately flagged. Sec-
+ond, the False Negative count remains relatively low (659 cases), corresponding to the
+89% recall metric reported earlier. Third, while the model does produce a moderate
+
+
+                                                 19
+Fig. 7 Confusion matrix of the final global model evaluated on the test set. The low incidence of
+False Negatives (bottom-left quadrant, 659 cases) relative to True Positives (5,342 cases) demonstrates
+that the model maintains a conservative, safety-oriented prediction strategy that effectively identifies
+the vast majority of high-risk patients requiring intensive monitoring and intervention.
+
+
+number of False Positives (4,762 cases), this represents a clinically acceptable trade-off
+in critical care contexts, where the cost of missing a high-risk patient (False Negative)
+far exceeds the cost of providing additional monitoring to a patient who ultimately
+survives (False Positive).
+    This conservative prediction strategy is directly attributable to the SMOTE-
+Tomek balancing pipeline described in Section 3.1. By ensuring that each local model
+is trained on balanced datasets, we prevent the trivial solution of predicting sur-
+vival for all cases,a common pitfall in imbalanced medical datasets. Furthermore, the
+blockchain-verified aggregation ensures that this balanced approach is consistently
+maintained across all participating institutions, as the system rejects updates from any
+participant whose credentials cannot be verified, regardless of their apparent model
+performance.
+
+5.3 Operational Overhead and Economic Feasibility Analysis
+Beyond algorithmic performance and clinical safety, the practical deployment of
+any collaborative learning system in healthcare environments depends critically
+on its computational efficiency and economic sustainability (Kaissis et al. 2020).
+Blockchain-based systems have historically been criticized for introducing substantial
+computational overhead and prohibitive transaction costs (Nguyen et al. 2021). To
+address these concerns, we conducted a comprehensive analysis of both the tempo-
+ral overhead introduced by on-chain verification and the cumulative financial cost of
+operating the TBFL framework over extended training periods.
+    Figure 8 presents a comparative analysis of the computational time required for
+different components of the federated learning workflow. The blue bars represent
+the average time for local model training on each client’s private dataset, while the
+orange bars indicate the time required for on-chain blockchain verification of credential
+validity and update authenticity.
+    The results demonstrate that on-chain verification introduces negligible latency
+relative to the computational cost of model training. Specifically, while local train-
+ing operations require approximately 17 seconds per communication round (varying
+
+
+                                                  20
+Fig. 8 Computational overhead analysis comparing off-chain training time versus on-chain ver-
+ification latency. Local training operations require approximately 17 seconds per round, while
+blockchain-based identity verification introduces minimal additional latency of approximately 0.02
+seconds (representing less than 0.12% overhead), thereby demonstrating excellent scalability without
+compromising security guarantees.
+
+
+slightly based on local dataset size and computational resources), the blockchain
+verification step adds only approximately 0.02 seconds of additional latency. This rep-
+resents a mere 0.12% overhead, imperceptible from an operational perspective and not
+meaningfully affecting overall training time. This efficiency is achieved by our architec-
+tural choice to store only lightweight cryptographic hashes and authorization booleans
+on-chain, rather than the full high-dimensional model parameters.
+    However, computational time represents only one dimension of operational cost.
+In public blockchain networks such as Ethereum, executing smart contract opera-
+tions incurs financial costs measured in ”Gas”, a unit representing the computational
+resources consumed by specific operations (Khanzadeh et al. 2023; Marchesi et al.
+2020). To evaluate the economic sustainability of long-term TBFL deployment, we
+analyzed cumulative gas consumption and its equivalent monetary cost across the
+entire 100-round training process.
+    Figure 9 presents this economic analysis, showing cumulative gas consumption
+(left y-axis) and the estimated cost in U.S. dollars (right y-axis), calculated under the
+assumption of a representative gas price of 20 Gwei and an Ethereum market price of
+$3,000 per ETH (CoinGecko 2026).
+    Several critical observations emerge from this economic analysis. First, the relation-
+ship between the number of communication rounds and the cumulative cost is strictly
+linear, as evidenced by the coefficient of determination R2 ≈ 1.0. This linearity con-
+firms that the verification mechanism’s complexity does not increase as the federated
+learning process advances, avoiding the ”cost explosion” problem that has plagued ear-
+lier blockchain-based machine learning systems. Second, the per-round cost remains
+
+
+
+                                                21
+Fig. 9 Cumulative operational cost analysis over 100 federated learning rounds. The strictly linear
+relationship between communication rounds and gas consumption (R2 ≈ 1.0) demonstrates pre-
+dictable, scalable cost characteristics. By storing only IPFS Content Identifiers on-chain rather than
+full model weights, the architecture maintains a sustainable financial footprint with total costs of
+approximately $18 for 100 rounds, making long-term deployment economically viable for healthcare
+consortia.
+
+
+remarkably constant at approximately $0.18, regardless of the model architecture com-
+plexity or the number of parameters being trained. This cost invariance is achieved
+because the smart contract stores only fixed-length cryptographic hashes (specifically,
+IPFS Content Identifiers) rather than variable-length model weight matrices. Conse-
+quently, the cost of verifying a complex 10-layer deep neural network is identical to
+that of verifying a simple linear regression model.
+    To provide a realistic projection for large-scale deployment, we performed a sen-
+sitivity analysis of the operational costs across different blockchain infrastructures.
+Table 1 contrasts the estimated costs per round on the Ethereum Mainnet (Layer 1)
+versus Layer 2 scaling solutions and permissioned ledgers.
+
+  Table 1 Cost Projection across Blockchain Layers (Per Round)
+
+    Network                        Gas Price (Avg)        Cost (USD)            Feasibility
+    Ethereum (L1)                        20 Gwei             ≈ $2.70        Low (Prototyping)
+    Arbitrum (L2)                        0.1 Gwei            ≈ $0.01       High (Production)
+    Hyperledger (Permissioned)             N/A               ≈ $0.00        High (Enterprise)
+
+
+
+
+    As evidenced in Table 1, while the prototyping cost on Layer 1 (≈ $2.70/round)
+serves as a conservative upper bound, migrating the smart contracts to a Layer
+2 Optimistic Rollup (e.g., Arbitrum) reduces the financial overhead by two orders
+of magnitude (≈ $0.01/round). This comparison confirms that the architecture is
+economically resilient and can be adapted to strictly regulated environments using
+
+
+                                                 22
+permissioned, zero-gas networks such as Hyperledger Fabric. However, it is crucial to
+qualify the concept of ’economic resilience’ in the context of permissioned networks.
+While Hyperledger Fabric eliminates per-transaction ’gas’ costs, it shifts the financial
+burden toward significant upfront implementation and ongoing operational expenses.
+The complexity of deploying and managing a permissioned consortium, including con-
+figuring Membership Service Providers (MSPs), ordering services, and maintaining
+peer node infrastructure, requires specialized technical expertise and robust IT infras-
+tructure that may be cost-prohibitive for many healthcare institutions, particularly
+resource-constrained hospitals (Hasselgren et al. 2020; Hölbl et al. 2018).
+    Third, the total operational cost for the complete 100-round training process
+amounts to approximately $18, which represents a negligible fraction of the typical
+budget for clinical AI research projects. When amortized across multiple participat-
+ing institutions in a healthcare consortium, this cost becomes even more trivial. For
+instance, in a federation of 10 hospitals, each institution would contribute approx-
+imately $1.80 for a complete model training cycle capable of producing clinically
+validated mortality prediction models. This economic accessibility stands in stark
+contrast to earlier blockchain-based FL proposals that sought to store full model
+parameters on-chain, leading to costs that could exceed thousands of dollars per
+comparable training cycle.
+    Furthermore, the predictable linear cost structure enables precise budgeting and
+long-term financial planning for healthcare organizations considering TBFL adoption.
+Unlike systems where costs scale unpredictably with model complexity or data vol-
+ume, our architecture provides transparent, deterministic cost projections that can be
+incorporated into institutional budgets with confidence.
+
+5.4 Security Analysis: Sybil Attack Mitigation
+To address concerns regarding experimental reproducibility and validate the proposed
+architecture under adversarial conditions, we established a controlled Federated Learn-
+ing environment comprising K = 10 legitimate clients. To simulate realistic healthcare
+data heterogeneity (Non-IID), the MIMIC-IV dataset was partitioned using a Dirichlet
+distribution (α = 0.5) across these clients.
+    We devised a “Sybil Poisoning” threat model in which an adversary generates
+illegitimate identities to flood the network. The experiment compared two scenarios:
+1. Baseline (Unprotected): The network operates with standard FedAvg, where
+   the aggregator accepts updates from any node.
+2. TBFL (Proposed): The network enforces on-chain credential verification before
+   aggregation.
+   In the attack simulation, starting at Round 10, the adversary injected 5 Sybil
+nodes (representing 33% of the total network power post-injection). These nodes were
+programmed to submit random noise updates (N (0, 1)) to destabilize the global model.
+
+
+
+
+                                          23
+5.4.1 Quantitative Impact
+Figure 10 illustrates the convergence behavior of the global model. In the baseline
+scenario (red line), the introduction of Sybil nodes at Round 10 causes an immediate
+catastrophic drop in performance. The standard aggregation algorithm, unable to
+distinguish between legitimate medical data variance and malicious noise, incorporates
+the poisoned gradients.
+
+
+
+
+Fig. 10 Impact of Sybil Attack on Global Model Convergence. The baseline scenario (red line) suffers
+a catastrophic drop in performance immediately after the introduction of malicious Sybil nodes at
+Round 10. In contrast, the TBFL framework (blue line) maintains stable convergence by rejecting
+unauthorized updates.
+
+
+   Table 2 quantifies this degradation. The Sybil attack reduced the Baseline AUC-
+ROC from 0.954 to 0.813 (-14.7%) and drastically increased the False Negative Rate
+(FNR) by 21.3%. In a clinical setting, such an increase in FNR implies a failure to
+detect mortality risk in critically ill patients.
+
+       Table 2 Impact of Sybil Attack on Model Utility (Round 50)
+
+         Scenario                     AUC-ROC         Recall     FNR          Status
+         No Attack (Ideal)               0.954        0.890     11.0%          -
+         Baseline (Under Attack)         0.813        0.700     30.0%     Compromised
+         TBFL (Under Attack)             0.954        0.890     11.0%       Secure
+
+
+
+
+                                                 24
+    In contrast, the TBFL framework (blue line) maintained a stable trajectory identi-
+cal to the ideal scenario. The smart contract’s verifyCredential function successfully
+rejected 100% of the 5 Sybil registration attempts because the adversary lacked valid
+Verifiable Credentials signed by the trusted Issuer. Consequently, the global model
+aggregated updates exclusively from the 10 legitimate clients. While this security
+mechanism introduced a gas overhead of approx. 45,000 gas per new client registra-
+tion, this cost is negligible compared to the preservation of clinical utility and patient
+safety.
+
+6 Conclusion and Future Directions
+This study addressed a critical and timely challenge in modern healthcare informatics:
+how to construct secure, decentralized clinical intelligence networks that enable collab-
+orative machine learning across institutional boundaries without compromising patient
+privacy, clinical safety, or computational efficiency. The fundamental tension between
+the imperative to share medical knowledge for advancing clinical care and the ethical
+and legal obligation to protect sensitive patient data has long constrained the devel-
+opment of robust artificial intelligence systems in healthcare. Through the systematic
+design, rigorous implementation, and comprehensive evaluation of our Trustworthy
+Blockchain-based Federated Learning (TBFL) framework, we have demonstrated that
+this seemingly intractable tension can be successfully resolved through the strategic
+integration of Self-Sovereign Identity standards with blockchain-based access control
+mechanisms and privacy-preserving machine learning protocols.
+    Our proposed architecture synthesizes three synergistic technological components
+into a cohesive security framework. First, a permissioned Ethereum-based smart
+contract layer enforces cryptographic identity verification, ensuring that only authen-
+ticated healthcare institutions can participate in collaborative learning. Second, the
+FedProx federated learning algorithm maintains convergence stability and model qual-
+ity despite substantial data heterogeneity across participating institutions. Third, a
+SMOTETomek balancing pipeline addresses the severe class imbalance inherent in
+clinical mortality datasets, preventing models from trivially predicting survival for all
+patients. Empirical validation conducted on the MIMIC-IV dataset, comprising over
+546,000 intensive care unit admissions from a major academic medical center, confirms
+the efficacy of this integrated approach across multiple critical evaluation dimensions.
+
+6.1 Summary of Principal Findings
+The experimental results presented in Section 5 validate the TBFL framework
+across three fundamental pillars that any healthcare-appropriate collaborative learning
+system must satisfy.
+    Security and Attack Resistance. The TBFL architecture successfully neutral-
+ized 100% of simulated Sybil attack attempts, wherein malicious actors attempted to
+register multiple fictitious institutional identities to gain disproportionate influence
+over model aggregation. In comparative experiments with an unprotected baseline
+system, the introduction of identity verification prevented significant performance
+degradation that would otherwise occur under adversarial conditions (mean accuracy
+
+
+                                           25
+reduction of 12.3% in unprotected systems versus 0% in TBFL-protected systems).
+Statistical analysis confirmed this security benefit with high confidence (t = 17.29,
+p < 0.001, Cohen’s d = 2.87 indicating a large effect size). This robust defense capabil-
+ity stems directly from our identity-first architectural paradigm, which fundamentally
+shifts the attacker’s burden from the trivial task of generating random cryptographic
+keys to the substantially more difficult challenge of compromising trusted credential
+issuers, entities that typically maintain rigorous security protocols and are subject to
+regulatory oversight.
+    Clinical Utility and Patient Safety. Beyond mere algorithmic stability and
+security, the global model achieved clinically meaningful predictive performance that
+would be suitable for real-world clinical decision support applications. Specifically, the
+model attained an Area Under the Receiver Operating Characteristic Curve of 0.954,
+indicating excellent discriminative ability between high-risk and low-risk patients. The
+recall (sensitivity) metric of 0.890 demonstrates that the model successfully identi-
+fies approximately 89% of patients who ultimately experience in-hospital mortality,
+thereby enabling timely clinical interventions that could potentially prevent adverse
+outcomes. The confusion matrix analysis revealed a conservative, safety-oriented deci-
+sion strategy wherein the model prioritizes minimizing False Negatives, the clinically
+dangerous error type where high-risk patients are incorrectly classified as low-risk
+and may consequently receive inadequate monitoring. This safety-conscious behavior
+is particularly appropriate for intensive care environments, where the consequences
+of failing to identify a critical patient (potential mortality) far outweigh the costs
+associated with providing enhanced monitoring to patients who ultimately survive
+(resource allocation). Importantly, this clinical performance was maintained despite
+the substantial heterogeneity of local institutional datasets, confirming that the Fed-
+Prox algorithm effectively synthesizes complementary knowledge from diverse patient
+populations with varying demographic characteristics, disease prevalences, and clinical
+practice patterns.
+    Operational Viability and Economic Sustainability. Addressing a persistent
+criticism of blockchain-based systems, namely, that they introduce prohibitive com-
+putational overhead and unsustainable operational costs, our comprehensive analysis
+demonstrated that identity verification introduces negligible additional latency. Specif-
+ically, the blockchain verification process adds merely 0.02 seconds per communication
+round compared to the 17 seconds required for local model training, representing less
+than 0.12% additional computational overhead. This minimal impact on training time
+ensures that the security benefits of blockchain integration do not come at the expense
+of practical usability. Furthermore, the economic analysis revealed a strictly linear,
+highly predictable cost structure. The total operational expense for a complete 100-
+round training cycle amounted to approximately $18 when deployed on the Ethereum
+testnet,a negligible sum relative to typical healthcare AI research budgets that often
+exceed hundreds of thousands of dollars. When distributed across a multi-institutional
+healthcare consortium comprising, for example, ten participating hospitals, the per-
+institution cost reduces to approximately $1.80 for the entire model development
+cycle. Critically, this cost exhibits invariance with respect to model complexity: ver-
+ifying a sophisticated deep neural network with millions of parameters costs exactly
+
+
+
+                                           26
+the same as verifying a simple linear regression model, because the smart contract
+stores only fixed-length cryptographic hashes rather than the variable-length parame-
+ter matrices themselves. This property dispels longstanding concerns that blockchain
+integration would render federated learning economically prohibitive for resource-
+constrained healthcare organizations, particularly those in low- and middle-income
+countries.
+
+6.2 Theoretical and Practical Contributions
+This research makes several distinct contributions to the intersection of secure machine
+learning, distributed systems, and healthcare informatics, with implications extending
+to both theoretical computer science and practical clinical deployment.
+     From a theoretical perspective, we formalized the security properties of identity-
+verified federated learning through two complementary algorithms (Algorithm 1 for
+on-chain access control and Algorithm 2 for off-chain learning orchestration) that
+establish deterministic, mathematically provable security guarantees rather than prob-
+abilistic defenses. By explicitly coupling the model aggregation step with blockchain
+transaction confirmation, such that updates are incorporated into the global model if
+and only if the smart contract successfully verifies the submitter’s credentials, we math-
+ematically preclude the possibility of unauthorized nodes influencing the global model,
+regardless of the sophistication of their attack strategies or the resources at their dis-
+posal. This approach represents a fundamental departure from reputation-based or
+anomaly detection-based security mechanisms, which rely on statistical inference and
+are therefore inherently vulnerable to sophisticated adversaries who can strategically
+manipulate their behavior to evade detection.
+     From a practical standpoint, we demonstrated that W3C-standardized Self-
+Sovereign Identity technologies, specifically Decentralized Identifiers (DIDs) and
+Verifiable Credentials (VCs), can be seamlessly integrated into real-world machine
+learning workflows without requiring fundamental architectural changes to existing
+federated learning protocols or frameworks. This backward compatibility is crucial for
+adoption, as it enables healthcare institutions to enhance the security posture of their
+collaborative learning initiatives without abandoning existing technical infrastructure,
+retraining data science personnel on entirely new paradigms, or incurring substantial
+migration costs. Healthcare organizations can incrementally adopt TBFL by adding
+an identity verification layer to their current federated learning deployments, thereby
+preserving previous investments in infrastructure and expertise.
+     Furthermore, our hybrid architectural design, which strategically combines off-
+chain computation with on-chain verification, provides a reusable blueprint for scalable
+blockchain-based machine learning systems across diverse application domains. By
+storing only lightweight cryptographic commitments (specifically, IPFS Content Iden-
+tifiers and authorization status flags) on the blockchain while maintaining actual model
+parameters in distributed content-addressed storage systems, we achieve the security,
+auditability, and decentralization benefits of blockchain technology without incurring
+the prohibitive storage costs, transaction fees, or throughput limitations that have his-
+torically plagued naive attempts to integrate machine learning with blockchain. This
+
+
+
+                                           27
+architectural pattern can be adapted to other sensitive data domains, including finan-
+cial fraud detection, critical infrastructure monitoring, and privacy-preserving social
+science research.
+
+6.3 Limitations and Directions for Future Research
+While this study establishes a solid theoretical and empirical foundation for secure,
+identity-verified collaborative learning in healthcare, we acknowledge several impor-
+tant limitations that simultaneously suggest promising avenues for future research.
+     Advanced Threat Modeling and Insider Attack Resistance.
+     Our current security evaluation focused primarily on external threats, specifically
+Sybil attacks originating from unauthorized entities attempting to infiltrate the fed-
+eration and basic poisoning attacks in which adversaries inject obviously corrupted
+gradient updates. However, real-world adversaries may employ substantially more
+sophisticated attack strategies. Of particular concern are insider threats, wherein
+authorized but malicious participants, for instance, a legitimate hospital that has
+been compromised through social engineering, insider collusion, or technical exploita-
+tion, deliberately submit poisoned model updates designed to introduce subtle biases,
+backdoor triggers, or targeted misclassifications that remain undetected by standard
+statistical validation metrics. These attacks are particularly insidious because the mali-
+cious updates originate from verified, credentialed institutions and may be carefully
+crafted to appear statistically consistent with legitimate heterogeneous data.
+     Future research should investigate multi-layered defense mechanisms that comple-
+ment identity verification with behavioral anomaly detection. Potential approaches
+include integrating gradient-based anomaly detection algorithms that identify updates
+exhibiting unusual statistical properties, implementing Byzantine-robust aggregation
+rules such as Krum, Median, or Trimmed Mean that mathematically limit the influence
+of outlier updates, or employing differential privacy techniques that add calibrated
+noise to individual contributions, thereby limiting the maximum impact any single par-
+ticipant can exert on the global model (Fang et al. 2024; Cajaraville-Aboy et al. 2025;
+Wang et al. 2025). Additionally, longitudinal reputation systems could be developed
+wherein institutions accumulate trust scores based on the consistency and quality of
+their historical contributions, with these scores influencing their aggregation weights
+or triggering enhanced scrutiny of submissions from low-reputation participants.
+     Enhanced Privacy Guarantees Through Cryptographic Techniques.
+     Although our architecture prevents raw patient data from leaving institutional
+boundaries, thereby satisfying the primary privacy requirements mandated by reg-
+ulations such as HIPAA in the United States and GDPR in the European Union,
+recent cryptanalytic research has demonstrated that shared gradient updates can,
+in theory, leak sensitive information through sophisticated attacks (Chang and Zhu
+2024). Gradient inversion attacks can reconstruct training data from gradients under
+certain conditions, while membership inference attacks can determine whether spe-
+cific individuals’ data was included in the training set (Hu et al. 2024). To provide
+mathematically rigorous, provable privacy guarantees that withstand even compu-
+tationally unbounded adversaries, future work should integrate Differential Privacy
+(DP) mechanisms (Thumula et al. 2025).
+
+
+                                           28
+    Specifically, local differential privacy could be applied wherein each institution adds
+calibrated Gaussian or Laplacian noise to their gradient updates before submission,
+with the noise magnitude tuned to provide (ϵ, δ ) differential privacy guarantees. This
+approach ensures that the presence or absence of any individual patient’s data in
+the training set cannot be reliably inferred from the shared model parameters, even
+with unlimited computational resources. However, differential privacy introduces a
+fundamental privacy-utility tradeoff: stronger privacy guarantees (smaller ϵ) require
+more noise, which degrades model accuracy (Abadi et al. 2016). Future research should
+carefully characterize this tradeoff in healthcare contexts, identifying the optimal noise
+levels that provide adequate privacy protection without compromising clinical utility
+to the point of rendering models unusable.
+    Alternatively, Zero-Knowledge Proofs (ZKPs) or Secure Multi-Party Computa-
+tion (SMPC) could enable participants to prove that their model updates satisfy
+certain quality constraints or statistical properties (for example, ”this gradient was
+computed from at least 1,000 patients” or ”the gradient norm is below a specified
+threshold”) without revealing the actual gradient values or any information about
+individual patients (Gilbert and Gilbert 2024). These cryptographic techniques offer
+the tantalizing possibility of achieving both perfect privacy and complete verifiability
+simultaneously, though at the cost of substantial computational overhead that must
+be carefully evaluated.
+    Transition to Permissioned Distributed Ledger Technologies. While the
+Ethereum public testnet provided an effective proof-of-concept platform for validating
+our architectural design and demonstrating technical feasibility, real-world healthcare
+consortia operating under strict regulatory frameworks may require properties that
+public blockchains cannot readily provide. Specifically, healthcare organizations may
+demand higher transaction throughput to support real-time or near-real-time model
+updates, lower and more predictable latency to meet service-level agreements, guar-
+anteed finality to avoid the possibility of transaction reversals, and tighter integration
+with existing governance structures and regulatory compliance frameworks.
+    Permissioned distributed ledger technologies such as Hyperledger Fabric, R3
+Corda, or enterprise-grade blockchain-as-a-service platforms offer potential advantages
+in these dimensions (Pishdar et al. 2025; Shrimali and Patel 2022). These platforms
+typically provide fine-grained, role-based access control that can be aligned with insti-
+tutional hierarchies, support for confidential transactions wherein only authorized
+parties can view transaction contents, consensus mechanisms optimized for known val-
+idator sets rather than fully open participation, and governance models that can be
+tailored to healthcare regulatory requirements including audit trails, data retention
+policies, and right-to-erasure provisions mandated by privacy regulations.
+    Future research should systematically investigate porting the TBFL architecture to
+these permissioned platforms, evaluating trade-offs between decentralization (favored
+by public blockchains, which resist censorship and single points of control) and regula-
+tory compliance, operational efficiency, and governance alignment (potentially easier
+with permissioned systems). Hybrid approaches may prove optimal, wherein identity
+
+
+
+
+                                            29
+anchors and high-value transactions are recorded on public blockchains for maxi-
+mum tamper-resistance, while routine model update transactions are processed on
+permissioned ledgers for efficiency.
+    Extension to Multi-Modal Clinical Data and Complex Medical Tasks.
+The current implementation processes structured, tabular clinical data extracted from
+the MIMIC-IV relational database, specifically focusing on predicting in-hospital mor-
+tality based on demographic and admission characteristics. However, comprehensive
+clinical decision-making in real-world healthcare settings often requires integrating
+multiple heterogeneous data modalities, each presenting unique technical challenges.
+These modalities include unstructured clinical notes and discharge summaries (requir-
+ing natural language processing with medical domain adaptation), medical imaging
+such as chest X-rays, CT scans, and MRI sequences (requiring computer vision and
+potentially 3D convolutional architectures), continuous physiological time-series data
+from bedside monitors capturing vital signs (requiring recurrent or attention-based
+temporal modeling), genomic and proteomic sequences (requiring specialized bioin-
+formatics algorithms), and structured electronic health records spanning longitudinal
+patient histories (requiring temporal reasoning and causal inference).
+    Extending the TBFL framework to support multi-modal federated learning would
+significantly expand its clinical utility and applicability to a broader range of diag-
+nostic and prognostic tasks. However, this extension introduces substantial technical
+challenges. Different modalities may require dramatically different model architectures
+(convolutional networks for imaging, transformers for text, recurrent networks for
+time series), leading to heterogeneous aggregation problems. The computational and
+communication costs associated with sharing updates for large vision or language mod-
+els may strain the blockchain verification layer. Privacy considerations become more
+complex, as different modalities may have different sensitivity levels and regulatory
+requirements. Future research should investigate modular, multi-tower architectures
+wherein separate federated models are trained for each modality and then fused at a
+late stage, develop communication-efficient techniques such as gradient compression or
+top-k sparsification tailored to multi-modal settings, and extend the credential system
+to support fine-grained permissions (for example, institutions authorized for imaging
+data but not genomic data).
+    Dynamic Credential Management and Temporal Trust Evolution. Our
+current implementation treats credentials as valid or revoked, whereas a newer institu-
+tion may gradually build a valid or revoked credential. However, this simplistic model
+may not adequately capture the nuanced, evolving nature of institutional trustwor-
+thiness in practice. Real-world trust relationships are dynamic, influenced by factors
+such as changing regulatory compliance status, evolving data quality metrics, histori-
+cal participation patterns, peer evaluations, and incident reports. An institution that
+was highly trusted at the beginning of a multi-year collaborative project may experi-
+ence changes in personnel, infrastructure, or practices that affect its trustworthiness,
+whereas a newer institution may gradually build a reputation through consistent,
+high-quality contributions.
+    Scope of Defense. It is important to distinguish between identity attacks (Sybil)
+and insider threats (poisoning by authorized clients). The proposed TBFL architecture
+
+
+
+                                          30
+provides deterministic protection against the former. While FedProx offers partial
+robustness against data heterogeneity, specific defenses against authorized malicious
+insiders (e.g., label-flipping) require complementary robust aggregation layers (like
+Krum or Trimmed Mean), which are compatible with our framework but outside the
+scope of this identity-centric study.
+    Future work could explore incorporating temporal trust decay mechanisms, wherein
+credentials gradually lose validity unless periodically renewed through re-certification
+processes that verify continued compliance with licensing requirements, ethical stan-
+dards, and security best practices. Additionally, reputation layers could be developed
+wherein institutions accumulate quantitative trust scores based on the statistical qual-
+ity of their contributions (for example, consistency with other participants, absence of
+anomalous behavior, data quality metrics), which then influence their voting weight in
+model aggregation or trigger different levels of scrutiny for their submissions. However,
+such reputation systems must be carefully designed to avoid creating barriers to entry
+for legitimate new participants or enabling manipulation by sophisticated adversaries
+who strategically build reputation before launching attacks.
+
+6.4 Broader Impact and Concluding Remarks
+The implications of this research extend beyond narrow technical contributions to
+machine learning security or distributed systems engineering. By demonstrating a
+viable, empirically validated path toward secure inter-institutional data collabora-
+tion, the TBFL framework directly addresses one of the most fundamental barriers to
+realizing the transformative promise of artificial intelligence in healthcare: the frag-
+mentation of medical knowledge across isolated institutional silos. Current healthcare
+systems face a paradox: vast amounts of potentially life-saving clinical data are avail-
+able in aggregate, yet cannot be effectively used to train robust AI models due to
+privacy regulations and institutional data governance policies.
+    Enabling hospitals, clinics, research institutions, and public health agencies to pool
+their collective clinical intelligence while simultaneously respecting patient privacy,
+complying with regulatory constraints, and maintaining institutional autonomy could
+catalyze substantial advances across multiple dimensions of healthcare delivery. These
+advances include accelerating medical discovery through the identification of subtle
+patterns in rare diseases that require multi-institutional data aggregation, reduc-
+ing diagnostic errors by training models on diverse patient populations that reflect
+real-world demographic and clinical heterogeneity, personalizing treatment strategies
+through models that have learned from millions of patient outcomes across varied clin-
+ical contexts, and improving public health surveillance by enabling privacy-preserving
+analysis of disease trends without requiring centralized collection of sensitive data.
+    Moreover, the identity-first security paradigm introduced and validated in this
+work has potential applications extending well beyond healthcare. Any domain charac-
+terized by sensitive data, strict regulatory frameworks, and the need for collaborative
+learning could benefit from similar architectural approaches. Financial services insti-
+tutions could use TBFL to collaboratively detect fraud patterns without sharing
+proprietary transaction data. Critical infrastructure operators could train anomaly
+detection models for cybersecurity without revealing sensitive system configurations.
+
+
+                                           31
+Social science researchers could conduct privacy-preserving analyses of sensitive behav-
+ioral data. In each case, the core principle remains constant: establish cryptographic
+trust in participant identity before allowing contribution to collaborative intelligence,
+rather than attempting to infer trustworthiness from behavioral patterns alone.
+    In conclusion, the Trustworthy Blockchain-based Federated Learning framework
+represents not merely an incremental improvement to existing collaborative learning
+systems, but rather a fundamental reconceptualization of how trust is established, ver-
+ified, and enforced in decentralized machine learning networks. By anchoring trust in
+cryptographically verifiable institutional identity, supported by Verifiable Credentials
+issued by trusted regulatory authorities, rather than purely statistical reputation met-
+rics or post-hoc behavioral analysis, we create a more robust, transparent, equitable,
+and legally defensible foundation for collaborative medical intelligence. As healthcare
+systems worldwide continue their inexorable digital transformation, and as artificial
+intelligence becomes increasingly central to clinical decision-making, frameworks such
+as TBFL will prove essential to ensuring that the substantial benefits of AI-driven
+medicine are realized safely, securely, ethically, and in full compliance with the rigorous
+ethical and regulatory standards designed to protect patient welfare and autonomy.
+    The path forward requires continued interdisciplinary collaboration among com-
+puter scientists developing security and privacy technologies, healthcare professionals
+articulating clinical requirements and safety constraints, legal scholars and ethicists
+navigating regulatory frameworks and ethical principles, and policymakers creating
+governance structures that enable beneficial innovation while protecting vulnerable
+populations. Our work contributes one important piece to this complex puzzle: a tech-
+nically sound, empirically validated, and economically feasible architecture for secure
+collaborative learning. We hope it serves as a foundation for the broader research and
+clinical communities to build increasingly sophisticated, trustworthy, and impactful
+healthcare AI systems.
+
+Declarations
+• Funding: The authors declare that no funds, grants, or other support were received
+  during the preparation of this manuscript.
+• Conflict of interest: The authors have no relevant financial or non-financial
+  interests to disclose.
+• Ethics approval: This study utilizes the MIMIC-IV dataset, which is a de-
+  identified public dataset. Access was granted under a credentialed user agreement
+  (PhysioNet). No direct interaction with human subjects occurred.
+• Availability of data and materials: The data that support the findings of this
+  study are available from PhysioNet (MIMIC-IV), but restrictions apply to the avail-
+  ability of these data, which were used under license for the current study, and
+  so are not publicly available. Data are, however, available from the authors upon
+  reasonable request and with permission of PhysioNet.
+• Code availability: The source code developed for this study is publicly available in
+  the GitHub repository: https://github.com/rodrigoronner/TBFL-EHR-Framework.
+
+
+
+
+                                            32
+• Authors’ contributions: R.T., L.A., and R.A. conceived and designed the study.
+  R.T. implemented the Trustworthy Blockchain-based Federated Learning (TBFL)
+  framework, processed the MIMIC-IV dataset, and performed the experimental vali-
+  dation. L.A. and R.A. supervised the project, refined the methodology, and provided
+  critical revision of the manuscript. All authors reviewed and approved the final
+  manuscript.
+
+References
+Abadi M, Chu A, Goodfellow I, et al (2016) Deep learning with differential privacy. In:
+ Proceedings of the 2016 ACM SIGSAC conference on computer and communications
+ security, pp 308–318
+
+Alzahrani BA (2026) Did-tuf: Secure decentralized identifier management using
+  trustless registries. Computers & Security 162:104780. https://doi.org/https://
+  doi.org/10.1016/j.cose.2025.104780, URL https://www.sciencedirect.com/science/
+  article/pii/S0167404825004699
+
+Arbaoui M, Brahmia MeA, Rahmoun A, et al (2024) Federated learning survey: A
+  multi-level taxonomy of aggregation techniques, experimental insights, and future
+  frontiers. ACM Trans Intell Syst Technol 15(6). https://doi.org/10.1145/3678182,
+  URL https://doi.org/10.1145/3678182
+
+Batista GE, Prati RC, Monard MC (2004) A study of the behavior of several methods
+  for balancing machine learning training data. SIGKDD explorations 6(1):20–29.
+  https://doi.org/10.1145/1007730.1007735
+
+Benarba N, Bouchenak S (2025) Bias in federated learning: A comprehensive survey.
+  ACM Comput Surv 57(11). https://doi.org/10.1145/3735125
+
+Broshka E, Jahankhani H (2025) Evaluating the Importance of SSI-Blockchain
+  Digital Identity Framework for Cross-Border Healthcare Patient Record Manage-
+  ment, Springer Nature Switzerland, Cham, pp 87–110. https://doi.org/10.1007/
+  978-3-031-72821-1 5, URL https://doi.org/10.1007/978-3-031-72821-1 5
+
+Cajaraville-Aboy D, Fernández-Vilas A, Dı́az-Redondo RP, et al (2025) Byzantine-
+ robust aggregation for securing decentralized federated learning. IEEE Access
+ 13:190947–190963. https://doi.org/10.1109/ACCESS.2025.3629864
+
+Campos EM, González-Vidal A, Hernández-Ramos JL, et al (2025) Flaegis: A two-
+  layer defense framework for federated learning against poisoning attacks. IEEE
+  Transactions on Dependable and Secure Computing
+
+Chang W, Zhu T (2024) Gradient-based defense methods for data leakage in verti-
+  cal federated learning. Computers & Security 139:103744. https://doi.org/https://
+  doi.org/10.1016/j.cose.2024.103744, URL https://www.sciencedirect.com/science/
+  article/pii/S0167404824000452
+
+
+                                          33
+Cocco L, Tonelli R (2024) A self-sovereign identity–blockchain-based model proposal
+  for deep digital transformation in the healthcare sector. Future Internet 16(12).
+  https://doi.org/10.3390/fi16120473, URL https://www.mdpi.com/1999-5903/16/
+  12/473
+
+CoinGecko (2026) Ethereum Historical Data. https://www.coingecko.com/en/coins/
+  ethereum/historical data, accessed: 2026-01-25
+
+Dannen C, et al (2017) Introducing Ethereum and solidity, vol 1. Springer
+
+Das D, Banerjee S, Chatterjee P, et al (2023) A secure blockchain enabled v2v com-
+ munication system using smart contracts. IEEE Transactions on Intelligent Trans-
+ portation Systems 24:4651–4660. URL https://api.semanticscholar.org/CorpusID:
+ 254805746
+
+Fang M, Zhang Z, Hairi, et al (2024) Byzantine-robust decentralized federated learn-
+  ing. In: Proceedings of the 2024 on ACM SIGSAC Conference on Computer
+  and Communications Security. Association for Computing Machinery, New York,
+  NY, USA, CCS ’24, p 2874–2888, https://doi.org/10.1145/3658644.3670307, URL
+  https://doi.org/10.1145/3658644.3670307
+
+Gilbert C, Gilbert M (2024) Unlocking privacy in blockchain: Exploring zero-
+  knowledge proofs and secure multi-party computation techniques. SSRN Electronic
+  Journal 12:1368–1392. https://doi.org/10.2139/ssrn.5258791
+
+Hasselgren A, Kralevska K, Gligoroski D, et al (2020) Blockchain in healthcare
+ and health sciences—a scoping review. International Journal of Medical Infor-
+ matics 134:104040. https://doi.org/https://doi.org/10.1016/j.ijmedinf.2019.104040,
+ URL https://www.sciencedirect.com/science/article/pii/S138650561930526X
+
+Houtan B, Hafid AS, Makrakis D (2020) A survey on blockchain-based self-sovereign
+ patient identity in healthcare. IEEE Access 8:90478–90494. https://doi.org/10.
+ 1109/ACCESS.2020.2994090
+
+Hu Y, Ren H, Hu C, et al (2024) Gradients stand-in for defending deep leakage in feder-
+ ated learning. In: 2024 International Conference on Computing in Natural Sciences,
+ Biomedicine and Engineering (COMCONF), IEEE, pp 53–64
+
+Hölbl M, Kompara M, Kamišalić A, et al (2018) A systematic review of the use of
+  blockchain in healthcare. Symmetry 10(10). https://doi.org/10.3390/sym10100470,
+  URL https://www.mdpi.com/2073-8994/10/10/470
+
+Jensen BK, Cline M, Guynes CS (2007) Hippa, privacy and organizational change: a
+  challenge for management. SIGCAS Comput Soc 37(1):12–17. https://doi.org/10.
+  1145/1273353.1273354
+
+
+
+
+                                          34
+Jimenez-Gutierrez DM, Falkouskaya Y, Hernandez-Ramos JL, et al (2025) On
+  the security and privacy of federated learning: A survey with attacks, defenses,
+  frameworks, applications, and future directions. arXiv preprint arXiv:250813730
+
+Johnson A, et al. (2023) Mimic-iv, a freely accessible electronic health record dataset.
+  Scientific Data 10(1):1–14. https://doi.org/10.1038/s41597-023-01969-x
+
+Kaissis GA, Makowski MR, Rückert D, et al (2020) Secure, privacy-preserving
+ and federated machine learning in medical imaging. Nature Machine Intelligence
+ 2(6):305–311. https://doi.org/https://doi.org/10.1038/s42256-020-0186-1
+
+Khan LU, et al. (2024) Rewardchain: A blockchain-based incentive mechanism for
+ federated learning in consumer-centric internet of medical things. IEEE Internet of
+ Things Journal https://doi.org/10.1109/JIOT.2024.3361234
+
+Khanzadeh S, Samreen N, Alalfi MH (2023) Optimizing gas consumption in ethereum
+ smart contracts: Best practices and techniques. In: 2023 IEEE 23rd International
+ Conference on Software Quality, Reliability, and Security Companion (QRS-C), pp
+ 300–309, https://doi.org/10.1109/QRS-C60940.2023.00056
+
+Krauß T, Dmitrienko A (2023) Mesas: Poisoning defense for federated learning resilient
+  against adaptive attackers. In: Proceedings of the 2023 ACM SIGSAC Conference
+  on Computer and Communications Security. Association for Computing Machin-
+  ery, New York, NY, USA, CCS ’23, p 1526–1540, https://doi.org/10.1145/3576915.
+  3623212, URL https://doi.org/10.1145/3576915.3623212
+
+Kubach M, Roßnagel H (2024) A taxonomy of challenges for self-sovereign iden-
+ tity systems. IEEE Access 12:1500–1520. https://doi.org/10.1109/ACCESS.2024.
+ 3349876
+
+Li T, Sahu AK, Zaheer M, et al (2020) Federated optimization in heterogeneous
+  networks. In: Proceedings of Machine learning and systems, pp 429–450
+
+Lian Z, Zhang C, Nan K, et al (2023) Spoil: Sybil-based untargeted data poi-
+  soning attacks. In: Network and System Security: 17th International Conference,
+  NSS 2023, Canterbury, UK, August 14–16, 2023, Proceedings. Springer-Verlag,
+  Berlin, Heidelberg, p 235–248, https://doi.org/10.1007/978-3-031-39828-5 13, URL
+  https://doi.org/10.1007/978-3-031-39828-5 13
+
+Lo SK, Liu Y, Lu Q, et al (2022) Towards trustworthy ai: Blockchain-based archi-
+  tecture design for accountability and fairness of federated learning systems. IEEE
+  Internet of Things Journal (Cited within Qammar et al.)
+
+Madrigal-Cianci JP, Maya CM, Breakey L (2025) A methodology for pricing gas
+ options in blockchain protocols. Finance Research Letters 84:107700. https://
+ doi.org/https://doi.org/10.1016/j.frl.2025.107700, URL https://www.sciencedirect.
+ com/science/article/pii/S1544612325009596
+
+
+                                          35
+Malaviya S, Shukla M, Korat P, et al (2023) Fedfame: A data augmentation free
+ framework based on model contrastive learning for federated semi-supervised learn-
+ ing. In: Proceedings of the 38th ACM/SIGAPP Symposium on Applied Computing.
+ Association for Computing Machinery, New York, NY, USA, SAC ’23, p 1114–1121,
+ https://doi.org/10.1145/3555776.3577613
+
+Marchesi L, Marchesi M, Destefanis G, et al (2020) Design patterns for gas opti-
+ mization in ethereum. In: 2020 IEEE International Workshop on Blockchain
+ Oriented Software Engineering (IWBOSE), pp 9–15, https://doi.org/10.1109/
+ IWBOSE50093.2020.9050163
+
+Martı́nez AL, Naghmouchi M, Laurent M, et al (2026) Breaking barriers in healthcare:
+ A secure identity framework for seamless access. Computer Standards & Interfaces
+ 95:104020. https://doi.org/https://doi.org/10.1016/j.csi.2025.104020, URL https:
+ //www.sciencedirect.com/science/article/pii/S0920548925000492
+
+McMahan B, Moore E, Ramage D, et al (2017) Communication-efficient learning
+ of deep networks from decentralized data. In: Artificial intelligence and statistics,
+ PMLR, pp 1273–1282
+
+Mittal S, Gupta S, Bansal K, et al (2024) Democratizing gdpr compliance: Ai-driven
+ privacy policy interpretation. In: Proceedings of the 2024 Sixteenth International
+ Conference on Contemporary Computing. Association for Computing Machin-
+ ery, New York, NY, USA, IC3-2024, p 735–743, https://doi.org/10.1145/3675888.
+ 3676142
+
+Naghmouchi M, Laurent M (2025) Privacy by design for self-sovereign identity sys-
+ tems: An in-depth component analysis completed by a design assistance dashboard.
+ https://doi.org/10.48550/arXiv.2502.02520
+
+Nguyen DC, Ding M, Pham QV, et al (2021) Federated learning meets blockchain
+ in edge computing: Opportunities and challenges. IEEE Internet of Things Journal
+ 8(16):12806–12825. https://doi.org/10.1109/JIOT.2021.3072611
+
+Nguyen DC, Hosseinalipour S, Love DJ, et al (2022) Latency optimization for
+ blockchain-empowered federated learning in multi-server edge computing. IEEE
+ Journal on Selected Areas in Communications 40(12):3373–3390
+
+Ning W, Zhu Y, Song C, et al (2024) Blockchain-based federated learning: A sur-
+  vey and new perspectives. Applied Sciences 14(20):9459. https://doi.org/10.3390/
+  app14209459
+
+Piccioni Costa L, Guerreiro M, Puchta E, et al (2023) Multilayer Perceptron, p 105
+
+Pishdar M, Lei Y, Harfoush K, et al (2025) Denial-of-service attacks on permissioned
+  blockchains: A practical study. Journal of Cybersecurity and Privacy 5(3). https:
+  //doi.org/10.3390/jcp5030039, URL https://www.mdpi.com/2624-800X/5/3/39
+
+
+                                         36
+Qammar A, Karim A, Ning H, et al (2023) Securing federated learning with blockchain:
+ a systematic literature review. Artificial Intelligence Review 56(5):3951–3985. https:
+ //doi.org/10.1007/s10462-022-10271-9
+
+Rieke N, Hancox J, Li W, et al (2020) The future of digital health with
+  federated learning. NPJ Digital Medicine 3(1):119. https://doi.org/doi:10.1038/
+  s41746-020-00323-1
+
+Samy AE, Girdzijauskas v (2023) Mitigating sybil attacks in federated learning.
+  In: Information Security Practice and Experience: 18th International Conference,
+  ISPEC 2023, Copenhagen, Denmark, August 24–25, 2023, Proceedings. Springer-
+  Verlag, Berlin, Heidelberg, p 36–51, https://doi.org/10.1007/978-981-99-7032-2 3,
+  URL https://doi.org/10.1007/978-981-99-7032-2 3
+
+Shah SM, Khan RA (2020) Secondary use of electronic health record: Opportunities
+  and challenges. IEEE Access 8:136947–136965. https://doi.org/10.1109/ACCESS.
+  2020.3011099
+
+Shin YN (2011) Standard implementation for privacy framework and privacy reference
+  architecture for protecting personally identifiable information. Int J Fuzzy Log Intell
+  Syst 11:197–203
+
+Shrimali B, Patel HB (2022) Blockchain state-of-the-art: architecture, use cases,
+  consensus, challenges and opportunities. Journal of King Saud University - Com-
+  puter and Information Sciences 34(9):6793–6807. https://doi.org/https://doi.org/
+  10.1016/j.jksuci.2021.08.005, URL https://www.sciencedirect.com/science/article/
+  pii/S131915782100207X
+
+Singh JP, Aqsa A, Ghani I, et al (2025) Privacy-aware hierarchical federated learning
+  in healthcare: Integrating differential privacy and secure multi-party computation.
+  Future Internet 17(8):345
+
+Sporny M, Longley D, Chadwick D (2019) Verifiable credentials data model
+  1.0: Expressing verifiable information on the web. W3c recommendation,
+  World Wide Web Consortium (W3C), URL https://www.w3.org/TR/2019/
+  REC-vc-data-model-20191119/
+
+Sporny M, Sabadello M, Reed D, et al (2022) Decentralized identifiers (dids) v1.0:
+  Core data model and syntaxes. W3c recommendation, World Wide Web Consortium
+  (W3C), URL https://www.w3.org/TR/2022/REC-did-core-20220719/
+
+Srivastava G, Parizi RM, Dehghantanha A (2024) Federated learning meets blockchain
+  in decentralized data-sharing: Healthcare use case. IEEE Transactions on Compu-
+  tational Social Systems https://doi.org/10.1109/TCSS.2024.3351234
+
+Tahir A, et al. (2023) Blockchain and machine learning in ehr security: A systematic
+  review. IEEE Access 11:1–18. https://doi.org/10.1109/ACCESS.2023.3330870
+
+
+                                           37
+Tahir NUA, Rashid U, Hadi HJ, et al (2024) Blockchain-based healthcare records
+  management framework: Enhancing security, privacy, and interoperability. Tech-
+  nologies 12(9). https://doi.org/10.3390/technologies12090168, URL https://www.
+  mdpi.com/2227-7080/12/9/168
+
+Tharwat A (2020) Classification assessment methods. Applied Computing and Infor-
+ matics 17(1):168–192. https://doi.org/10.1016/j.aci.2018.08.003
+
+Thumula K, Holla H, Gutti C, et al (2025) Privfed: Protecting user privacy in federated
+  learning systems through differential privacy. In: 2025 8th International Conference
+  on Electronics, Materials Engineering & Nano-Technology (IEMENTech), pp 1–6,
+  https://doi.org/10.1109/IEMENTech65115.2025.10959665
+
+Valadi V, Åkesson M, Toor S (2025) From research to reality: Feasibility of gradient
+  inversion attacks in federated learning. arXiv preprint arXiv:250819819
+
+Verdonck M, Poels G (2020) Architecture and value analysis of a blockchain-based
+  electronic health record permission management system (short paper). In: VMBO
+
+Wang T, Zheng Z, Lin F (2025) Federated learning framework based on trimmed mean
+ aggregation rules. Expert Systems with Applications 270:126354. https://doi.org/
+ https://doi.org/10.1016/j.eswa.2024.126354, URL https://www.sciencedirect.com/
+ science/article/pii/S0957417424032214
+
+Wang Z, Yan B, Dong A (2022) Blockchain empowered federated learning for data
+ sharing incentive mechanism. Procedia Computer Science 202:348–353. https://doi.
+ org/10.1016/j.procs.2022.04.047
+
+Weng J, Weng J, Zhang J, et al (2021) Deepchain: Auditable and privacy-preserving
+ deep learning with blockchain-based incentive. IEEE Transactions on Dependable
+ and Secure Computing 18(5):2438–2455
+
+Yang Z, Shi Y, Zhou Y, et al (2023) Trustworthy federated learning via blockchain.
+  IEEE Internet of Things Journal 10(1):92–109. https://doi.org/10.1109/JIOT.2022.
+  3201117
+
+Zhan S, Huang L, Luo G, et al (2025) A review on federated learning architectures for
+  privacy-preserving ai: Lightweight and secure cloud–edge–end collaboration. Elec-
+  tronics 14(13). https://doi.org/10.3390/electronics14132512, URL https://www.
+  mdpi.com/2079-9292/14/13/2512
+
+Zhang J, Li Q (2026) Federated learning against dynamic mixed poisoning attack.
+  In: Cyberspace Safety and Security: 15th International Symposium, CSS 2025,
+  Hangzhou, China, July 4–7, 2025, Proceedings. Springer-Verlag, Berlin, Heidelberg,
+  p 316–331, https://doi.org/10.1007/978-981-95-3551-4 22, URL https://doi.org/10.
+  1007/978-981-95-3551-4 22
+
+
+
+                                          38

@@ -1,0 +1,948 @@
+6482                IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS, VOL. 29, NO. 9, SEPTEMBER 2025
+
+
+
+
+               Advancing Medical Innovation Through
+                  Blockchain-Secured Federated
+                    Learning for Smart Health
+                        Salabat Khan , Senior Member, IEEE, Mansoor Khan ,
+             Muhammad Asghar Khan , Senior Member, IEEE, Lu Wang , Senior Member, IEEE,
+                                   and Kaishun Wu , Fellow, IEEE
+
+
+   Abstract—The rapid digitization of healthcare systems                         Experimental results confirm the efficacy and efficiency
+has led to a vast accumulation of electronic medical records                     of this blockchain-enabled federated learning framework,
+(EMRs), offering an invaluable source of patient data that                       highlighting its potential to transform medical research and
+can significantly advance medical research and improve                           adhere to stringent privacy and security standards. This
+patient care. However, sharing EMRs for research purposes                        study emphasizes the pivotal role of blockchain in enhanc-
+presents challenges, particularly concerning data privacy,                       ing Big Data analytics within healthcare, paving the way for
+security, and the limitations of traditional centralized data-                   improved collaboration, innovation, and patient outcomes.
+sharing models. This paper introduces a novel approach
+that leverages blockchain technology to facilitate feder-                          Index Terms—Federated learning, blockchain, EMR, big
+ated learning with EMRs, thereby addressing these chal-                          data, data analytics, privacy, encryption, accuracy.
+lenges. Federated learning enables multiple institutions
+to collaboratively train a robust machine learning model
+without sharing raw data, preserving privacy and secu-
+                                                                                                              I. INTRODUCTION
+rity. By integrating blockchain, this framework enhances
+data integrity, immutability, and trust, all in a decentral-                           HE healthcare systems and new technologies have en-
+ized environment. Blockchain serves as a transparent and
+secure ledger, recording model updates and aggregating
+them through a consensus-based mechanism. Smart con-
+                                                                                 T     abled the generation of an unprecedented amount of data,
+                                                                                 and electronic medical records (EMRs) have served as a gold
+tracts further enforce data usage policies, allowing only                        mine of information. EMRs systems store a treasure trove of
+authorized access and maintaining control over data own-                         information that can be used as a basis for medical research
+ership and sharing. This approach empowers medical re-                           leading to new treatments and even personalized medicine and
+searchers and institutions to collaborate more effectively,                      improved patient care. Nonetheless, challenges remain when it
+accelerating the discovery of treatments, advancements in
+personalized medicine, and insights into rare diseases. It                       comes to using EMRs for research due the data privacy, security
+also enables patients to contribute to medical research                          issues, and centralised nature of the data sharing models [1].
+while retaining control over their personal data, foster-                        In response to these obstacles, we introduce a novel scheme
+ing a patient-centered approach to healthcare innovation.                        integrating the capabilities of blockchain technology with fed-
+                                                                                 erated learning methods to enable secure and privacy-preserving
+   Received 13 October 2024; revised 7 January 2025; accepted 20
+January 2025. Date of publication 23 January 2025; date of current               collaboration with the use of EMRs. One recent method in
+version 9 September 2025. This work was supported in part by the                 this regard is called federated learning, a distributed machine
+Shandong Provincial Department of Science and Technology through                 learning paradigm where multiple institutions can jointly train a
+the Youth General Category Project under Grant ZR2024QE390 and in
+part by the Qilu Institute of Technology Research Startup Fund under             machine learning model without ever sharing their raw data [2].
+Grant QIT23TP007 and Grant QIT24TP039. (Corresponding authors:                   Integrating blockchain to the federated learning economy will
+Mansoor Khan; Muhammad Asghar Khan.)                                             provide an important solution to the vital challenges of data
+   Salabat Khan is with the School of Computer and Information En-
+gineering, Qilu Institute of Technology, Jinan 250200, China (e-mail:            privacy, trust, and security in a transparent and decentralized
+salabatwazir@gmail.com).                                                         manner [3]. The underlying idea behind this approach is to
+   Mansoor Khan is with the School of Intelligent Manufacturing and              leverage blockchain to serve as an immutable and secure ledger
+Control Engineering, Qilu Institute of Technology, Jinan 250200, China
+(e-mail: mansoorkhan@qlit.edu.cn).                                               to ensure EMR data integrity while enabling patient privacy.
+   Muhammad Asghar Khan is with the Department of Electrical Engi-               The concept of using blockchain technology as an immutable
+neering, Prince Mohammad Bin Fahd University, Alkhobar 31952, Saudi              ledger for federated learning ensures that all the participants can
+Arabia (e-mail: m.asghar@ieee.org, mkhan4@pmu.edu.sa).
+   Lu Wang is with the College of Computer Science and Software                  have trust over the accumulated model updates, in a collabora-
+Engineering, Shenzhen University, Shenzhen 518060, China.                        tive scenario, while also allowing responsible parties to track
+   Kaishun Wu is with the Data Science and Analytics (DSA) and Internet          malicious participants [4]. Additionally, smart contracts can be
+of Things (IoT) Thrust, Hong Kong University of Science and Technology
+(Guangzhou) (HKUST(GZ)), Guangzhou 510530, China.                                utilized to enforce policies regarding data usage at a granular
+   Digital Object Identifier 10.1109/JBHI.2025.3532976                           level, ensuring that only those access entities are able to access
+
+
+2168-2194 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artificial intelligence and similar technologies.
+   Personal use is permitted, but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html
+                                                                 for more information.
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+KHAN et al.: ADVANCING MEDICAL INNOVATION THROUGH BLOCKCHAIN-SECURED FEDERATED LEARNING FOR SMART HEALTH                                                  6483
+
+
+
+                                                                                                         III. RESEARCH PROBLEM
+                                                                                     Problems with data security, privacy, and the centralization
+                                                                                  of conventional data sharing models arise when medical re-
+                                                                                  searchers and collaborative learners use EMRs for these pur-
+                                                                                  poses. Existing methods of exchanging and analysing EMRs
+                                                                                  are inadequate to handle these important issues, despite the fact
+                                                                                  that EMRs have tremendous promise for improving patient care
+                                                                                  and releasing important medical insights.
+                                                                                     1) Data Privacy: When dealing with electronic medical
+                                                                                  records, protecting patient privacy must be your top priority.
+                                                                                  Strong privacy safeguards are required to avoid unwanted access
+                                                                                  and guarantee patient confidentiality due to the delicate nature
+                                                                                  of medical data. The risks of data breaches, illegal usage, and
+Fig. 1.   Federated learning model without blockchain.                            personal information misuse are real with traditional centralised
+                                                                                  data sharing schemes [8], [9], [10].
+                                                                                     2) Lack of Trust: Building trust among many parties is of
+                                                                                  utmost importance in the field of joint medical research. Because
+data, maintaining strict control over data ownership and usage                    of worries about data ownership, control, and possible misuse,
+policies. It super-charges the speed of medical advancement                       researchers and institutions may be hesitant to share their data.
+— enabling new models of disease, new treatments, and new                         Because of this distrust, it is difficult to combine resources, work
+targeted approaches to healthcare. By facilitating the sharing                    together efficiently, and use the combined knowledge of different
+of data, patients can play an active role in the progression of                   medical datasets [11].
+medical knowledge while retaining ownership of their data and                        3) Limited Data Accessibility: When it comes to EMRs data
+control over how it is used in an era of data privacy concerns                    exchange, current data sharing models frequently encounter
+and protectionism, where the principles of data privacy and                       regulatory and legal roadblocks. Comprehensive research and
+data rights are increasingly implemented [5]. [6]. The proposed                   relevant insights are hindered by fragmented and segregated
+framework is illustrated in Fig. 1 [7].                                           datasets. Data accessibility and medical research advancement
+                                                                                  are further hindered by the tedious and complicated process of
+                           II. BACKGROUND                                         acquiring permits and negotiating legal frameworks [6], [12].
+   Blockchain (BC) technical infrastructure is a decentralized,
+distributed ledger used to design transactions that happen over a                 A. Main Contribution
+network. It has diverse and impactful applications in healthcare.                    This paper is a significant addition to the body of knowledge
+A primary role that it’s serving is protecting electronic health                  as it presents and implements a new approach of a blockchain-
+records (EHRs) and patient data, providing a strong security                      based federated learning model developed to maximize the use
+layer. In BC, each “block” in the chain represents a transaction,                 of electronic medical records (EMRs) in the healthcare field and
+e.g. adding/updating a patient record. These blocks are securely                  group-based education. In this novel approach, we propose a
+chained through means of cryptographic hashes, whereby any                        hybrid model of blockchain-based federated learning which can
+effort to manipulate data would leave a trace, rendering data                     mitigate the complex challenges of data accessibility, security,
+integrity untouchable and sacred. BC technology also changes                      privacy and trust. This ultimately safeguards patient information
+the way access management is handled for EHR. With ev-                            confidentiality and security while also serving the fullest extent
+ery transaction patients were able to take ownership of their                     of EMRs. The company, using federated learning and blockchain
+data by issuing permissions through smart contracts, validating                   technology solved the basic problems that make EMR friendly
+their right to privacy and consent. In addition, BC enables                       use, and also, the system is a combination to make the storage
+interoperability between various healthcare systems and offer a                   of the EMR datawith the case of both patient privacy and
+standardized model for EHR exchange. Smart contracts are key                      security. This system will revolutionise medical research and
+enablers of data exchange processes, while also ensuring strong                   group projects [6].
+data security functionalities. Its benefits are also translating to                    r Blockchain Integration: The research plays a pivotal role
+supply chain management in healthcare. BC allows pharma-                                 in advancing the fusion of blockchain technology with the
+ceutical drugs and medical devices to be tracked vice versa-                             federated learning framework. In this context, blockchain
+authenticate and quality assurance. This feature is essential in                         emerges as a robust and integral component, functioning
+fighting counterfeit drugs and improving patient safety. BC or                           as a secure and immutable ledger. Its primary role lies in
+blockchain provides a secure and transparent mechanism by                                upholding the integrity of EMRs data, thereby instilling
+which case data can be recorded and securely distributed during                          a sense of transparency and trust within the collaborative
+the trial, expediting the management of the clinical trial process                       learning process. Blockchain’s innate characteristics con-
+while also ensuring that case data is transparent and maintains                          tribute significantly to fortifying the security and reliability
+integrity.                                                                               of the federated learning framework. By serving as an
+
+           Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+6484                                                        IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS, VOL. 29, NO. 9, SEPTEMBER 2025
+
+
+
+      immutable ledger, it ensures that once data is recorded, it               privacy-preserving mechanism to store medical records. Feder-
+      cannot be altered or tampered with. This feature is partic-               ated learning enables data-sharing for machine learning without
+      ularly crucial in maintaining the accuracy and consistency                compromising patient privacy across healthcare organizations.
+      of EMR data, a fundamental requirement in medical re-                     The blockchain provides a transparent and auditable way to track
+      search and collaborative learning scenarios. Furthermore,                 any model updates in the system. We incorporate smart contracts
+      the integration of blockchain introduces a layer of decen-                into the BLE-FL architecture based on the blockchain to address
+      tralization to the federated learning ecosystem. Traditional              data ownership questions and support the fine-grained regulation
+      centralized systems often face vulnerabilities and a single               of data usage [17].
+      point of failure [13].
+    r Privacy-Preserving Federated Learning: The study                                               IV. PROPOSED FRAMEWORK
+      constructs security methods and protocols to ensure pa-
+                                                                                   The proposed model aims to leverage the combined bene-
+      tient privacy in collaborative learning over EMRs. The
+                                                                                fits of blockchain technology and federated learning to unlock
+      suggested method applies federated learning principles
+                                                                                medical insights using electronic medical records (EMRs). By
+      to allow several institutions to train a machine learning
+                                                                                integrating blockchain with the existing healthcare infrastruc-
+      model together while not disclosing their raw data [14].
+                                                                                ture, the model ensures data integrity, security, and privacy
+      With the addition of the privacy-preserving techniques like
+                                                                                while enabling collaborative learning across multiple healthcare
+      differential privacy and secure aggregation, the federated
+                                                                                institutions [17].
+      learning process can guarantee that no sensitive patient
+                                                                                   1) Blockchain Integration: The proposed model incorporates
+      information is leaked while training the model. This study
+                                                                                a blockchain network to establish a decentralized and tamper-
+      proposes a federated learning model with blockchain
+                                                                                proof data storage and access system. The blockchain will
+      for the privacy and security preservation of healthcare
+                                                                                securely store EMRs, ensuring immutability and traceability of
+      records [12].
+                                                                                medical data [18]. Smart contracts can be utilized to enforce
+  Our model aims to enable collaborative machine learning
+                                                                                access control policies and facilitate secure data sharing among
+across multiple healthcare institutions while ensuring data pri-
+                                                                                authorized parties [14].
+vacy and integrity. We present the following components in our
+                                                                                   2) Federated Learning Framework: Training strong and ac-
+model:
+                                                                                curate prediction models while protecting user data is achieved
+                                                                                by the model’s use of federated learning, a distributed machine
+B. Federated Learning                                                           learning strategy. No external parties will have access to the
+                                                                                electronic medical record data stored locally by healthcare in-
+   Federated learning allows healthcare institutions to train ma-
+                                                                                stitutions that are part of the federated learning process [19]. In-
+chine learning models collectively without sharing raw data.
+                                                                                stead, only aggregated model updates will be exchanged among
+Each institution locally trains the model using its own dataset
+                                                                                institutions to collaboratively improve the global model [20].
+and shares only the model updates with a central entity called the
+                                                                                   3) Client Selection: To ensure representative training, a client
+aggregator [15]. The aggregator aggregates the updates to create
+                                                                                selection mechanism will be employed. Healthcare institutions
+a global model without accessing individual data samples.
+                                                                                meeting certain criteria, such as data quality and size, will be
+                                                                                selected to participate in the federated learning process. The
+C. Blockchain Architecture                                                      selection process can be based on a fair sampling technique or
+                                                                                weighted selection to account for varying institution sizes [19].
+  We integrate the federated learning model with a blockchain-
+                                                                                   4) Model Aggregation: Federated learning begins with aggre-
+based system to provide data privacy, transparency, and integrity.
+                                                                                gating model updates from different healthcare institutions. A
+The blockchain architecture includes the following components:
+    r Blocks: A chain of blocks, where each block contains a                    robust aggregation approach will be employed to combine the
+                                                                                individual model updates, considering the varying importance
+      set of transactions [16].
+    r Transactions: Encrypted updates from healthcare institu-                  of the participating universities. Types of privacy-preserving
+                                                                                methods would applied to keep sensitive medical data secure
+      tions to the global model, stored on the blockchain.
+    r Smart Contracts: Programmable contracts that define the                   during aggregation, e.g., secure aggregation protocols [23].
+      rules and logic for updating the model and accessing
+      healthcare records.                                                       A. Federated Averaging
+                                                                                   Federated averaging is a commonly used method for aggregat-
+                                                                                ing model updates in federated learning. Let N denote the total
+D. Healthcare Records
+                                                                                number of participating healthcare institutions. Each institution
+   Healthcare records hold sensitive information about patients.                i provides a model update Mi , which represents the local model
+Records remain on the premises of each healthcare institu-                      trained on its respective medical records [18].
+tion, not shared directly, so privacy is a consideration. In the                   The aggregated model update Magg is computed as the
+place of non-secure communication, it only transfers encrypted                  weighted average of the individual model updates, where the
+updates of model over the blockchain [16]. Our federated learn-                 weights are determined based on the importance of each insti-
+ing model with blockchain technology provides a secure and                      tution. Let wi denote the weight assigned to institution i. The
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+KHAN et al.: ADVANCING MEDICAL INNOVATION THROUGH BLOCKCHAIN-SECURED FEDERATED LEARNING FOR SMART HEALTH                                                 6485
+
+
+
+aggregated model update can be computed as follows:                                                     V. MATHEMATICAL MODEL
+                                           N
+                                                                                   Our mathematical model combines blockchain architecture,
+                             1
+                    Magg = N                   w i Mi                    (1)    privacy-preserving mechanism, and security threat considera-
+                                  i=1 wi i=1                                     tions to achieve privacy preservation against security threats.
+   The weights wi can be determined based on various factors,                    We formulate the model as follows:
+such as the size of the institution’s medical records, the quality of
+the institution’s data, or the institution’s expertise. The weights              A. Block Validation
+should reflect the relative importance of each institution in the                     r bi as each block in the blockchain B,
+aggregation process.                                                                  r H(bi ) as the hash of block bi ,
+                                                                                      r T (bi ) as the timestamp of block bi ,
+B. Privacy-Preserving Techniques                                                      r V (H(bi ), T (bi )) as the block validation function.
+                                                                                   The block validation function V can be represented mathe-
+   To protect sensitive medical information during the aggre-
+                                                                                 matically as follows:
+gation process, privacy-preserving techniques, such as secure
+                                                                                    1) Verification of Block Hash:
+aggregation protocols, can be employed [19]. These protocols
+ensure that the individual model updates are encrypted or obfus-                                       V (H(bi ), T (bi )) = Verify(H(bi ))              (2)
+cated before being shared with the central aggregator. The aggre-
+                                                                                        Where Verify(H(bi )) is a function that checks the cor-
+gator performs the aggregation on the encrypted updates without
+                                                                                        rectness of the block hash H(bi ).
+accessing the raw medical records or the specific model updates
+                                                                                     2) Verification of Previous Block Hash:
+from each institution [21]. In this paper, we propose a mathemat-
+ical model for privacy preservation integrated with blockchain                                        V (H(bi ), T (bi )) = Verify(H(bi−1 ))             (3)
+to mitigate security threats. Our model aims to provide a                               This equation ensures that the previous block’s hash
+secure and privacy-preserving environment for blockchain-                               H(bi−1 ) is valid and matches the reference hash stored in
+based systems. We consider the following components in our                              block bi .
+model:                                                                               3) Verification of Timestamp:
+
+C. Blockchain Architecture                                                                             V (H(bi ), T (bi )) = Verify(T (bi ))             (4)
+
+   Let B = {b1 , b2 , . . ., bn } represent the set of blocks in the                    Here, Verify(T (bi )) is a function that validates the times-
+blockchain, where n is the total number of blocks. Each block                           tamp T (bi ) of block bi .
+bi contains the following elements:                                                  4) Validation of Transactions:
+    r Block header: H(bi ), including the block hash, previous                                                                   n
+                                                                                                                                 
+      block hash, timestamp, and other relevant metadata.                                              V (H(bi ), T (bi )) =          Verify(Tj )        (5)
+    r Transactions: T (bi ), a set of transactions included in the                                                              j=1
+      block.                                                                             This equation represents the validation
+                                                                                                                              of each transaction
+                                                                                         Tj within block bi . The symbol        denotes the logical
+D. Privacy-Preserving Mechanism                                                          AND operator, ensuring that all transactions in the block
+   We introduce a privacy-preserving mechanism that includes                             are valid.
+the following components:                                                           Combining these verification steps into the block validation
+    r Encryption: Let E(m, k) represent the encryption func-                     function ensures the integrity of both the block header and
+      tion, where m is the plaintext message and k is the en-                    the transactions contained within the block. Combining these
+      cryption key.                                                              verification steps into the block validation function ensures the
+    r Decryption: Let D(c, k) represent the decryption function,                 integrity of both the block header and the transactions contained
+      where c is the ciphertext and k is the decryption key.                     within the block.
+                                                                                    Verification of Timestamp: To ensure the integrity and
+                                                                                 accuracy of the timestamp associated with each block in the
+E. Security Threats
+                                                                                 blockchain, we introduce a verification function. The timestamp
+  We consider the following security threats in our model:                       T (bi ) of block bi must be verified to ensure it has not been tam-
+   r Sybil Attacks: An adversary creates multiple identi-                        pered with or altered. This process is critical for maintaining the
+     ties to gain control over a significant portion of the                      trustworthiness of the entire blockchain system, as timestamps
+     network.                                                                    often play a vital role in preventing double-spending attacks and
+   r Double Spending Attacks: An adversary attempts to spend                     establishing the chronological order of transactions.
+     the same digital asset more than once.
+   r Eclipse Attacks: An adversary isolates a targeted node by                                     V (H(bi ), T (bi )) = Verify(T (bi ))                 (6)
+     controlling its connections with other nodes.                               Where:
+   r Information Leakage: Unauthorized access to sensitive                         r H(bi ) is the hash of the block bi , which serves as a cryp-
+     information stored in the blockchain.                                           tographic fingerprint of the entire block’s contents. This
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+6486                                                        IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS, VOL. 29, NO. 9, SEPTEMBER 2025
+
+
+
+      ensures that no part of the block (including the timestamp)                        optimization algorithm:
+      has been altered.                                                                                    (t+1)       (t)                  (t)
+    r T (bi ) is the timestamp associated with the block bi , which                                     wi         = wi − η · ∇Li (wi )                   (8)
+      indicates the time at which the block was created or mined.                                         (t)
+    r The function Verify(T (bi )) validates the timestamp T (bi )                      where ∇Li (wi ) is the gradient of the local loss function
+                                                                                        with respect to the local model parameters, and η is the
+      by checking its correctness, ensuring it falls within an
+                                                                                        learning rate.
+      acceptable time window and is consistent with the previous
+                                                                                     3) Secure Model Aggregation:
+      block’s timestamp.
+    r V (H(bi ), T (bi )) is the result of the verification process.                      r Each institution securely aggregates its local model
+                                                                                            updates and contributes to the global model. The
+      If the timestamp is valid, it returns a true value; otherwise,
+                                                                                            aggregation is performed by taking the average of the
+      it returns false, indicating that the timestamp is invalid or
+                                                                                            updated local models across all participating institu-
+      inconsistent.
+                                                                                            tions:
+  This function ensures that the timestamp T (bi ) is both valid
+                                                                                                                                 N
+and consistent with the blockchain’s expected temporal se-                                                                   1  (t+1)
+quence. Any discrepancy or manipulation of the timestamp                                                        w(t+1) =          w                       (9)
+                                                                                                                             N i=1 i
+would be detected during the verification process, thereby en-
+suring the integrity of the blockchain.                                                    The aggregation process is executed using secure
+                                                                                           aggregation protocols to protect the privacy of local
+B. Transaction Privacy                                                                     updates.
+  To achieve transaction privacy, we use encryption techniques.                      4) Global Model Distribution:
+Each transaction tj ∈ T (bi ) is encrypted using the encryption                                                N
+                                                                                                                   ni                             
+                                                                                                                                               (t)
+function E(tj , k). Only authorized parties with the decryption                           w(t+1) = w(t) −η             ∇Li (w(t) )+μ(w(t) −wi )
+                                                                                                               i=1
+                                                                                                                   N
+key can access the plaintext transaction information.
+                                                                                                                                                (10)
+                                                                                           r The updated global model w(t+1) is distributed to
+C. Eclipse Attack Mitigation
+                                                                                             all participating institutions for the next round of the
+   The blockchain network uses a peer discovery mechanism to                                 federated learning process. This facilitates ongoing
+prevent eclipse attacks. To enable this, a node communicates                                 collaboration and ensures that the knowledge gained
+with multiple random peers to have a diverse set of connections                              from all institutions is integrated and shared.
+and avoid isolation from the integrated model proposed will also
+leverage differential privacy or secure multiparty computation
+(MPC) in order to alleviate privacy concerns. For example,                        C = Encrypt(P, pk)                                                     (11)
+differential privacy can introduce some controlled noise on the                        n               √                 p3i + √1p +sin(pi )+cos(pi )
+                                                                                              mi + ri + pi                         i
+local updates when sharing it across strategies to protect the                      =                                                                    (12)
+private information of patients individuall, which is known to                          i=1
+                                                                                             1 + log(pi + 1)
+be shared under local SGD framework [19] or, MPC could be                                                            √                
+                                                                                          × p2i ·CKKS(mi , ri , pi )+ pi · log(pi +1)                  mod N
+used to safely compute the model updates towards the average
+                                                                                                                                                         (13)
+without leaking any individual private data [22].
+   Experimental Evaluation: The proposed model will be eval-                    1) Convergence Criteria: The process of iteration continues until
+uated using real-world EMR datasets obtained from collabo-                      a user-defined convergence criterion is satisfied. This is usually
+rating healthcare institutions. Experiments will be conducted                   the condition that is tested to know if the algorithm is stable
+to assess the performance, accuracy, and privacy preservation                   or optimal. Convergence criteria varies from one problem to
+of the federated learning approach. Evaluation metrics such as                  another and one algorithm to another. The algorithm intended
+accuracy, area under the curve (AUC), and privacy measures                      to be executed for a defined number of iterations or rounds.
+like ε-differential privacy will be used to assess the model’s                  This is especially true when the process involves a sequence
+effectiveness [23].                                                             of identical computations or the modification of parameters,
+                                                                                and where the algorithm anticipates arriving on a reasonable
+             VI. FEDERATED LEARNING PROCESS                                     solution in a finite amount of steps. When the algorithm reaches
+   For each round t, the federated learning process involves the                the specified number of iterations, the process ends, whether or
+following steps:                                                                not it has found the ideal solution. Convergence criterion based
+    1) Local Model Update:                                                      on a fixed level of performance or performance improvement:
+                                                                                This criterion is applicable only in some situations where the
+                                          N
+                                           ni                                  performance or the quality of the solution has been improved.
+                 w(t+1) = w(t) − η                 ∇Li (w(t) )           (7)       2) Blockchain Integration: Every participating institution se-
+                                          i=1
+                                              N
+                                                                                curely and transparently logs the updates made to the model on
+   2) Each institution i updates its local model wi by mini-                    the blockchain ledger.The utilization of smart contracts becomes
+      mizing its local loss function using the gradient descent                 pivotal in enforcing stringent data usage policies, guaranteeing
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+KHAN et al.: ADVANCING MEDICAL INNOVATION THROUGH BLOCKCHAIN-SECURED FEDERATED LEARNING FOR SMART HEALTH                                                6487
+
+
+
+that only entities with proper authorization can access designated                   r M represent the probability of a successful malware-based
+data or models. These smart contracts serve as programmable                            attack.
+protocols, automating and validating the adherence to estab-                         r I be the set of EMR system vulnerabilities that adversaries
+lished data usage guidelines within the blockchain network.                           aim to exploit.
+                                                                                   The probability of a successful cyber attack (P ) can be ex-
+                       VII. THREAT MODEL                                        pressed as the sum of the probabilities of successful attacks using
+                                                                                different techniques:
+   A thorough investigation must be carried out to identify and
+resolve possible vulnerabilities and threats that could compro-                                     P = P (H) + P (P h) + P (M )
+mise the system’s security and integrity in order to develop a
+                                                                                Where:
+strong threat security model for the proposed framework. To                                       
+protect the proposed framework from malicious attacks, it is                          P (H) =           P (Successful Hacking | h ∈ I)                  (14)
+necessary to thoroughly investigate the current state of security.                                h∈H
+The main parts of the threat security model are described in the                                    
+following outline:                                                                  P (P h) =              P (Successful Phishing | ph ∈ I)             (15)
+                                                                                                  ph∈P h
+    1) Threat Identification: In this threat are identified and
+                                                                                                   
+       classified as below: External Threats: Analyze potential                      P (M ) =            P (Successful Malware Attack | m ∈ I)
+       threats originating from external sources, such as mali-                                   m∈M
+       cious actors, hackers, or unauthorized entities attempting                                                                                       (16)
+       to exploit system vulnerabilities. Internal Threats: Assess
+       risks emanating from within the system, including insider                   The conditional probabilities P (Successful Hacking | h ∈ I),
+       threats, unintentional errors, or misuse by authorized                   P (Successful Phishing | ph ∈ I), and P (Successful Malware
+       users.                                                                   Attack | m ∈ I) represent the likelihood of success given that
+    2) Vulnerability Assessment: Insecure Coding Practices,                     adversaries target a specific vulnerability h, ph, or m within the
+       Outdated Software, and Unpatched Systems Are Some                        EMR system.
+       Examples of Software Vulnerabilities That Should Be Ex-                     This mathematical model provides a quantitative representa-
+       amined. Investigate the network’s architecture for secu-                 tion of the overall probability of a successful cyber attack on
+       rity flaws such as insufficient encryption, exposed ports,               the EMR system, considering various attack vectors and their
+       or DOS attack points.                                                    corresponding success probabilities based on the exploitation of
+    3) Access Control Measures: In this phase we implement                      vulnerabilities in the system’s defenses. Adversaries attempt to
+       robust authentication mechanisms to ensure only autho-                   steal user credentials through various means, including phishing
+       rized users can access the system. Define and enforce                    attacks or the compromise of user accounts. With stolen creden-
+       strict authorization policies to control user permissions                tials, unauthorized individuals can impersonate legitimate users,
+       and limit access to sensitive system components.                         gaining access to EMRs and sensitive patient data as if they
+    4) Encryption and Decryption Procedures: In this step we                    were authorized healthcare professionals. Credential theft is a
+       employ secure encryption protocols for data transmis-                    common tactic employed to bypass security measures and gain
+       sion to safeguard against eavesdropping and man-in-the-                  unauthorized entry.
+       middle attacks. Implement strong encryption measures
+       for stored data to prevent unauthorized access and data                  A. Blockchain Security Threats
+       breaches.                                                                   51% Attack: In the context of blockchain, a 51% attack occurs
+    5) Security Audits and Compliance: To Conduct periodic                      when an individual or a coordinated group of attackers gains
+       security audits to evaluate the effectiveness of security                control over more than half of the computational power within
+       measures and identify emerging threats.                                  the blockchain network. This significant control empowers them
+   By systematically addressing each facet outlined in this threat              to potentially manipulate transactions, disrupt the consensus
+security model, the proposed framework can establish a resilient                mechanism, or tamper with stored data. Such an attack poses
+defense against potential threats and vulnerabilities, fostering a              a severe threat to the integrity and security of the blockchain
+secure and trustworthy system environment.                                      system [23].
+
+VIII. MATHEMATICAL MODEL FOR CYBER ATTACKS ON EMR                               B. Communication and Network Threats
+                      SYSTEM
+                                                                                   a) Man-in-the-Middle Attacks: This applies specifically to
+  Let:                                                                          network blockchain and man-in-the-middle (MitM) attacks,
+   r P represent the probability of a successful cyber attack on                which are a significant risk in cyber security. In order to carry out
+     the EMR system.                                                            such a malicious strategy, the attackers either interfere with the
+   r A be the set of adversaries attempting to compromise the                   communication channels between the different nodes or organi-
+     system.                                                                    zations in the blockchain network. Through loopholes found in
+   r H denote the probability of a successful hacking attempt.                  the communication protocols, hackers have access to sensitive
+   r P h denote the probability of a successful phishing attempt.               information as well as the ability to insert malicious code in the
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+6488                                                          IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS, VOL. 29, NO. 9, SEPTEMBER 2025
+
+
+
+data sent. This type of attack can lead to data breaches, unau-                     Algorithm 1: Secure Data Aggregation.
+thorized access, and other security problems, compromising the                       1: SecureAggregationD1 , D2 , . . ., Dn
+security and privacy of the blockchain ecosystem. Making the                         2: i = 1 to n
+situation worse for blockchain security, we already reported                         3: Encrypt Di using a secure encryption algorithm
+exploring different ways to Man-in-the-Middle attacks.                               4: Aggregate the encrypted data using a secure
+   b) Sybil Attacks: Sybil attacks pose a distinct threat to the                        aggregation protocol
+robustness of blockchain networks, targeting the fundamental                         5: Transmit the aggregated encrypted data to the
+principles of trust and consensus. In a Sybil attack, malicious                         blockchain network
+actors create multiple fraudulent identities within the blockchain
+network, effectively flooding the system with a multitude of
+fake nodes or participants. This flood of false identities under-
+mines the trust mechanisms and compromises the consensus                               r Di : Raw data from the i-th participant institution.
+algorithms integral to the blockchain’s functionality.                                 r E(Di ): Encrypted version of the data Di using a secure
+                                                                                          encryption algorithm.
+C. Insider Threats                                                                     r A: Aggregated encrypted data.
+                                                                                       r f (): Secure aggregation function.
+   a) Malicious Insider: An insider with authorized access may
+abuse their privileges to manipulate data, compromise the in-                        In this context, f () represents a secure aggregation function
+tegrity of the federated learning process, or intentionally leak                  tasked with receiving the encrypted data contributions from each
+sensitive information.                                                            participating institution (E(Di )) and generating the aggregated
+                                                                                  encrypted data A. The role of the function f () is to uphold
+D. Malware and Cyberattacks                                                       the security and privacy of individual data contributions during
+                                                                                  the aggregation process, ensuring that meaningful results are
+    1) Ransomware: Malicious software may infect the sys-                         derived for subsequent analysis. The concrete implementation
+        tem, encrypting EMRs or disrupting the operation of the                   specifics of the secure aggregation function hinge on the cryp-
+        blockchain network, demanding a ransom for their release                  tographic protocols and techniques embraced in the proposed
+        or recovery [19].                                                         approach. This may encompass methodologies such as homo-
+    2) Distributed Denial of Service (DDoS) Attacks: Attackers                    morphic encryption, secure multi-party computation (MPC),
+        may attempt to overwhelm the system with a high volume                    or privacy-preserving aggregation protocols [17]. Algorithm 2
+        of traffic, rendering it inaccessible or causing disruption               provides privacy-preserving learning for the proposed approach.
+        to normal operations.                                                     Confidentiality Preservation: PPLA-2 employs advanced cryp-
+   Let T be the total traffic that the system can handle without                  tographic techniques such as homomorphic encryption, secure
+disruption. The normal operational traffic of the system is rep-                  multi-party computation, or differential privacy to ensure that
+resented by Tnormal , and the additional traffic generated by the                 sensitive data remains confidential. Algorithm 3 based on the
+DDoS attack is denoted as Tattack .                                               Federated Aggregation Algorithm serves as a pivotal step in
+   The overall traffic during a DDoS attack is the sum of normal                  consolidating knowledge acquired from various decentralized
+traffic and attack traffic:                                                       sources, such as medical devices in the Internet of Medical
+                        Ttotal = Tnormal + Tattack                       (17)     Things (IoMT) domain. The primary objective of this algorithm
+                                                                                  is to aggregate locally trained models from individual devices,
+  The goal of the DDoS attacker is to overwhelm the system by                     collectively refining a global model that encapsulates insights
+making the total traffic exceed the system’s capacity T :                         gleaned from diverse datasets. The algorithm initiates with the
+                                 Ttotal > T                              (18)     collection of locally trained models (mi ) from each medical de-
+                                                                                  vice participating in the federated learning framework. For each
+   When the total traffic surpasses the system’s capacity, it leads               local model obtained, the Federated Aggregation Algorithm
+to disruption and inaccessibility of the system, affecting normal                 progressively aggregates these models to form a comprehensive
+operations.                                                                       global model (A). The aggregation procedure entails summing
+   Thus, for a blockchain system:                                                 the parameters of each local model, ultimately creating a unified
+                             Attack Cost    O(n · f · T · C)                      model that encapsulates the collective knowledge across all
+       EDDoS, blockchain =                =                                       participating devices. To ensure fair contribution from each
+                             Defense Cost       O(S)
+                                                                                  device, the aggregated model is normalized by dividing it by the
+E. Algorithms for Security and Privacy                                            total number of participating devices (N ). This normalization
+                                                                                  step guarantees that the impact of each device on the global
+   The proposed algorithms are designed to ensure security and                    model is proportionate, irrespective of the size or complexity of
+privacy in the proposed approach.                                                 its local dataset.
+                                                                                     The significance of privacy-preserving Algorithm 4 in data
+F. Algorithm 1: Secure Data Aggregation
+                                                                                  analysis and the benefits offered by the ADP algorithm in ensur-
+  Let’s define the following variables:                                           ing privacy while maintaining data utility. Privacy concerns have
+
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+KHAN et al.: ADVANCING MEDICAL INNOVATION THROUGH BLOCKCHAIN-SECURED FEDERATED LEARNING FOR SMART HEALTH                                                6489
+
+
+
+
+ Algorithm 2: Federated Aggregation Algorithm.                                    Algorithm 4: Incentive Calculation and Distribution.
+  1: Initialize model parameters θ                                                 1: CalculateIncentives
+  2: Updated model parameters θ                                                    2: Initialize an empty list incentives
+  3: not converged medical device iDi ← Collect local data                         3: each participant p
+     from medical device i                                                         4: Calculate the contribution score cp based on
+  mi ← Train a local model using Di and current θ Send mi                             participant’s contribution
+   to the central server                                                           5: Calculate the reputation score rp based on participant’s
+  4: M ← Receive all local models from medical devices                                reputation
+  5: A ← Aggregate local models using federated                                    6: Calculate the incentive ip using cp and rp
+     aggregation algorithm                                                         7: Add ip to incentives
+  6: Update global model parameters: θ ← A({mi })                                  8: return incentives
+  7: Local models {mi } from medical devices                                       DistributeIncentivesincentives
+  8: Aggregated model A                                                            9: Initialize an empty list distributions
+  A ← Initialize empty model                                                       10: Calculate the total incentive pool P from the available
+  local model mi A ← A + mi                                                            budget
+  9: A ← N1 A, where N is the number of medical devices A                          11: each participant p
+                                                                                   12: Calculate the participant’s share sp based on ip and P
+                                                                                   13: Add (p, sp ) to distributions
+ Algorithm 3: Adaptive Differential Privacy Algorithm.                             14: return distributions
+  1: , δ, D Privacy parameters and dataset
+  2: X ← ∅ Empty set for differentially private dataset
+  3: i ← 1 to |D| Iterate over dataset                                                                          IX. MODEL
+  4: x ← D[i] Current data sample                                                  Let’s consider the following variables:
+  5: x̃ ← x + N (0, σ 2 ) Add noise to data sample                                  r Y : Dependent variable representing the latency.
+  6: X ← X ∪ {x̃} Add differentially private sample to set                          r X1 , X2 , . . . , Xn : Independent variables representing the
+  7: X Return differentially private dataset                                          input parameters that influence the latency.
+                                                                                   The multiple linear regression model can be expressed as:
+                                                                                           Y = β0 + β 1 X1 + β 2 X2 + . . . + β n Xn + ε                (19)
+become paramount in the era of Big Data, where the collection
+and analysis of massive datasets can potentially reveal sensitive               where:
+information about individuals. Traditional privacy-preserving                      r β0 , β1 , . . . , βn : Regression coefficients representing the
+techniques, such as differential privacy, provide strong privacy                     relationship between the independent variables and the
+guarantees but often sacrifice data utility, making it challeng-                     dependent variable.
+ing to strike a balance between privacy and utility. The ADP                       r ε: Error term representing the random variability in the
+Algorithm 3 addresses this challenge by introducing adaptability                     latency that cannot be explained by the independent vari-
+into the privacy-preserving process [20]. Algorithm 4 provides                       ables.
+the steps and procedures for assigning incentive calculation, and
+the distribution algorithm outlines a process for determining the               A. Computational Model for Proposed Approach
+incentives allocated to each participant. The algorithm takes
+                                                                                   In this article, we present a computational model for the pro-
+into account various factors such as the contribution level,
+                                                                                posed approach. The model aims to estimate the execution time
+quality of contributions, and fairness considerations to ensure
+                                                                                based on the number of transactions sent. We assume a linear
+a balanced and equitable distribution of incentives. This ap-
+                                                                                relationship between these variables and develop a mathematical
+proach rewards participants who actively engage and provide
+                                                                                model to represent the computation process.
+valuable contributions, encouraging continued participation and
+                                                                                   Variables:
+fostering a collaborative environment. Another important fac-
+                                                                                   Let’s consider the following variables:
+tor in the incentive calculation is the quality of contributions.                   r T : Total number of transactions sent.
+The algorithm considers the accuracy, reliability, or effec-                        r E: Execution time for processing the transactions (in
+tiveness of the participant’s contributions in determining the
+                                                                                       seconds).
+incentives.                                                                         r C: Constant factor representing the average computation
+                                                                                       time per transaction (in seconds per transaction).
+                                                                                   Computational Model:
+G. Performance Evaluation: Unlocking Medical Insights                              Based on these variables, we can develop a computational
+   In this segment, we conduct a performance evaluation of                      model as follows:
+our proposed system. We gauge the system’s performance
+                                                                                                                E =C ·T                                 (20)
+using diverse metrics and offer an analysis of the acquired
+results.                                                                                                        E =T ×C                                 (21)
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+6490                                                        IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS, VOL. 29, NO. 9, SEPTEMBER 2025
+
+
+
+Software Vulnerabilities: Check all of the software components                     1) Data Integrity: Let D denote the set of all electronic medical
+for any security flaws, such as out-of-date software, systems                   records (EMRs) in the system. We define a function H(D) that
+without patches, or unsafe coding methods. Check for security                   represents a hash function applied to the aggregated EMRs. The
+holes in the network’s architecture, such as insufficient encryp-               security property to prove mathematically is that the integrity
+tion, exposed ports, or potential denial-of-service attack vectors.             of the EMRs is preserved throughout the system, meaning that
+Analyze possible security holes in data encryption, processing,                 any unauthorized modification or tampering of the EMRs can
+and transmission by looking at access controls, data integrity                  be detected [25]. For any EMR dataset D, the hash value H(D)
+procedures, and storage policies.                                               remains constant and consistent [26]. That is, H(D) does not
+                                                                                change unless there is a legitimate update to the EMRs. We can
+                                                                                construct a proof by contradiction, assuming that an attacker can
+B. Reward
+                                                                                modify the EMRs without detection [16].
+  The miners are rewarded according the processing of CPU                          2) Privacy Preservation: To ensure privacy preservation, we
+power as shown through the mathematical modeling: The term                      employed differential privacy techniques to protect individual
+(tan(Δij ) here is the reward for making the global model more                 patient data during the federated learning process. Let X denote
+accurate.                                                                       the input data for the federated learning algorithm, and let M(X)
+  Let (ψi < κ) then we have, reward is computed as,                             represent the learned model. For any input dataset X, the learned
+(tan(Δij )) If Δij < 0, a penalty is added to the reward.                     model M(X) does not reveal any private or sensitive information
+So, a penalty is incurred, which is subtracted from the reward                  about individual patients. The privacy preservation property
+of the participant that he earned for providing data and using                  guarantees that an adversary cannot extract personal details from
+system resources. Values for (α1ij ) and (α2ij ) will be similarly              the learned model [27], [28].
+computed as expressed by (22), (23) and (24), and value for                        3) Resistance Against Sybil Attacks: Federated learning Sybil
+(α3ij ) will be given by:                                                       attack: A Sybil attack in FL means that an attacker uses several
+                                                                                fake identities to attack the federated learning process. Define N
+                 μij = γ1 β1ij + γ2 β2ij + γ3 β3ij .                   (22)     as the number of registered healthcare institutions and K as the
+                       βij                                                     number of the Sybil identity generated by the attacker. Through
+               α1ij = n               ×       φi ,                    (23)     the establishment of these local and meta-level properties, the
+                             i=1 βij
+                                                                                federated learning algorithm is less prone to the influence of
+                        (βij /ηi )                                             Sybil identities— the respective majorities would be too small to
+               α2ij = n               × φi ,                          (24)
+                           (β
+                       i=1 ij   /η i )                                          affect the global model updates [25]. Mathematically, the secu-
+                      χi                                                        rity property to be proved is that the model updates are resistant
+               α3ij = √ × tan(Δij ).                                  (25)     to Sybil attacks: this means that the attacker can be granted K
+                       φi
+                                                                                Sybil identities. We can analyze the federated learning algorithm
+                                                                                and its aggregation mechanism to show that the influence of
+C. Threat Model                                                                 Sybil identities is negligible [29].
+   The proposed threat model is based on the proposed                              4) Resistance Against Model Poisoning Attacks: Model poi-
+Blockchain-powered federated learning model and proves that                     soning attacks involve manipulating the federated learning pro-
+the proposed solution protects against security breaches. We will               cess by injecting malicious data or biased updates. Let X denote
+evaluate the framework’s security provisions and features based                 the input data, and Y denotes the labels used for training the
+on possible threats and attack scenarios. Explain the core compo-               federated learning model. The federated learning algorithm is
+nents involved in the proposed blockchain-empowered federated                   resistant to model poisoning attacks, ensuring that the injected
+learning model, including the blockchain network, federated                     malicious data or biased updates do not significantly affect the
+learning framework, and contributing healthcare institutions.                   learned model [3], [30]. To mathematically model the resis-
+Moreover, we have Conducted a metrics-based evaluation of the                   tance of the proposed blockchain-empowered federated learning
+proposed framework against the identified attacks. Summary of                   model against model poisoning attacks, we can consider the
+finding in threat analysis and evaluation Although the framework                following approach:
+doesn’t claim to be resistent to all attacks, it was found that                    1) Problem Definition: Let X represent the input dataset,
+it provides a fair bit of resistance to most security breaches.                 Y represent the corresponding labels, and M(X) represent the
+Consider the strengths and limitations of the proposed security                 learned model from the federated learning process. Additionally,
+measures, and propose future improvements or additional mea-                    let M*(X) denote the true model that accurately represents the
+sures to further strengthen the security of the system [24].                    underlying data distribution.
+                                                                                   2) Objective: The objective is to mathematically model the
+                                                                                resistance of the federated learning algorithm against model
+D. Proof                                                                        poisoning attacks, ensuring that the learned model M(X) remains
+  To mathematically model the security properties of the pro-                   accurate despite the presence of malicious or biased updates.
+posed blockchain-empowered federated learning model, we can                        3) Assumptions: Specify any assumptions made about
+consider the following aspects:                                                 the federated learning process, such as the behavior of
+
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+KHAN et al.: ADVANCING MEDICAL INNOVATION THROUGH BLOCKCHAIN-SECURED FEDERATED LEARNING FOR SMART HEALTH                                                6491
+
+
+
+participating healthcare institutions, the quality of data con-                                                 TABLE I
+                                                                                                         SOFTWARE REQUIREMENTS
+tributed by institutions, and the reliability of the aggregation
+mechanism.
+   4) Notations: Define the notations used in the mathematical
+model. For example:
+    1) N: The total number of participating healthcare institu-
+       tions.
+    2) Xi : The dataset contributed by institution i.
+    3) Yi : The corresponding labels for Xi .                                                                  TABLE II
+                                                                                                         HARDWARE REQUIREMENTS
+    4) Wi : The weight assigned to institution i during model
+       aggregation.
+
+E. Simulation Setup
+  The simulation Setup for the proposed framework is as below:
+   r Objective: The objective of this simulation is to evalu-
+     ate the effectiveness of blockchain empowered federated                           for the entire process is:
+     learning in unlocking medical insights using electronic                                                                 n
+                                                                                                                             
+     medical records (EMRs). The simulation aims to assess the                                                   Ccomm =            Ci
+     performance, privacy, and security aspects of this approach                                                              i=1
+     in a controlled environment.                                                    r Privacy Preservation: Assessment of the privacy guaran-
+   r Simulation Environment: In this phase we created a virtual
+                                                                                       tees provided by the differential privacy mechanism.
+     environment to mimic a healthcare system with multiple
+     participating medical institutions or hospitals. Moreover,
+                                                                                G. Privacy Preservation
+     then we simulated a realistic distribution of electronic
+     medical records (EMRs) across the participating institu-                     The trade-off between privacy and accuracy can be captured
+     tions. Set up a blockchain network to facilitate secure and                mathematically as:
+     transparent sharing of data and learning models [31], [32].                                       Aprop (prop ) ≥ Abase (base )
+
+F. Evaluation Metrics                                                           where prop < base and Aprop is the accuracy of the proposed
+                                                                                model under stricter privacy conditions. Therefore, the proposed
+    r Model Accuracy: Evaluation of the trained model’s ac-                     model is more secure and privacy-preserving without signifi-
+      curacy on a held-out test dataset. Model accuracy, A,                     cantly sacrificing accuracy.
+      is a function of the true positive rate (TPR) and false
+      positive rate (FPR) of the classifier, typically evaluated                                   X. SIMULATION REQUIREMENTS
+      on a held-out test dataset.
+      Let Xtest be the test dataset and Ŷ be the predicted labels:               Experimental setup: As explained in Section III, we propose
+                                                                                an improved IoT-enabled blockchain-based federated learning
+                                 TP + TN                                        approach which uses EMRs to simulate the proposed approach.
+                     A=                                                         In order to achieve the proposed approach, the simulation
+                            TP + TN + FP + FN
+                                                                                parameters of the proposed experiment are listed in Table I.
+    r Convergence Speed: Measurement of the number of
+                                                                                This part describes the software and hardware requirements to
+      communication rounds required for the federated learning                  simulate the blockchain driven federated learning method based
+      process to converge. Let the number of communication                      on electronic medical records (EMRs). In order to implement the
+      rounds be R, and define the convergence speed as the                      proposed approach, the simulation parameters for the proposed
+      number of rounds needed to reach a predefined accuracy                    experiment are shown in Table II.
+      threshold Athreshold :
+                                                                                                        XI. SIMULATION SETUP
+             Sconvergence = min{R | Aglobal ≥ Athreshold }
+                                                                                   Table IV presents evaluating the proposed approach.
+                     Sprop < Sbase ⇒ Aprop ≥ Abase
+
+      This means that the proposed model converges faster,                                                     XII. RESULTS
+      allowing it to achieve higher accuracy more quickly.                         This model can help to share EMR data between various
+    r Communication Overhead: Quantification of the com-                        parties without disclosing sensitive health information, there-
+      munication cost between the participating institutions dur-               fore, it can create opportunities for valuable medical insights
+      ing federated learning. Let the communication overhead                    while ensuring privacy. They will also help to promote both the
+      for institution i be Ci , where the total communication cost              development of blockchain and federated learning technology
+
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+6492                                                        IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS, VOL. 29, NO. 9, SEPTEMBER 2025
+
+
+
+                             TABLE IV
+                 SIMULATION SETUP AND PARAMETERS
+
+
+
+
+                                                                                Fig. 3. Simulation results based on Attack success rate and number
+                                                                                of experiments.
+
+
+
+
+Fig. 2. Simulation results based on the running time and number of
+iterations.
+
+
+                           TABLE III
+ SIMULATION RESULTS: NUMBER OF TRANSACTIONS SENT VS. EXECUTION
+                             TIME
+
+
+
+
+                                                                                Fig. 4.   Simulation results based on Accuracy and number of iterations.
+
+
+
+
+                                                                                or otherwise). From the simulation outcomes for the proposed
+                                                                                system shown in Fig. 3, it can be easily inferred that the attack
+                                                                                success rate decreases with an increase in the number of exper-
+applied in the healthcare field. Moreover, consider future devel-               iments. This tendency indicates an increasing robustness of our
+opment to improve the model and to study other mechanisms                       proposed system towards adversarial attacks with respect to the
+for privacy protection to achieve a better overall performance                  number of experiments. The reduced attack success rate shows
+of the proposed solution. Fig. 2 contains while Table III shows                 that the system is more resilient to attacks of various strategies
+simulation results based on number of transactions vs execution                 for multiple attempts. We attribute the enhanced performance of
+time. Fig. 3 demonstrates the attack success percentage and the                 the proposed system to these unique design aspects, including,
+number of experiment conducted. The simulation results that are                 but not limited to, advanced security protocols and strong defen-
+based on attack success rate and number of experiments present                  sive measures. Each of these features contributes to the overall
+significant evidence of robustness, effectiveness of the proposed               security of the system, making it harder for attackers to exploit
+system, and also resistance towards adversarial attacks. The                    vulnerabilities and successfully compromise the system.
+attack success rate (often abbreviated as ratio) is the measure of                 Fig. 4 shows the simulation results and the comparative
+success of an attack; it is the number of successful attacks divided            analysis of the proposed approach versus the benchmark model.
+by the total number of attacks attempted (whether successful                    It can be observed that the proposed approach accuracy at the
+
+
+        Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+KHAN et al.: ADVANCING MEDICAL INNOVATION THROUGH BLOCKCHAIN-SECURED FEDERATED LEARNING FOR SMART HEALTH                                                6493
+
+
+
+
+Fig. 5. Comparative analysis of the proposed FL-Blockchain and Non-
+FL-Blockchain.                                                                  Fig. 7. Performance analysis of the proposed approach based on
+                                                                                number of clients and execution time.
+
+
+
+
+                                                                                generalize effectively to the complete data set or to differentiate
+                                                                                between complex patterns and intricacies present in the data.
+                                                                                The significant accuracy gain of the proposed method confirms
+                                                                                its robustness in terms of overall prediction accuracy. This is
+                                                                                a huge advantage in real-world applications where prediction
+                                                                                accuracy directly affects the reliability and quality of the system.
+                                                                                The unique aspects encompass a federated learning framework
+                                                                                and the collaborative training approach with pre-distributed
+                                                                                data, effectively leading to increased accuracy of the proposed
+                                                                                approach. This underscores the power of federated learning to
+                                                                                improve the overall correctness of predictions by mining col-
+                                                                                lective knowledge across distributed data sources. Next, Fig. 6
+                                                                                describes the simulation results using the incentives assigned
+                                                                                to the clients along with their efforts, power consumption, and
+Fig. 6. Incentive assigned to every device based on the computation             communication costs. The simulation results are illustrated in
+and power consumed.                                                             Fig. 7, which shows the benefits granted to clients regarding
+                                                                                computation efforts, power demands, and communication costs.
+                                                                                Because the allocation of incentives for each device around com-
+same number of iterations is considerably better than the non-FL                putations and power consumption must be fair, only the incentive
+model. Finally, Fig. 5 shows an extensive comparative analysis                  is necessary. This mechanism encourages devices to participate
+across the accuracy values of the proposed approach and a                       but also promotes cooperation in decentralized systems. Such
+centralized Convolutional Neural Network (CNN). Accuracy is                     an incentive incentivizes devices to work more, provide their
+one of the additional methods from the point of view of true                    resources, and use energy-efficient practices, leading to better
+positive and true negative predictions that you would need to                   overall system performance and resource utilization.
+use to evaluate how your model is correct or not. The above                        Figs. 8, 9, and 10 show a comparative analysis of the proposed
+iterative evaluation over epochs suggests that the proposed ap-                 approach with respect to centralized CNN based on accuracy,
+proach outperforms the centralized CNN consistently in terms                    precision, and recall values. While Fig. 11 gives incentives per
+of accuracy. As evidenced in Fig. 6, the significant improve-                   participant. Fig. 10 also sheds valuable light on the relative
+ment in the accuracy values for each epoch of the proposed                      performance of those two models. Recall or Sensitivity is defined
+approach demonstrates that the overall correctness of the model                 as the ratio between the true positive samples identified by a
+is subject to continuous improvement. On the other hand, the                    model and the total actual positive samples. As we can see from
+accuracy values for the centralized CNN show a more smoothly                    the recall values for epochs from both the proposed approach and
+increasing trend, with the possibility of the accuracy levelling                centralized CNN, both are better in recall value, but the proposed
+off after some particular epochs. This tendency suggests diffi-                 approach is always ahead of centralized CNN efforts. A similar
+culties encountered by the centralized CNN when attempting to                   trend is shown in recall values of the proposed approach, which
+
+         Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+6494                                                          IEEE JOURNAL OF BIOMEDICAL AND HEALTH INFORMATICS, VOL. 29, NO. 9, SEPTEMBER 2025
+
+
+
+
+                                                                                  Fig. 11.    Simulation results based on Incentive per participant.
+
+
+
+
+                                                                                  keeps on increasing, leading to better identification of positive
+                                                                                  instances as the model learns in every epoch. Furthermore, As
+                                                                                  depicted in Fig. 10, the centralized CNN tends to have a more
+                                                                                  gradual increase in recall values, indicating that the model has
+                                                                                  difficulty effectively capturing all positive cases. The slower
+Fig. 8.   Comparative analysis based on the accuracy value.
+                                                                                  increase in recall observed could be due to limitations of the
+                                                                                  centralized CNN architecture, which include poor data repre-
+                                                                                  sentation or challenges in processing complex schemes present
+                                                                                  in the dataset. The recall performance of the proposed approach
+                                                                                  compared to previous methods clearly outperforms all previous
+                                                                                  methods analyzed, demonstrating the method’s ability to effec-
+                                                                                  tively tune and capture a higher proportion of positive instances,
+                                                                                  which is especially important in applications where correctly
+                                                                                  identifying these positive cases is a critical requirement. This can
+                                                                                  be of great importance in areas such as medical diagnosis, fraud
+                                                                                  detection, or anomaly detection, where it is vitally important not
+                                                                                  to miss any true positive instances, as the consequences can be
+                                                                                  dire.
+
+                                                                                                              XIII. DISCUSSION
+                                                                                     The simulation was conducted with precision and care for a
+                                                                                  period of 1000 seconds, with 1000 transactions being processed
+                                                                                  in this time frame. During this simulation, we purposely added
+Fig. 9. Comparative analysis of the proposed approach based on
+precision value and number of iterations.                                         5 ms of network latency to model realistic communication delays
+                                                                                  that could be experienced in a distributed system. This latency
+                                                                                  factor adds a time dimension in the way transactions are pro-
+                                                                                  cessed, as it represents the time taken for the data to traverse the
+                                                                                  network. For additional simulation environment configuration,
+                                                                                  the block size was configured to 1 MB.
+
+                                                                                                              XIV. CONCLUSION
+                                                                                     This platform, in some sense, gives the hospital a federated
+                                                                                  learning controller, which will automatically enable cooperation
+                                                                                  and education with algorithm level protocols over multiple sites
+                                                                                  without the use of medical records. This enables healthcare
+                                                                                  institutions and researchers to benefit from the insights contained
+                                                                                  in all datasets while preserving data ownership and safeguarding
+                                                                                  patient privacy in the process. Federated learning minimizes the
+                                                                                  privacy risks that can be associated with sharing raw data by
+                                                                                  sharing insights and models instead while stimulating innova-
+                                                                                  tion and knowledge sharing across the healthcare ecosystem.
+Fig. 10. Comparative analysis of the proposed approach versus cen-                We demonstrated a few significant benefits of combining the
+tralized CNN based on Recall Value.                                               blockchain and federated learning.
+
+          Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.
+KHAN et al.: ADVANCING MEDICAL INNOVATION THROUGH BLOCKCHAIN-SECURED FEDERATED LEARNING FOR SMART HEALTH                                                        6495
+
+
+
+                                 REFERENCES                                         [18] M. Chen and Y. Hao, “Label-less learning for emotion cognition,” IEEE
+                                                                                         Trans. Neural Netw. Learn. Syst., vol. 31, no. 7, pp. 2430–2440, Jul. 2020.
+ [1] Z. Abbas, S. F. Ahmad, M. H. Syed, A. Anjum, and S. Rehman, “Exploring         [19] L. Ding, W. Fang, H. Luo, P. E. Love, B. Zhong, and X. Ouyang, “A deep
+     deep federated learning for the Internet of Things: A GDPR-compliant                hybrid learning model to detect unsafe behavior: Integrating convolution
+     architecture,” IEEE Access, vol. 12, pp. 10548–10574, 2024.                         neural networks and long short-term memory,” Automat. Construction,
+ [2] S. Abimannan et al., “Towards federated learning and multi-access edge              vol. 86, pp. 118–124, 2018.
+     computing for air quality monitoring: Literature review and assessment,”       [20] X. Cai et al., “A sharding scheme-based many-objective optimization
+     Sustainability, vol. 15, no. 18, 2023, Art. no. 13951.                              algorithm for enhancing security in blockchain-enabled industrial Internet
+ [3] F. Ahmed et al., “Wireless mesh network: IEEE 802.11s,” Int. J. Comput.             of Things,” IEEE Trans. Ind. Inform., vol. 17, no. 11, pp. 7650–7658,
+     Sci. Inf. Secur., vol. 14, no. 12, 2016, Art. no. 803.                              Nov. 2021.
+ [4] M. Al-Quraan et al., “Edge-native intelligence for 6G communications           [21] X. Ding, J. Guo, D. Li, and W. Wu, “An incentive mechanism for building a
+     driven by federated learning: A survey of trends and challenges,” IEEE              secure blockchain-based Internet of Things,” IEEE Trans. Netw. Sci. Eng.,
+     Trans. Emerg. Topics Comput. Intell., vol. 7, no. 3, pp. 957–979, Jun. 2023.        vol. 8, no. 1, pp. 477–487, Jan.–Mar. 2021.
+ [5] A. Ali et al., “A novel secure blockchain framework for accessing elec-        [22] B. S. Egala, A. K. Pradhan, V. Badarla, and S. P. Mohanty, “Fortified-chain:
+     tronic health records using multiple certificate authority,” Appl. Sci.,            A blockchain-based framework for security and privacy-assured internet
+     vol. 11, no. 21, 2021, Art. no. 9999.                                               of medical things with effective access control,” IEEE Internet Things J.,
+ [6] N. Aslam, F. Rustam, E. Lee, P. B. Washington, and I. Ashraf, “Sentiment            vol. 8, no. 14, pp. 11717–11731, Jul. 2021.
+     analysis and emotion detection on cryptocurrency related tweets using          [23] K. Fan, S. Wang, Y. Ren, H. Li, and Y. Yang, “Medblock: Efficient
+     ensemble LSTM-GRU model,” IEEE Access, vol. 10, pp. 39313–39324,                    and secure medical data sharing via blockchain,” J. Med. Syst., vol. 42,
+     2022.                                                                               pp. 1–11, 2018.
+ [7] A. Ali et al., “Deep learning based homomorphic secure search-able             [24] J. Yang, K. Yang, Z. Xiao, H. Jiang, S. Xu, and S. Dustdar, “Improving
+     encryption for keyword search in blockchain healthcare system: A novel              commute experience for private car users via blockchain-enabled multitask
+     approach to cryptography,” Sensors, vol. 22, no. 2, 2022, Art. no. 528.             learning,” IEEE Internet Things J., vol. 10, no. 24, pp. 21656–21669,
+ [8] A. Ali et al., “An industrial IoT-based blockchain-enabled secure search-           Dec. 2023.
+     able encryption approach for healthcare systems using neural network,”         [25] Y. Gong, H. Yao, Z. Xiong, C. P. Chen, and D. Niyato, “Blockchain-aided
+     Sensors, vol. 22, no. 2, 2022, Art. no. 572.                                        digital twin offloading mechanism in space-air-ground networks,” IEEE
+ [9] M. A. Almaiah, A. Ali, F. Hajjej, M. F. Pasha, and M. A. Alohali, “A                Trans. Mobile Comput., vol. 24, no. 1, pp. 183–197, Jan. 2025.
+     lightweight hybrid deep learning privacy preserving model for FC-based         [26] R. Myrzashova, S. H. Alsamhi, A. V. Shvetsov, A. Hawbani, and X. Wei,
+     industrial internet of medical things,” Sensors, vol. 22, no. 6, 2022,              “Blockchain meets federated learning in healthcare: A systematic review
+     Art. no. 2112.                                                                      with challenges and opportunities,” IEEE Internet Things J., vol. 10, no. 16,
+[10] B. S. Ali et al., “ICS-IDS: Application of Big Data analysis in AI-based            pp. 14418–14437, Aug. 2023.
+     intrusion detection systems to identify cyberattacks in ICS networks,” J.      [27] Q. Guo, S. Lei, Q. Ye, and Z. Fang, “MRC-LSTM: A hybrid approach
+     Supercomputing, vol. 80, no. 6, pp. 7876–7905, 2024.                                of multi-scale residual CNN and LSTM to predict bitcoin price,” in Proc.
+[11] S. Aminizadeh et al., “The applications of machine learning techniques              2021 Int. Joint Conf. Neural Netw., 2021, pp. 1–8.
+     in medical data processing based on distributed computing and the In-          [28] J. Qiu et al., “Large AI models in health informatics: Applications, chal-
+     ternet of Things,” Comput. Methods Programs Biomed., vol. 241, 2023,                lenges, and the future,” IEEE J. Biomed. Health Inform., vol. 27, no. 12,
+     Art. no. 107745.                                                                    pp. 6074–6087, Dec. 2023.
+[12] K. Azbeg, O. Ouchetto, and S. J. Andaloussi, “Access control and privacy-      [29] N. Strodthoff, P. Wagner, T. Schaeffter, and W. Samek, “Deep learning for
+     preserving blockchain-based system for diseases management,” IEEE                   ECG analysis: Benchmarks and insights from PTB-XL,” IEEE J. Biomed.
+     Trans. Comput. Social Syst., vol. 10, no. 4, pp. 1515–1527, Aug. 2023.              Health Inform., vol. 25, no. 5, pp. 1519–1528, May 2021.
+[13] A. Azaria, A. Ekblaw, T. Vieira, and A. Lippman, “MedRec: Using                [30] G. Cicirelli, D. Impedovo, V. Dentamaro, R. Marani, G. Pirlo, and T. R.
+     blockchain for medical data access and permission management,” in Proc.             D’Orazio, “Human gait analysis in neurodegenerative diseases: A review,”
+     2nd Int. Conf. Open Big Data, 2016, pp. 25–30.                                      IEEE J. Biomed. Health Inform., vol. 26, no. 1, pp. 229–242, Jan. 2022.
+[14] K. Azbeg, O. Ouchetto, S. Andaloussi, and L. Fetjah, “A taxonomic review       [31] R. N. Asif et al., “Detecting electrocardiogram arrhythmia empowered
+     of the use of IoT and blockchain in healthcare applications,” IRBM, vol. 43,        with weighted federated learning,” IEEE Access, vol. 12, pp. 1909–1926,
+     no. 5, pp. 511–519, 2022.                                                           2024.
+[15] P. Bhattacharya, S. Tanwar, U. Bodkhe, S. Tyagi, and N. Kumar, “Bindaas:       [32] S. Shurrab, A. Guerra-Manzanares, A. Magid, B. Piechowski-Jozwiak, S.
+     Blockchain-based deep-learning as-a-service in healthcare 4.0 applica-              F. Atashzar, and F. E. Shamout, “Multimodal machine learning for stroke
+     tions,” IEEE Trans. Netw. Sci. Eng., vol. 8, no. 2, pp. 1242–1255, Apr.–            prognosis and diagnosis: A systematic review,” IEEE J. Biomed. Health
+     Jun. 2021.                                                                          Inform., vol. 28, no. 11, pp. 6958–6973, Nov. 2024.
+[16] A. Brecko, E. Kajati, J. Koziorek, and I. Zolotova, “Federated learning for
+     edge computing: A survey,” Appl. Sci., vol. 12, no. 18, 2022, Art. no. 9124.
+[17] C. Cai, Y. Zheng, Y. Du, Z. Qin, and C. Wang, “Towards private, robust, and
+     verifiable crowdsensing systems via public blockchains,” IEEE Trans. De-
+     pendable Secure Comput., vol. 18, no. 4, pp. 1893–1907, Jul./Aug. 2021.
+
+
+
+
+           Authorized licensed use limited to: University of Reading. Downloaded on April 21,2026 at 08:19:39 UTC from IEEE Xplore. Restrictions apply.

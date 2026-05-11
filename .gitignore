@@ -1,0 +1,39 @@
+.venv/
+.idea/
+__pycache__/
+tests/
+*.pyc
+*.pyo
+.pytest_cache/
+node_modules/
+smart-contracts/node_modules/
+smart-contracts/artifacts/
+smart-contracts/cache/
+package-lock.json
+smart-contracts/package-lock.json
+
+# Notes, prompts, reports, and downloaded papers should stay out of code commits
+*.pdf
+*.zip
+Research Papers/
+UG UoR Computer Science Report Template and Guide/
+UG_UoR_Computer_Science_Report_Template_and_Guide.pdf
+
+# Real data should stay local
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/diabetes_prediction_dataset.csv
+
+# Generated evidence is committed for marking
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+

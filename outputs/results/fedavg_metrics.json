@@ -1,0 +1,868 @@
+{
+  "model": "fedavg_mlp",
+  "client_count": 3,
+  "rounds": 20,
+  "local_epochs": 3,
+  "split_method": "risk_profile",
+  "split_column": "age",
+  "model_path": "models/fedavg_model.pt",
+  "metrics_path": "outputs/results/fedavg_metrics.json",
+  "train_metrics": {
+    "accuracy": 0.957125,
+    "precision": 0.7752368507023848,
+    "recall": 0.6979411764705883,
+    "f1": 0.7345612134344529,
+    "roc_auc": 0.96924037487946,
+    "confusion_matrix": [
+      [
+        71824,
+        1376
+      ],
+      [
+        2054,
+        4746
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.95695,
+    "precision": 0.7725795971410007,
+    "recall": 0.6994117647058824,
+    "f1": 0.7341772151898734,
+    "roc_auc": 0.9695607360977178,
+    "confusion_matrix": [
+      [
+        17950,
+        350
+      ],
+      [
+        511,
+        1189
+      ]
+    ]
+  },
+  "client_summaries": [
+    {
+      "client_id": 1,
+      "rows": 36000,
+      "split_column": "age",
+      "split_min": -1.8562263911777743,
+      "split_max": 1.6910591907910384,
+      "hospital_profile": "general_low_risk",
+      "feature_means": {
+        "age": -0.5491509296904643,
+        "bmi": -0.41244235976171584,
+        "HbA1c_level": -0.5045248861995811,
+        "blood_glucose_level": -0.48704351949932134,
+        "hypertension": -0.21589933532722427,
+        "heart_disease": -0.15972230725563652
+      },
+      "outcome_counts": {
+        "0": 35938,
+        "1": 62
+      }
+    },
+    {
+      "client_id": 2,
+      "rows": 28000,
+      "split_column": "age",
+      "split_min": -1.8562263911777743,
+      "split_max": 1.6910591907910384,
+      "hospital_profile": "mixed_community",
+      "feature_means": {
+        "age": 0.24093221817678517,
+        "bmi": 0.18051272728974405,
+        "HbA1c_level": 0.13575606914050417,
+        "blood_glucose_level": 0.08897265939632247,
+        "hypertension": 0.00048183568538140827,
+        "heart_disease": -0.01613521267174286
+      },
+      "outcome_counts": {
+        "0": 27068,
+        "1": 932
+      }
+    },
+    {
+      "client_id": 3,
+      "rows": 16000,
+      "split_column": "age",
+      "split_min": -1.6378499514469618,
+      "split_max": 1.6910591907910384,
+      "hospital_profile": "older_high_risk_specialist",
+      "feature_means": {
+        "age": 0.8139582099941701,
+        "bmi": 0.6120980367068098,
+        "HbA1c_level": 0.8976078729531755,
+        "blood_glucose_level": 0.9401457649299082,
+        "hypertension": 0.484930292036837,
+        "heart_disease": 0.38761181350073237
+      },
+      "outcome_counts": {
+        "0": 10194,
+        "1": 5806
+      }
+    }
+  ],
+  "round_results": [
+    {
+      "round": 1,
+      "model_hash": "0x66d1a915a4fca87e5ab7178c5deeeaf1984b40435eb3615791dba0ee2cb821ea",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.00993084751897388
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.12119945575084005
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3589729372560978
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9438,
+        "precision": 0.9816053511705686,
+        "recall": 0.3452941176470588,
+        "f1": 0.5108790252393386,
+        "roc_auc": 0.955616088074574,
+        "confusion_matrix": [
+          [
+            18289,
+            11
+          ],
+          [
+            1113,
+            587
+          ]
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "model_hash": "0x2fff5bfb3ab3181eb639ffd5d8eb1d0b93bf12a9f02f54643e66e6458be2a8db",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.009078410776952902
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.10723219589250428
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3503341301381588
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9548,
+        "precision": 0.7859195402298851,
+        "recall": 0.6435294117647059,
+        "f1": 0.7076326002587322,
+        "roc_auc": 0.9573025233044038,
+        "confusion_matrix": [
+          [
+            18002,
+            298
+          ],
+          [
+            606,
+            1094
+          ]
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "model_hash": "0x03ec6fc10ed5f0da3563b62c7e5de50e72af420ea227cbd11dd423f2af028016",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.00857510704650647
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.10449623464473656
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.34827621261775493
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9458,
+        "precision": 0.6684901531728665,
+        "recall": 0.7188235294117648,
+        "f1": 0.6927437641723356,
+        "roc_auc": 0.9600611218257795,
+        "confusion_matrix": [
+          [
+            17694,
+            606
+          ],
+          [
+            478,
+            1222
+          ]
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "model_hash": "0xe28ce053dd5e50abef5c135a258b603e37b19cfac66bfecdae1e0852391247c1",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.008283764091009895
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.10197201942120279
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3445328235328197
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9429,
+        "precision": 0.644559585492228,
+        "recall": 0.731764705882353,
+        "f1": 0.6853994490358126,
+        "roc_auc": 0.9619857119897139,
+        "confusion_matrix": [
+          [
+            17614,
+            686
+          ],
+          [
+            456,
+            1244
+          ]
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "model_hash": "0xfd04219d759676e1a2629fee10c7fbdd7b803ae1d40545c2488228bed002930b",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.008101156653422448
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.1005319404218878
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3430666843950748
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.94205,
+        "precision": 0.636272040302267,
+        "recall": 0.7429411764705882,
+        "f1": 0.6854816824966079,
+        "roc_auc": 0.9647262777242044,
+        "confusion_matrix": [
+          [
+            17578,
+            722
+          ],
+          [
+            437,
+            1263
+          ]
+        ]
+      }
+    },
+    {
+      "round": 6,
+      "model_hash": "0x25c3ce1d7e19d05144906c508ec4f443c322012f35ec78a7b333dc389e8e1f1f",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.00803977185425659
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09915025747673852
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.33961093540489673
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9419,
+        "precision": 0.6361336032388664,
+        "recall": 0.7394117647058823,
+        "f1": 0.6838955386289445,
+        "roc_auc": 0.9651002732240439,
+        "confusion_matrix": [
+          [
+            17581,
+            719
+          ],
+          [
+            443,
+            1257
+          ]
+        ]
+      }
+    },
+    {
+      "round": 7,
+      "model_hash": "0x6689757c7a18b76cf6214c495898aabf99af2e28066d1fd6d02fa95165a7a3d5",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007898643511140512
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09823449377928462
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3376513205617666
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9444,
+        "precision": 0.6510791366906474,
+        "recall": 0.7452941176470588,
+        "f1": 0.6950082281952825,
+        "roc_auc": 0.9666867084538734,
+        "confusion_matrix": [
+          [
+            17621,
+            679
+          ],
+          [
+            433,
+            1267
+          ]
+        ]
+      }
+    },
+    {
+      "round": 8,
+      "model_hash": "0xc8f2804ed90e75989cc059b4d874724111e72597796c2aa5472c56ddaaefdd71",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.00781455731102162
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09769744546711445
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3351151319146156
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9433,
+        "precision": 0.6433637284701115,
+        "recall": 0.7470588235294118,
+        "f1": 0.6913445835601524,
+        "roc_auc": 0.9671507714561235,
+        "confusion_matrix": [
+          [
+            17596,
+            704
+          ],
+          [
+            430,
+            1270
+          ]
+        ]
+      }
+    },
+    {
+      "round": 9,
+      "model_hash": "0xc0bd86662ea00e92349b7730b50a33b78ddbf5949487e8e87caa7003af3db3c6",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007806350091472268
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09718821451706545
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3340470334291458
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.94575,
+        "precision": 0.6614173228346457,
+        "recall": 0.7411764705882353,
+        "f1": 0.6990291262135923,
+        "roc_auc": 0.9672443587270974,
+        "confusion_matrix": [
+          [
+            17655,
+            645
+          ],
+          [
+            440,
+            1260
+          ]
+        ]
+      }
+    },
+    {
+      "round": 10,
+      "model_hash": "0xe6bbfc62e77d0f1ee3fc5d4af9110b01d6a1d9a7b9764a60d574474a143f5ac3",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007814986178547971
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09673281803141748
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.33297123229503633
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9476,
+        "precision": 0.6754574811625403,
+        "recall": 0.7382352941176471,
+        "f1": 0.7054525014052838,
+        "roc_auc": 0.967425731276117,
+        "confusion_matrix": [
+          [
+            17697,
+            603
+          ],
+          [
+            445,
+            1255
+          ]
+        ]
+      }
+    },
+    {
+      "round": 11,
+      "model_hash": "0xa3d840ef774dc108b9ac689d02acf3b5dc51000e19c9cb81c93c4fce56366298",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007737276597983307
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09629745805369956
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3314920913130045
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9489,
+        "precision": 0.6887527839643652,
+        "recall": 0.7276470588235294,
+        "f1": 0.7076659038901602,
+        "roc_auc": 0.9676654291224687,
+        "confusion_matrix": [
+          [
+            17741,
+            559
+          ],
+          [
+            463,
+            1237
+          ]
+        ]
+      }
+    },
+    {
+      "round": 12,
+      "model_hash": "0xa19a0732ec7ea3cfc0fecb9290880de7a78657ff71eac3022ddb2bc8490fc8fb",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007734903853800562
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09597104694268534
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3300901927500963
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.95095,
+        "precision": 0.7093768200349446,
+        "recall": 0.7164705882352941,
+        "f1": 0.7129060579455663,
+        "roc_auc": 0.9676469463195113,
+        "confusion_matrix": [
+          [
+            17801,
+            499
+          ],
+          [
+            482,
+            1218
+          ]
+        ]
+      }
+    },
+    {
+      "round": 13,
+      "model_hash": "0xd3cf9f9b4aaa68c7e7b94c0bc3959efebbf8ebb9593b71e7985eceea56d5fde3",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007691776937908596
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09561996033149106
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3291453312039375
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.95185,
+        "precision": 0.7153711279953243,
+        "recall": 0.72,
+        "f1": 0.7176781002638523,
+        "roc_auc": 0.9683176952748311,
+        "confusion_matrix": [
+          [
+            17813,
+            487
+          ],
+          [
+            476,
+            1224
+          ]
+        ]
+      }
+    },
+    {
+      "round": 14,
+      "model_hash": "0x75d34986c4e1cb4ef58fba55b8cb16007d0d16c51435798b5aba78dbcaa015df",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007706842802775403
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09544112433599575
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.32812042358517646
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9525,
+        "precision": 0.7226840855106889,
+        "recall": 0.7158823529411765,
+        "f1": 0.7192671394799054,
+        "roc_auc": 0.9683116200578592,
+        "confusion_matrix": [
+          [
+            17833,
+            467
+          ],
+          [
+            483,
+            1217
+          ]
+        ]
+      }
+    },
+    {
+      "round": 15,
+      "model_hash": "0xd4a69f0a2e0af4f4cb80587727f215eb4a259114a5035d935f23cc630c533a55",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007635873679589066
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09502191448743855
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3275805641263723
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.95195,
+        "precision": 0.7157034442498541,
+        "recall": 0.7211764705882353,
+        "f1": 0.7184295341341927,
+        "roc_auc": 0.9684777081324334,
+        "confusion_matrix": [
+          [
+            17813,
+            487
+          ],
+          [
+            474,
+            1226
+          ]
+        ]
+      }
+    },
+    {
+      "round": 16,
+      "model_hash": "0xa1b10b8954ac9d986f74f5305971c8fc02f75a63626f0238adc56ccaf51ec73f",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007640271023226281
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09471781926708563
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.32472280560433864
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.95275,
+        "precision": 0.729483282674772,
+        "recall": 0.7058823529411765,
+        "f1": 0.7174887892376681,
+        "roc_auc": 0.9676590324654452,
+        "confusion_matrix": [
+          [
+            17855,
+            445
+          ],
+          [
+            500,
+            1200
+          ]
+        ]
+      }
+    },
+    {
+      "round": 17,
+      "model_hash": "0xea57ab3237faa79a11c404cac26c40ca950866268c2c61c6bb2adf8a032a7775",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.0076519626992392455
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09428348009607622
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3204520044475794
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.95485,
+        "precision": 0.7479775980087119,
+        "recall": 0.7070588235294117,
+        "f1": 0.726942848503175,
+        "roc_auc": 0.9686732401157184,
+        "confusion_matrix": [
+          [
+            17895,
+            405
+          ],
+          [
+            498,
+            1202
+          ]
+        ]
+      }
+    },
+    {
+      "round": 18,
+      "model_hash": "0x27cbef0df0dc904884bf6bddfbe9cfcc457ff5e395916a70de195123a72dbb33",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007585516790652441
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09387079457938671
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3151840068697929
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.9554,
+        "precision": 0.7531328320802005,
+        "recall": 0.7070588235294117,
+        "f1": 0.7293689320388349,
+        "roc_auc": 0.9692819511411122,
+        "confusion_matrix": [
+          [
+            17906,
+            394
+          ],
+          [
+            498,
+            1202
+          ]
+        ]
+      }
+    },
+    {
+      "round": 19,
+      "model_hash": "0x45f2c38d46d44a15ca7fb3a5cc6ffb2531ea6c796ce8df03fa7d9bb210596cce",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.0076027463794065015
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09344062198006681
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.3088381986171007
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.95575,
+        "precision": 0.7561282212445003,
+        "recall": 0.7076470588235294,
+        "f1": 0.731084776663628,
+        "roc_auc": 0.9698010446801671,
+        "confusion_matrix": [
+          [
+            17912,
+            388
+          ],
+          [
+            497,
+            1203
+          ]
+        ]
+      }
+    },
+    {
+      "round": 20,
+      "model_hash": "0x7fb2c68b865fae75f9d11fb0c0e6f22ffbc6e608dd5af6a4e79a6f68bef2f66b",
+      "clients": [
+        {
+          "client_id": 1,
+          "rows": 36000,
+          "loss": 0.007571838353191399
+        },
+        {
+          "client_id": 2,
+          "rows": 28000,
+          "loss": 0.09320189386393343
+        },
+        {
+          "client_id": 3,
+          "rows": 16000,
+          "loss": 0.30333506678044797
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.95695,
+        "precision": 0.7725795971410007,
+        "recall": 0.6994117647058824,
+        "f1": 0.7341772151898734,
+        "roc_auc": 0.9695607360977178,
+        "confusion_matrix": [
+          [
+            17950,
+            350
+          ],
+          [
+            511,
+            1189
+          ]
+        ]
+      }
+    }
+  ]
+}

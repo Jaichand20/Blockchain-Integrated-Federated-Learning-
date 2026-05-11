@@ -1,0 +1,718 @@
+                                                        The Future of Digital Health with Federated Learning
+                                         Nicola Rieke1 , Jonny Hancox1 , Wenqi Li1 , Fausto Milletari1 , Holger Roth1 , Shadi Albarqouni2,3 ,
+                                            Spyridon Bakas4 , Mathieu N. Galtier5 , Bennett Landman6 , Klaus Maier-Hein7 , Sebastien
+                                            Ourselin8 , Micah Sheller9 , Ronald M. Summers10 , Andrew Trask11,12 , Daguang Xu1 ,
+arXiv:2003.08119v2 [cs.CY] 15 Jan 2021
+
+
+
+
+                                                                   Maximilian Baust1 and M. Jorge Cardoso8
+                                                                                                            1
+                                                                                               NVIDIA
+                                                                     2
+                                                                  Technical University of Munich (TUM), Munich, Germany
+                                                                   3
+                                                                     Computer Vision Lab (CVL), ETH Zürich, Switzerland
+                                                                   4
+                                                                     University of Pennsylvania (UPenn) Philadelphia, USA
+                                                                                      5
+                                                                                        Owkin, Paris, France
+                                                                    6
+                                                                      Vanderbilt University Medical Center, Nashville, USA
+                                                              7
+                                                                German Cancer Research Center (DKFZ), Heidelberg, Germany
+                                                                         8
+                                                                           King’s College London (KCL), London, UK
+                                                                                    9
+                                                                                      Intel Corporation, USA
+                                                     10
+                                                        Clinical Center, National Institutes of Health (NIH), Bethesda, Maryland, USA
+                                                                                           11
+                                                                                              OpenMined
+                                                                              12
+                                                                                 University of Oxford, Oxford, UK
+
+                                         Abstract                                                                        be addressed.
+
+                                          Data-driven Machine Learning has emerged as a promis-
+                                         ing approach for building accurate and robust statisti-                         1    Introduction
+                                         cal models from medical data, which is collected in huge
+                                         volumes by modern healthcare systems. Existing medi-                            Research on artificial intelligence (AI) has enabled a va-
+                                         cal data is not fully exploited by ML primarily because it                      riety of significant breakthroughs over the course of the
+                                         sits in data silos and privacy concerns restrict access to                      last two decades. In digital healthcare, the introduction of
+                                         this data. However, without access to sufficient data, ML                       powerful Machine Learning-based and particularly Deep
+                                         will be prevented from reaching its full potential and, ulti-                   Learning-based models [1] has led to disruptive innova-
+                                         mately, from making the transition from research to clin-                       tions in radiology, pathology, genomics and many other
+                                         ical practice. This paper considers key factors contribut-                      fields. In order to capture the complexity of these ap-
+                                         ing to this issue, explores how Federated Learning (FL)                         plications, modern Deep Learning (DL) models feature a
+                                         may provide a solution for the future of digital health and                     large number (e.g. millions) of parameters that are learned
+                                         highlights the challenges and considerations that need to                       from and validated on medical datasets. Sufficiently large
+                                                                                                                         corpora of curated data are thus required in order to ob-
+                                             * Disclaimer: The opinions expressed herein are those of the au-            tain models that yield clinical-grade accuracy, whilst be-
+                                         thors and do not necessarily represent those of the institutions they are       ing safe, fair, equitable and generalising well to unseen
+                                         affiliated with, e.g. the U.S. Department of Health and Human Ser-
+                                         vices or the National Institutes of Health. This is a pre-print version         data [2, 3, 4].
+                                         of https://www.nature.com/articles/s41746-020-00323-1                              For example, training an automatic tumour detector and
+
+
+                                                                                                                     1
+diagnostic tool in a supervised way requires a large anno-          all institutions. Recent research has shown that this ap-
+tated database that encompasses the full spectrum of pos-           proach can achieve a performance that is comparable to
+sible anatomies, pathological patterns and types of input           a scenario where the data was co-located in a data lake
+data. Data like this is hard to obtain and curate. One of           and superior to the models that only see isolated single-
+the main difficulties is that unlike other data, which may          institutional data [12, 13].
+be shared and copied rather freely, health data is highly              For this reason, we believe that a successful imple-
+sensitive, subject to regulation and cannot be used for re-         mentation of FL holds significant potential for enabling
+search without appropriate patient consent and ethical ap-          precision medicine at large scale. The scalability with
+proval [5]. Even if data anonymisation is sometimes pro-            respect to patient numbers included for model training
+posed as a way to bypass these limitations, it is now well-         would facilitate models that yield unbiased decisions,
+understood that removing metadata such as patient name              optimally reflect an individual’s physiology, and are
+or date of birth is often not enough to preserve privacy [6].       sensitive to rare diseases in a way that is respectful of
+Imaging data suffers from the same issue - it is possible to        governance and privacy concerns. Whilst FL still re-
+reconstruct a patient’s face from three-dimensional imag-           quires rigorous technical consideration to ensure that the
+ing data, such as computed tomography (CT) or magnetic              algorithm is proceeding optimally without compromising
+resonance imaging (MRI). Also the human brain itself has            safety or patient privacy, it does have the potential to
+been shown to be as unique as a fingerprint [7], where              overcome the limitations of current approaches that
+subject identity, age and gender can be predicted and re-           require a single pool of centralised data.
+vealed [8]. Another reason why data sharing is not sys-
+tematic in healthcare is that medical data are potentially             The aim of this paper is to provide context and detail
+highly valuable and costly to acquire. Collecting, curating         for the community regarding the benefits and impact of
+and maintaining a quality dataset takes considerable time           FL for medical applications (Section 2) as well as high-
+and effort. These datasets may have a significant busi-             lighting key considerations and challenges of implement-
+ness value and so are not given away lightly. In practice,          ing FL in the context of digital health (Section 3). The
+openly sharing medical data is often restricted by data col-        medical FL use-case is inherently different from other do-
+lectors themselves, who need fine-grained control over the          mains, e.g. in terms of number of participants and data di-
+access to the data they have gathered.                              versity, and while recent surveys investigate the research
+   Federated Learning (FL) [9, 10, 11] is a learning                advances and open questions of FL [14, 11, 15], we fo-
+paradigm that seeks to address the problem of data gover-           cus on what it actually means for digital health and what
+nance and privacy by training algorithms collaboratively            is needed to enable it. We envision a federated future for
+without exchanging the underlying datasets. The ap-                 digital health and hope to inspire and raise awareness with
+proach was originally developed in a different domain,              this article for the community.
+but it recently gained traction for healthcare applications
+because it neatly addresses the problems that usually ex-
+ist when trying to aggregate medical data. Applied to
+digital health this means that FL enables insights to be
+                                                                    2    Data-driven Medicine Requires
+gained collaboratively across institutions, e.g. in the form             Federated Efforts
+of a global or consensus model, without sharing the pa-
+tient data. In particular, the strength of FL is that sen-          ML and especially DL is becoming the de facto knowl-
+sitive training data does not need to be moved beyond               edge discovery approach in many industries, but success-
+the firewalls of the institutions in which they reside. In-         fully implementing data-driven applications requires that
+stead, the Machine Learning (ML) process occurs locally             models are trained and evaluated on sufficiently large and
+at each participating institution and only model charac-            diverse datasets. These medical datasets are difficult to
+teristics (e.g. parameters, gradients etc.) are exchanged.          curate (Section 2.1). FL offers a way to counteract this
+Once training has been completed, the trained consensus             data dilemma and its associated governance and privacy
+model benefits from the knowledge accumulated across                concerns by enabling collaborative learning without cen-
+
+
+                                                                2
+Figure 1: Federated Learning Communication Architectures - (a) Client-Server architecture via Hub and Spokes:
+A Parameter Server distributes the model and each node trains a local model for several iterations, after which the
+updated models are returned to the Parameter Server for aggregation. This consensus model is then redistributed
+for subsequent iterations. (b) Decentralised Architecture via peer-to-peer: Rather than using a Parameter Server, each
+node broadcasts its locally trained model to some or all of its peers and each node does its own aggregation. (c) Hybrid
+Architecture: Federations can be composed into a hierarchy of hubs and spokes, which might represent regions, health
+authorities or countries.
+
+
+tralising the data (Section 2.2). This learning paradigm,         graphic (e.g. gender, age etc.) or technical imbalances
+however, requires consideration from and offers benefits          (e.g. acquisition protocol, equipment manufacturer) skew
+to the various stakeholders of the healthcare environment         the predictions, adversely affecting the accuracy of pre-
+(Section 2.3). All these points will be discussed in this         diction for certain groups or sites.
+section.
+                                                                     The need for sufficiently large databases for AI train-
+                                                                  ing has spawned many initiatives seeking to pool data
+2.1   The Reliance on Data                                        from multiple institutions. Large initiatives have so far
+                                                                  primarily focused on the idea of creating data lakes.
+Data-driven approaches rely on datasets that truly repre-         These data lakes have been built with the aim of lever-
+sent the underlying data distribution of the problem to be        aging either the commercial value of the data, as exem-
+solved. Whilst the importance of comprehensive and en-            plified by IBM’s Merge Healthcare acquisition [16], or as
+compassing databases is a well-known requirement to en-           a resource for economic growth and scientific progress,
+sure generalisability, state-of-the-art algorithms are usu-       with examples such as NHS Scotland’s National Safe
+ally evaluated on carefully curated datasets, often orig-         Haven [17], the French Health Data Hub [18] and Health
+inating from a small number of sources - if not a sin-            Data Research UK [19]. Substantial, albeit smaller, ini-
+gle source. This implies major challenges: pockets of             tiatives have also made data available to the general
+isolated data can introduce sample bias in which demo-            community such as The Human Connectome [20], UK
+
+
+                                                              3
+Biobank [21], The Cancer Imaging Archive (TCIA) [22],                the possibility to revoke it. So the potential of FL is to
+NIH CXR8 [23], NIH DeepLesion [24], The Cancer                       provide controlled, indirect access to large and compre-
+Genome Atlas (TCGA) [25], the Alzheimer’s disease neu-               hensive datasets needed for the development of ML algo-
+roimaging initiative (ADNI) [26], or as part of medi-                rithms, whilst respecting patient privacy and data gover-
+cal grand challenges1 such as the CAMELYON chal-                     nance. It should be noted that this includes both the train-
+lenge [27], the multimodal brain tumor image segmenta-               ing as well as the validation phase of the development. In
+tion benchmark (BRATS) [28] or the Medical Segmen-                   this way, FL could create new opportunities, e.g. by al-
+tation Decathlon [29]. Public data is usually task- or               lowing large-scale validation across the globe directly in
+disease-specific and often released with varying degrees             the institutions, and enable novel research on, for exam-
+of license restrictions, sometimes limiting its exploitation.        ple, rare diseases, where the incident rates are low and it is
+Regardless of the approach, the availability of such data            unlikely that a single institution has a dataset that is suffi-
+has the potential to catalyse scientific advances, stimulate         cient for ML approaches. Moving the to-be-trained model
+technology start-ups and deliver improvements in health-             to the data instead of collecting the data in a central loca-
+care.                                                                tion has another major advantage: the high-dimensional,
+   Centralising or releasing data, however, poses not only           storage-intense medical data does not have to be dupli-
+regulatory and legal challenges related to ethics, pri-              cated from local institutions in a centralised pool and du-
+vacy and data protection, but also technical ones - safely           plicated again by every user that uses this data for local
+anonymising, controlling access, and transferring health-            model training. In a FL setup, only the model is trans-
+care data is a non-trivial, and often impossible, task. As           ferred to the local institutions and can scale naturally with
+an example, anonymised data from the electronic health               a potentially growing global dataset without replicating
+record can appear innocuous and GDPR/PHI compliant,                  the data or multiplying the data storage requirements.
+but just a few data elements may allow for patient rei-                 Some of the promises of FL are implicit: a certain
+dentification [6]. The same applies to genomic data and              degree of privacy is provided since other FL partici-
+medical images, with their high-dimensional nature mak-              pants never directly access the data from other institu-
+ing them as unique as one’s fingerprint [7]. Therefore,              tions and only receive the resulting model parameters that
+unless the anonymisation process destroys the fidelity of            are aggregated over several participants. And in a Client-
+the data, likely rendering it useless, patient reidentifica-         Server Architecture (see Figure 1), in which a federated
+tion or information leakage cannot be ruled out. Gated               server manages the aggregation and distribution, the par-
+access, in which only approved users may access specific             ticipating institutions can even remain unknown to each
+subsets of data, is often proposed as a putative solution            other. However, it has been shown that the models them-
+to this issue. However, not only does this severely limit            selves can, under certain conditions, memorise informa-
+data availability, it is only practical for cases in which the       tion [30, 31, 32, 33]. Therefore the FL setup can be fur-
+consent granted by the data owners or patients is uncondi-           ther enhanced by privacy protections using mechanisms
+tional, since recalling data from those who may have had             such as differential privacy [34, 35] or learning from en-
+access to the data is practically unenforceable.                     crypted data (c.f. Sec. 3). And FL techniques are still a
+                                                                     very active area of research [14].
+                                                                        All in all, a successful implementation of FL will rep-
+2.2    The Promise of Federated Efforts                              resent a paradigm shift from centralised data warehouses
+The promise of FL is simple - to address privacy and gov-            or lakes, with a significant impact on the various stake-
+ernance challenges by allowing algorithms to learn from              holders in the healthcare domain.
+non co-located data. In a FL setting, each data controller
+not only defines their own governance processes and as-              2.3    Impact on Stakeholders
+sociated privacy considerations, but also, by not allowing
+data to move or to be copied, controls data access and               If FL is indeed the answer to the challenge of healthcare
+                                                                     ML at scale, then it is important to understand who the
+  1 https://grand-challenge.org/                                     various stakeholders are in a FL ecosystem and what they
+
+
+                                                                 4
+Figure 2: Compute Plan a) Federated Training: Standard approach to federation in which each of the nodes train
+in parallel and submit their model updates for aggregation every few epochs. The aggregation may happen on one
+of the training nodes or a separate Parameter Server node, which would then redistribute the consensus model. b)
+Peer to Peer Training: Nodes broadcast their model updates to one or more nodes in the federation and each does its
+own aggregation. Cyclic Training happens when model updates are passed to a single neighbour one or more times,
+round-robin style. c) Hybrid Training: Federations, perhaps in remote geographies, can be composed into a hierarchy
+and use different communication/aggregation strategies at each tier. In the illustrated case, three federations of varying
+size periodically share their models using a peer to peer approach. The consensus model is then redistributed to each
+federation and each node therein.
+
+
+have to consider in order to benefit from it.                     annotation and report protocol, which is necessary to en-
+                                                                  sure that the information is presented to collaborators in a
+                                                                  commonly understood format.
+Clinicians are usually exposed to only a certain sub-
+group of the population based on the location and demo-
+graphic environment of the hospital or practice they are
+working in. Therefore, their decisions might be based on
+biased assumptions about the probability of certain dis-          Patients are usually relying on local hospitals and prac-
+eases or their interconnection. By using ML-based sys-            tices. Establishing FL on a global scale could ensure
+tems, e.g. as a second reader, they can augment their own         higher quality of clinical decisions regardless of the lo-
+expertise with expert knowledge from other institutions,          cation of the deployed system. For example, patients who
+ensuring a consistency of diagnosis not attainable today.         need medical attention in remote areas could benefit from
+Whilst this promise is generally true for any ML-based            the same high-quality ML-aided diagnosis that are avail-
+system, systems trained in a federated fashion are poten-         able in hospitals with a large number of cases. The same
+tially able to yield even less biased decisions and higher        advantage applies to patients suffering from rare, or geo-
+sensitivity to rare cases as they are likely to have seen a       graphically uncommon, diseases, who are likely to have
+more complete picture of the data distribution. In order          better outcomes if faster and more accurate diagnoses can
+to be an active part of or to benefit from the federation,        be made. FL may also lower the hurdle for becoming a
+however, demands some up-front effort such as compli-             data donor, since patients can be reassured that the data re-
+ance with agreements e.g. regarding the data structure,           mains with the institution and data access can be revoked.
+
+
+                                                              5
+Hospitals and Practices can remain in full control and             medicine. This is not about promoting more expen-
+possession of their patient data with complete traceability        sive individualised therapies but instead about achieving
+of how the data is accessed. They can precisely control the        better outcomes sooner through more focused treatment,
+purpose for which a given data sample is going to be used,         thereby reducing the costs for providers. By way of ex-
+limiting the risk of misuse when they work with third par-         ample, with sufficient data, ML approaches can learn to
+ties. However, participating in federated efforts will re-         recognise cancer-subtypes or genotypic traits from radiol-
+quire investment in on-premise computing infrastructure            ogy images that could indicate certain therapies and dis-
+or private-cloud service provision. The amount of neces-           count others. So, by providing exposure to large amounts
+sary compute capabilities depends of course on whether a           of data, FL has the potential to increase the accuracy and
+site is only participating in evaluation and testing efforts       robustness of healthcare AI, whilst reducing costs and im-
+or also in training efforts. Even relatively small institu-        proving patient outcomes, and is therefore vital to preci-
+tions can participate, since enough of them will gener-            sion medicine.
+ate a valuable corpus and they will still benefit from col-
+lective models generated. One of the drawbacks is that        Manufacturers of healthcare software and hardware
+FL strongly relies on the standardisation and homogeni-       could benefit from federated efforts and infrastructures
+sation of the data formats so that predictive models can      for FL as well, since combining the learning from
+be trained and evaluated seamlessly. This involves signif-    many devices and applications, without revealing any-
+icant standardisation efforts from data managers.             thing patient-specific can facilitate the continuous im-
+                                                              provement of ML-based systems. This potentially opens
+Researchers and AI Developers who want to develop up a new source of data and revenue to manufacturers.
+and evaluate novel algorithms stand to benefit from access However, hospitals may require significant upgrades to
+to a potentially vast collection of real-world data. This local compute, data storage, networking capabilities and
+will especially impact smaller research labs and start-ups, associated software to enable such a use-case. Note, how-
+who would be able to directly develop their applications ever, that this change could be quite disruptive: FL could
+on healthcare data without the need to curate their own eventually impact the business models of providers, prac-
+datasets. By introducing federated efforts, precious re- tices, hospitals and manufacturers affecting patient data
+sources can be directed towards solving clinical needs and ownership; and the regulatory frameworks surrounding
+associated technical problems rather than relying on the continual and FL approaches are still under development.
+limited supply of open datasets. At the same time, it will
+be necessary to conduct research on algorithmic strate-
+gies for federated training, e.g. how to combine mod- 3 Technical Considerations
+els or updates efficiently, how to be robust to distribu-
+                                                              FL is perhaps best-known from the work of Konečnỳ
+tion shifts, etc., as highlighted in the technical survey pa-
+                                                              et al. [36], but various other definitions have been pro-
+pers [14, 11, 15]. And a FL-based development implies
+                                                              posed in literature [14, 11, 15, 9]. These approaches can
+that the researcher or AI developer cannot investigate or
+                                                              be realised via different communication architectures (see
+visualise all of the data on which the model is trained. It
+                                                              Figure 1) and respective compute plans (see Figure 2).
+is for example not possible to look at an individual fail-
+                                                              The main goal of FL, however, remains the same: to
+ure case to understand why the current model performs
+                                                              combine knowledge learned from non co-located data,
+poorly on it.
+                                                              that resides within the participating entities, into a global
+                                                              model. Whereas the initial application field mostly com-
+Healthcare Providers in many countries are affected prised mobile devices, participating entities in the case of
+by the ongoing paradigm shift from volume-based, healthcare could be institutions storing the data, e.g. hos-
+i.e. fee-for-service-based, to value-based healthcare. A pitals, or medical devices itself, e.g. a CT scanner or even
+value-based reimbursement structure is in turn strongly low-powered devices that are able to run computations
+connected to the successful establishment of precision locally. It is important to understand that this domain-
+
+
+                                                               6
+shift to the medical field implies different conditions and           In practice, each participant typically obtains and re-
+requirements. For example, in the case of the federated            fines the global consensus model by running a few rounds
+mobile device application, potentially millions of partici-        of optimisation on their local data and then shares the up-
+pants could contribute, but it would be impossible to have         dated parameters with its peers, either directly or via a pa-
+the same scale of consortium in terms of participating hos-        rameter server. The more rounds of local training are per-
+pitals. On the other hand medical institutions may rely            formed without sharing updates or synchronisation, the
+on more sophisticated and powerful compute infrastruc-             less it is guaranteed that the actual procedure is minimis-
+ture with stable connectivity. Another aspect is that the          ing the equation (1) [9, 14]. The actual process used
+variation in terms of data type and defined tasks as well          for aggregating parameters commonly depends on the FL
+as acquisition protocol and standardisation in healthcare          network topology, as FL nodes might be segregated into
+is significantly higher than pictures and messages seen in         sub-networks due to geographical or legal constraints (see
+other domains. The participating entities have to agree on         Figure 1). Aggregation strategies can rely on a single ag-
+a collaboration protocol and the high-dimensional med-             gregating node (hub and spokes models), or on multiple
+ical data, which is predominant in the field of digital            nodes without any centralisation. An example of this is
+health, poses challenges by requiring models with huge             peer-to-peer FL, where connections exist between all or
+numbers of parameters. This may become an issue in sce-            a subset of the participants and model updates are shared
+narios where the available bandwidth for communication             only between directly-connected sites [37, 38]. An exam-
+between participants is limited, since the model has to            ple of centralised FL aggregation with a client-server ar-
+be transferred frequently. And even though data is never           chitecture is given in Algorithm 1. Note that aggregation
+shared during FL, considerations about the security of the         strategies do not necessarily require information about the
+connections between sites as well as mitigation of data            full model update; clients might choose to share only a
+leakage risks through model parameters are necessary. In           subset of the model parameters for the sake of reducing
+this section, we will discuss more in detail what FL is and        communication overhead of redundant information, en-
+how it differs from similar techniques as well as highlight-       sure better privacy preservation [10] or to produce multi-
+ing the key challenges and technical considerations that           task learning algorithms having only part of their param-
+arise when applying FL in digital health.                          eters learned in a federated manner.
+                                                                      A unifying framework enabling various training
+                                                                   schemes may disentangle compute resources (data and
+3.1    Federated Learning Definition                               servers) from the compute plan, as depicted in Figure 2.
+                                                                   The latter defines the trajectory of a model across several
+FL is a learning paradigm in which multiple parties train
+                                                                   partners, to be trained and evaluated on specific datasets.
+collaboratively without the need to exchange or centralise
+                                                                      For more details regarding state-of-the-art of FL tech-
+datasets. Although various training strategies have been
+                                                                   niques, such as aggregation methods, optimisation or
+implemented to address specific tasks, a general formula-
+                                                                   model compression, we refer the reader to the overview
+tion of FL can be formalised as follows: Let L denote a
+                                                                   by Kairouz et al. [14].
+global loss function obtained via a weighted combination
+of K local losses {Lk }Kk=1 , computed from private data
+Xk residing at the individual involved parties:                    3.2    Relation to Similar Strategies
+                                     K                   FL is rooted in older forms of collaborative learning
+                                     X
+ min L(X; φ) with L(X; φ) =               wk Lk (Xk ; φ),where models are shared or compute is distributed [13,
+    φ                                                    40]. Transfer Learning, for example, is a well-established
+                                     k=1
+                                                     (1) approach of model-sharing that makes it possible to tackle
+                                                         problems with deep neural networks that have millions of
+where wk > 0 denote the respective weight coefficients. parameters, despite the lack of extensive, local datasets
+It is important to note that the data Xk is never shared that are required for training from scratch: a model is
+among parties and remains private throughout learning.   first trained on a large dataset and then further optimised
+
+
+                                                               7
+Algorithm 1 Example of a FL algorithm [12] in a client-                dictions into a consensus, or multi-task learning, a strat-
+server architecture with aggregation via FedAvg [39].                  egy to leverage shared representations for related tasks.
+Require: num federated rounds T                                        These strategies are independent of the concept of FL, and
+  1: procedure AGGREGATING                                             can be used in combination with it.
+  2:     Initialise global model: W (0)                                   The second characteristic of FL - to distribute the com-
+  3:     for t ← 1 · · · T do                                          pute - has been well studied in recent years [49, 50,
+  4:         for client k ← 1 · · · K do          . Run in parallel 51]. Nowadays, the training of the large-scale models
+  5:              Send W (t−1) to client k
+                                                                       is often executed on multiple devices and even multi-
+  6:              Receive model updates and number of local
+                               (t−1)                                   ple nodes [51]. In this way, the task can be parallelised
+     training iterations (∆Wk        , Nk ) from client’s local train-
+                                                                       and enables fast training, such as training a neural net-
+     ing with Lk (Xk ; W (t−1) )
+  7:         end for                                                   work on the extensive dataset of the ImageNet project in
+  8:         W ←W(t)       (t−1)       1
+                                            P
+                                 + P Nk k (Nk · ∆Wk
+                                                            (t−1)
+                                                                  )    1 hour [50] or even in less than 80 seconds [52]. It should
+                                      k
+  9:     end for                                                       be noted that in these scenarios, the training is realised in
+10:      return W    (t)                                               a cluster environment, with centralised data and fast net-
+11: end procedure                                                      work communication. So, distributing the compute for
+                                                                       training on several nodes is feasible and FL may benefit
+                                                                       from the advances in this area. Compared to these ap-
+                                                                       proaches, however, FL comes with a significant commu-
+on the actual target data. The dataset used for the ini- nication and synchronisation cost. In the FL setup, the
+tial training does not necessarily come from the same do- compute resources are not as closely connected as in a
+main or even the same type of data source as the target cluster and every exchange may introduce a significant
+dataset. This type of transfer learning has shown better latency. Therefore, it may not be suitable to synchronise
+performance [41, 42] when compared to strategies where after every batch, but to continue local training for several
+the model had been trained from scratch on the target iterations before aggregation.
+data only, especially when the target dataset is compara-                 We refer the reader to the survey by Xu et al. [15] for
+bly small. It should be noted that similar to a FL setup, an overview of the evolution of Federated Learning and
+the data is not necessarily co-located in this approach. the different concepts in the broader sense.
+For Transfer Learning, however, the models are usually
+shared acyclically, e.g. using a pre-trained model to fine-
+tune it on another task, without contributing to a collective 3.3 Challenges and Considerations
+knowledge-gain. And, unfortunately, deep learning mod- Despite the advantages of FL, there are challenges that
+els tend to ”forget” [43, 44]. Therefore after a few training need to be taken into account when establishing federated
+iterations on the target dataset the initial information con- training efforts. In this section, we discuss five key as-
+tained in the model is lost [45]. To adopt this approach pects of FL that are of particular interest in the context of
+into a form of collaborative learning in a FL setup with its application to digital health.
+continuous learning from different institutions, the par-
+ticipants can share their model with a peer-to-peer archi-
+tecture in a ”round-robin” or parallel fashion and train in 3.3.1 Privacy and Security
+turn on their local data. This yields better results when the In healthcare, we work with highly sensitive data that
+goal is to learn from diverse datasets. A client-server ar- must be protected accordingly. Therefore, some of the key
+chitecture in this scenario enables learning on multi-party considerations are the trade-offs, strategies and remaining
+data at the same time [13], possibly even without forget- risks regarding the privacy-preserving potential of FL.
+ting [46].                                                                Privacy Vs. Performance. Although one of the main
+   There are also other collaborative learning strate-               purposes of FL is to protect privacy by sharing model up-
+gies [47, 48] such as ensembling, a statistical strategy of          dates rather than data, FL does not solve all potential pri-
+combining multiple independently trained models or pre-              vacy issues and - similar to ML algorithms in general -
+
+
+                                                                 8
+will always carry some risks. Strict regulations and data            time, observe specific model updates (i.e. a single institu-
+governance policies make any leakage, or perceived risk              tion’s update), or manipulate the model (e.g. induce ad-
+of leakage, of private information unacceptable. These               ditional memorisation by others through gradient-ascent-
+regulations may even differ between federations and a                style attacks). Countermeasures, such as limiting the
+catch-all solution will likely never exist. Consequently,            granularity of the shared model updates and to add spe-
+it is important that potential adopters of FL are aware of           cific noise to ensure differential privacy [34, 12, 57] may
+potential risks and state-of-the-art options for mitigating          be needed and is still an active area of research [14].
+them. Privacy-preserving techniques for FL offer levels
+of protection that exceed today’s current commercially               3.3.2   Data heterogeneity
+available ML models [14]. However, there is a trade-off
+in terms of performance and these techniques may affect              Medical data is particularly diverse - not only in terms of
+for example the accuracy of the final model [10]. Fur-               type, dimensionality and characteristics of medical data
+thermore future techniques and/or ancillary data could be            in general but also within a defined medical task, due to
+used to compromise a model previously considered to be               factors like acquisition protocol, brand of the medical de-
+low-risk.                                                            vice or local demographics. This poses a challenge for FL
+    Level of Trust. Broadly speaking, participating parties          algorithms and strategies: one of the core assumptions of
+can enter two types of FL collaboration:                             many current approaches is that the data is independent
+    Trusted - for FL consortia in which all parties are con-         and identically distributed (IID) across the participants.
+sidered trustworthy and are bound by an enforceable col-             Initial results indicate that FL training on medical non-
+laboration agreement, we can eliminate many of the more              IID data is possible, even if the data is not uniformly dis-
+nefarious motivations, such as deliberate attempts to ex-            tributed across the institutions [12, 13]. In general how-
+tract sensitive information or to intentionally corrupt the          ever, strategies such as FedAvg [9] are prone to fail under
+model. This reduces the need for sophisticated counter-              these conditions [58, 59, 60], in part defeating the very
+measures, falling back to the principles of standard col-            purpose of collaborative learning strategies. Research ad-
+laborative research.                                                 dressing this problem includes for example FedProx [58]
+    Non-trusted - in FL systems that operate on larger               and part-data-sharing strategy [60]. Another challenge is
+scales, it is impractical to establish an enforceable collab-        that data heterogeneity may lead to a situation in which
+orative agreement that can guarantee that all of the parties         the global solution may not be the optimal final local so-
+are acting benignly. Some may deliberately try to degrade            lution. The definition of model training optimality should
+performance, bring the system down or extract informa-               therefore be agreed by all participants before training.
+tion from other parties. In such an environment, security
+strategies will be required to mitigate these risks such as,         3.3.3   Traceability and accountability
+encryption of model submissions, secure authentication
+of all parties, traceability of actions, differential privacy,       As per all safety-critical applications, the reproducibility
+verification systems, execution integrity, model confiden-           of a system is important for FL in healthcare. In contrast
+tiality and protections against adversarial attacks.                 to training on centralised data, FL involves running multi-
+    Information leakage. By definition, FL systems                   party computations in environments that exhibit complex-
+sidestep the need to share healthcare data among partici-            ities in terms of hardware, software and networks. The
+pating institutions. However, the shared information may             traceability requirement should be fulfilled to ensure that
+still indirectly expose private data used for local train-           system events, data access history and training config-
+ing, for example by model inversion [53] of the model                uration changes, such as hyperparameter tuning, can be
+updates, the gradients themselves [54] or adversarial at-            traced during the training processes. Traceability can also
+tacks [55, 56]. FL is different from traditional training in-        be used to log the training history of a model and, in par-
+sofar as the training process is exposed to multiple parties.        ticular, to avoid the training dataset overlapping with the
+As a result, the risk of leakage via reverse-engineering             test dataset. In particular in non-trusted federations, trace-
+increases if adversaries can observe model changes over              ability and accountability processes running in require ex-
+
+
+                                                                 9
+ecution integrity. After the training process reaches the          words, there is no gatekeeper function, all protocols must
+mutually agreed model optimality criteria, it may also be          be agreed up-front, which requires significant agreement
+helpful to measure the amount of contribution from each            efforts, and changes must be made in a synchronised fash-
+participant, such as computational resources consumed,             ion by all parties to avoid problems. And in a trustless-
+quality of the local training data used for local training etc.    based architecture the platform operator may be crypto-
+The measurements could then be used to determine rele-             graphically locked into being honest which creates signif-
+vant compensation and establish a revenue model among              icant computation overheads whilst securing the protocol.
+the participants [61].
+   One implication of FL is that researchers are not able to       3.3.5    Initiatives and consortia
+investigate images upon which models are being trained.
+So, although each site will have access to its own raw             Future efforts to apply artificial intelligence to healthcare
+data, federations may decide to provide some sort of se-           tasks may strongly depend on collaborative strategies be-
+cure intra-node viewing facility to cater for this need or         tween multiple institutions rather than large centralised
+perhaps even some utility for explainability and inter-            databases belonging to only one hospital or research labo-
+pretability of the global model. However, the issue of in-         ratory. The ability to leverage FL to capture and integrate
+terpretability within DL is still an open research question.       knowledge acquired and maintained by different institu-
+                                                                   tions provides an opportunity to capture larger data vari-
+3.3.4   System architecture                                        ability and analyse patients across different demograph-
+                                                                   ics. Moreover, FL is an opportunity to incorporate multi-
+Unlike running large-scale FL amongst consumer devices,            expert annotation and multi-centre data acquired with dif-
+healthcare institutional participants are often equipped           ferent instruments and techniques. This collaborative ef-
+with better computational resources and reliable and               fort requires, however, various agreements including def-
+higher throughput networks. These enable for example               initions of scope, aim and technology which, since it is
+training of larger models with larger numbers of local             still novel, may incorporate several unknowns. In this
+training steps and sharing more model information be-              context, large-scale initiatives such as the MELLODDY
+tween nodes. This unique characteristic of FL in health-           project 2 , the HealthChain project 3 , the Trustworthy Fed-
+care consequently brings opportunities as well as chal-            erated Data Analytics (TFDA) and the German Cancer
+lenges such as (1) how to ensure data integrity when com-          Consortium’s Joint Imaging Platform (JIP) 4 represent pi-
+municating (e.g. creating redundant nodes); (2) how to             oneering efforts to set the standards for safe, fair and in-
+design secure encryption methods to take advantage of the          novative collaboration in healthcare research.
+computational resources; (3) how to design appropriate
+node schedulers and make use of the distributed compu-
+tational devices to reduce idle time.                              4       Conclusion
+   The administration of such a federation can be realised
+in different ways, each of which come with advantages              ML, and particularly DL, has led to a wide range of inno-
+and disadvantages. In high-trust situations, training may          vations in the area of digital healthcare. As all ML meth-
+operate via some sort of ’honest broker’ system, in which          ods benefit greatly from the ability to access data that ap-
+a trusted third party acts as the intermediary and facili-         proximates the true global distribution, FL is a promising
+tates access to data. This setup requires an independent           approach to obtain powerful, accurate, safe, robust and
+entity to control the overall system which may not always          unbiased models. By enabling multiple parties to train
+be desirable, since it could involve an additional cost and        collaboratively without the need to exchange or centralise
+procedural viscosity, but does have the advantage that the         datasets, FL neatly addresses issues related to egress of
+precise internal mechanisms can be abstracted away from                2 http://www.imi.europa.eu/projects-results/project-
+the clients, making the system more agile and simpler to           factsheets/melloddy
+update. In a peer-to-peer system each site interacts di-               3 https://www.substra.ai/en/healthchain-project
+
+rectly with some or all of the other participants. In other            4 https://www.dkfz.de/en/datascience/platforms-initiatives.html
+
+
+
+
+                                                                  10
+sensitive medical data. As a consequence, it may open            References
+novel research and business avenues and has the potential
+to improve patient care globally. In this article, we have           [1] Y. LeCun, Y. Bengio, and G. Hinton, “Deep learn-
+discussed the benefits and the considerations pertinent to               ing,” nature, vol. 521, no. 7553, p. 436, 2015.
+FL within the healthcare field. Not all technical questions
+                                                                     [2] G. Chartrand, P. M. Cheng, E. Vorontsov,
+have been answered yet and FL will certainly be an active
+                                                                         M. Drozdzal, S. Turcotte, C. J. Pal, S. Kadoury, and
+research area throughout the next decade [14]. Despite
+                                                                         A. Tang, “Deep learning: a primer for radiologists,”
+this, we truly believe that its potential impact on precision
+                                                                         Radiographics, vol. 37, no. 7, pp. 2113–2131, 2017.
+medicine and ultimately improving medical care is very
+promising.                                                           [3] J. De Fauw, J. R. Ledsam, B. Romera-Paredes,
+                                                                         S. Nikolov, N. Tomasev, S. Blackwell, H. Askham,
+                                                                         X. Glorot, B. O’Donoghue, D. Visentin et al., “Clin-
+                                                                         ically applicable deep learning for diagnosis and re-
+5    Acknowledgement                                                     ferral in retinal disease,” Nature medicine, vol. 24,
+                                                                         no. 9, p. 1342, 2018.
+This work was supported by the UK Research and
+Innovation London Medical Imaging & Artificial In-                   [4] C. Sun, A. Shrivastava, S. Singh, and A. Gupta, “Re-
+telligence Centre for Value-Based Healthcare, by                         visiting unreasonable effectiveness of data in deep
+the Wellcome/EPSRC Centre for Medical Engineering                        learning era,” in Proceedings of the IEEE inter-
+(WT203148/Z/16/Z), by the Wellcome Flagship Pro-                         national conference on computer vision, 2017, pp.
+gramme (WT213038/Z/18/Z), by the Intramural Research                     843–852.
+Programme of the National Institutes of Health (NIH)
+Clinical Center, by the National Cancer Institute of the             [5] W. G. Van Panhuis, P. Paul, C. Emerson, J. Grefen-
+NIH under award number U01CA242871, by the Na-                           stette, R. Wilder, A. J. Herbst, D. Heymann, and
+tional Institute of Neurological Disorders and Stroke of                 D. S. Burke, “A systematic review of barriers to
+the NIH under award number R01NS042645, as well as                       data sharing in public health,” BMC public health,
+by the Helmholtz Initiative and Networking Fund (project                 vol. 14, no. 1, p. 1144, 2014.
+“Trustworthy Federated Data Analytics”) and the PRIME                [6] L. Rocher, J. M. Hendrickx, and Y.-A. De Montjoye,
+programme of the German Academic Exchange Service                        “Estimating the success of re-identifications in in-
+(DAAD) with funds from the German Federal Ministry of                    complete datasets using generative models,” Nature
+Education and Research (BMBF). The content and opin-                     communications, vol. 10, no. 1, pp. 1–9, 2019.
+ions expressed in this publication is solely the responsibil-
+ity of the authors and do not necessarily represent those of         [7] F.-C. Yeh, J. M. Vettel, A. Singh, B. Poczos, S. T.
+the institutions they are affiliated with, e.g., the U.S. De-            Grafton, K. I. Erickson, W.-Y. I. Tseng, and T. D.
+partment of Health and Human Services or the National                    Verstynen, “Quantifying differences and similarities
+Institutes of Health.                                                    in whole-brain white matter architecture using local
+   Competing Interests / Financial Disclosure: R.M.S. re-                connectome fingerprints,” PLoS computational biol-
+ceives royalties from iCAD, ScanMed, Philips, Transla-                   ogy, vol. 12, no. 11, p. e1005203, 2016.
+tion Holdings and Ping An. His lab has received research             [8] C. Wachinger, P. Golland, W. Kremen, B. Fischl,
+support from Ping An and NVIDIA. S.B. is supported                       M. Reuter, A. D. N. Initiative et al., “Brainprint:
+by the National Institutes of Health (NIH). M.N.G. is                    A discriminative characterization of brain morphol-
+supported by the HealthChain (BPIFrance) and Melloddy                    ogy,” NeuroImage, vol. 109, pp. 232–248, 2015.
+(IMI2) projects. A.T. is an employee of Google’s Deep-
+Mind. S.O. and M.J.C. are founders and shareholders of               [9] B. McMahan, E. Moore, D. Ramage, S. Hamp-
+Brainminer, llc. The other authors declare no competing                  son, and B. A. y Arcas, “Communication-efficient
+interests.                                                               learning of deep networks from decentralized data,”
+
+                                                                11
+     in Artificial Intelligence and Statistics, 2017, pp. [18] M. Cuggia and S. Combes, “The french health
+     1273–1282.                                                data hub and the german medical informatics initia-
+                                                               tives: Two national projects to promote data shar-
+[10] T. Li, A. K. Sahu, A. Talwalkar, and V. Smith, “Fed-      ing in healthcare,” Yearbook of medical informatics,
+     erated learning: Challenges, methods, and future di-      vol. 28, no. 01, pp. 195–202, 2019.
+     rections,” arXiv preprint arXiv:1908.07873, 2019.
+                                                          [19] “Health           data         research        uk,”
+[11] Q. Yang, Y. Liu, T. Chen, and Y. Tong, “Federated         https://www.hdruk.ac.uk/,      accessed February
+     machine learning: Concept and applications,” ACM          10, 2020.
+     Transactions on Intelligent Systems and Technology
+     (TIST), vol. 10, no. 2, p. 12, 2019.                 [20] O. Sporns, G. Tononi, and R. Kötter, “The human
+                                                               connectome: a structural description of the human
+[12] W. Li, F. Milletarı̀, D. Xu, N. Rieke, J. Hancox,
+                                                               brain,” PLoS computational biology, vol. 1, no. 4,
+     W. Zhu, M. Baust, Y. Cheng, S. Ourselin, M. J. Car-
+                                                               2005.
+     doso et al., “Privacy-preserving federated brain tu-
+     mour segmentation,” in International Workshop on [21] C. Sudlow, J. Gallacher, N. Allen, V. Beral, P. Bur-
+     Machine Learning in Medical Imaging. Springer,            ton, J. Danesh, P. Downey, P. Elliott, J. Green,
+     2019, pp. 133–141.                                        M. Landray et al., “Uk biobank: an open access
+                                                                resource for identifying the causes of a wide range
+[13] M. J. Sheller, G. A. Reina, B. Edwards, J. Mar-
+                                                                of complex diseases of middle and old age,” PLoS
+     tin, and S. Bakas, “Multi-institutional deep learning
+                                                                medicine, vol. 12, no. 3, 2015.
+     modeling without sharing patient data: A feasibil-
+     ity study on brain tumor segmentation,” in Interna-
+                                                           [22] K. Clark, B. Vendt, K. Smith, J. Freymann, J. Kirby,
+     tional MICCAI Brainlesion Workshop. Springer,
+                                                                P. Koppel, S. Moore, S. Phillips, D. Maffitt,
+     2018, pp. 92–104.
+                                                                M. Pringle et al., “The cancer imaging archive
+[14] P. Kairouz, H. B. McMahan, B. Avent, A. Bellet,            (tcia): maintaining and operating a public informa-
+     M. Bennis, A. N. Bhagoji, K. Bonawitz, Z. Charles,         tion repository,” Journal of digital imaging, vol. 26,
+     G. Cormode, R. Cummings et al., “Advances and              no. 6, pp. 1045–1057, 2013.
+     open problems in federated learning,” arXiv preprint
+                                                           [23] X. Wang, Y. Peng, L. Lu, Z. Lu, M. Bagheri,
+     arXiv:1912.04977, 2019.
+                                                                and R. M. Summers, “Chestx-ray8: Hospital-scale
+[15] J. Xu and F. Wang, “Federated learning for health-         chest x-ray database and benchmarks on weakly-
+     care informatics,” arXiv preprint arXiv:1911.06270,        supervised classification and localization of com-
+     2019.                                                      mon thorax diseases,” in Proceedings of the IEEE
+                                                                conference on computer vision and pattern recogni-
+[16] “Ibm’s       merge       healthcare     acquisition,”      tion, 2017, pp. 2097–2106.
+     https://www.reuters.com/article/us-merge-
+     healthcare-m-a-ibm/ibm-to-buy-merge-healthcare-       [24] K. Yan, X. Wang, L. Lu, and R. M. Summers,
+     in-1-billion-deal-idUSKCN0QB1ML20150806,                   “Deeplesion: automated mining of large-scale le-
+     2015 (accessed February 10, 2020).                         sion annotations and universal lesion detection with
+                                                                deep learning,” Journal of medical imaging, vol. 5,
+[17] “Nhs      scotland’s     national    safe    haven,”       no. 3, p. 036501, 2018.
+     https://www.gov.scot/publications/charter-safe-
+     havens-scotland-handling-unconsented-data-            [25] K. Tomczak, P. Czerwińska, and M. Wiznerowicz,
+     national-health-service-patient-records-support-           “The cancer genome atlas (tcga): an immeasur-
+     research-statistics/pages/4/, 2015 (accessed Febru-        able source of knowledge,” Contemporary oncology,
+     ary 10, 2020).                                             vol. 19, no. 1A, p. A68, 2015.
+
+                                                         12
+[26] C. R. Jack Jr, M. A. Bernstein, N. C. Fox, P. Thomp-      in 28th {USENIX} Security Symposium ({USENIX}
+     son, G. Alexander, D. Harvey, B. Borowski, P. J.          Security 19), 2019, pp. 267–284.
+     Britson, J. L. Whitwell, C. Ward et al., “The
+     alzheimer’s disease neuroimaging initiative (adni): [34] M. Abadi, A. Chu, I. Goodfellow, H. B. McMahan,
+     Mri methods,” Journal of Magnetic Resonance               I. Mironov, K. Talwar, and L. Zhang, “Deep learn-
+     Imaging: An Official Journal of the Interna-              ing with differential privacy,” in Proceedings of the
+     tional Society for Magnetic Resonance in Medicine,        2016 ACM SIGSAC Conference on Computer and
+     vol. 27, no. 4, pp. 685–691, 2008.                        Communications Security. ACM, 2016, pp. 308–
+                                                               318.
+[27] G. Litjens, P. Bandi, B. Ehteshami Bejnordi,
+     O. Geessink, M. Balkenhol, P. Bult, A. Halilovic, [35] R. Shokri and V. Shmatikov, “Privacy-preserving
+     M. Hermsen, R. van de Loo, R. Vogels et al.,              deep learning,” in Proceedings of the 22nd ACM
+     “1399 h&e-stained sentinel lymph node sections of         SIGSAC conference on computer and communica-
+     breast cancer patients: the camelyon dataset,” Giga-      tions security. ACM, 2015, pp. 1310–1321.
+     Science, vol. 7, no. 6, p. giy065, 2018.
+                                                          [36] J. Konečnỳ, H. B. McMahan, D. Ramage, and
+[28] B. H. Menze, A. Jakab, S. Bauer, J. Kalpathy-             P. Richtárik, “Federated optimization: Distributed
+     Cramer, K. Farahani, J. Kirby, Y. Burren, N. Porz,        machine learning for on-device intelligence,” arXiv
+     J. Slotboom, R. Wiest et al., “The multimodal brain       preprint arXiv:1610.02527, 2016.
+     tumor image segmentation benchmark (brats),”
+                                                          [37] A. G. Roy, S. Siddiqui, S. Pölsterl, N. Navab, and
+     IEEE transactions on medical imaging, vol. 34,
+                                                               C. Wachinger, “Braintorrent: A peer-to-peer envi-
+     no. 10, pp. 1993–2024, 2014.
+                                                               ronment for decentralized federated learning,” arXiv
+[29] A. L. Simpson, M. Antonelli, S. Bakas, M. Bilello,        preprint arXiv:1905.06731, 2019.
+     K. Farahani, B. Van Ginneken, A. Kopp-Schneider,
+     B. A. Landman, G. Litjens, B. Menze et al., “A [38] A. Lalitha, O. C. Kilinc, T. Javidi, and F. Koushan-
+     large annotated medical image dataset for the devel-      far, “Peer-to-peer federated learning on graphs,”
+     opment and evaluation of segmentation algorithms,”        arXiv preprint arXiv:1901.11173, 2019.
+     arXiv preprint arXiv:1902.09063, 2019.               [39] H. B. McMahan, D. Ramage, K. Talwar, and
+[30] R. Shokri, M. Stronati, C. Song, and V. Shmatikov,         L. Zhang, “Learning differentially private recur-
+     “Membership inference attacks against machine              rent language models,” International Conference on
+     learning models,” in 2017 IEEE Symposium on Se-            Learning Representations (ICLR), 2018.
+     curity and Privacy (SP). IEEE, 2017, pp. 3–18.     [40] K. Chang, N. Balachandar, C. Lam, D. Yi, J. Brown,
+[31] A. Sablayrolles, M. Douze, Y. Ollivier, C. Schmid,      A. Beers, B. Rosen, D. L. Rubin, and J. Kalpathy-
+     and H. Jégou, “White-box vs black-box: Bayes op-       Cramer, “Distributed deep learning networks among
+     timal strategies for membership inference,” arXiv       institutions for medical imaging,” Journal of the
+     preprint arXiv:1908.11229, 2019.                        American Medical Informatics Association, vol. 25,
+                                                             no. 8, pp. 945–954, 2018.
+[32] C. Zhang, S. Bengio, M. Hardt, B. Recht, and
+     O. Vinyals, “Understanding deep learning re- [41] H.-C. Shin, H. R. Roth, M. Gao, L. Lu, Z. Xu,
+     quires rethinking generalization,” arXiv preprint       I. Nogues, J. Yao, D. Mollura, and R. M. Summers,
+     arXiv:1611.03530, 2016.                                 “Deep convolutional neural networks for computer-
+                                                             aided detection: Cnn architectures, dataset charac-
+[33] N. Carlini, C. Liu, Ú. Erlingsson, J. Kos, and         teristics and transfer learning,” IEEE transactions
+     D. Song, “The secret sharer: Evaluating and test-       on medical imaging, vol. 35, no. 5, pp. 1285–1298,
+     ing unintended memorization in neural networks,”        2016.
+
+
+                                                          13
+[42] N. Tajbakhsh, J. Y. Shin, S. R. Gurudu, R. T. Hurst, [52] M. Yamazaki, A. Kasagi, A. Tabuchi, T. Honda,
+     C. B. Kendall, M. B. Gotway, and J. Liang, “Convo-         M. Miwa, N. Fukumoto, T. Tabaru, A. Ike,
+     lutional neural networks for medical image analy-          and K. Nakashima, “Yet another accelerated sgd:
+     sis: Full training or fine tuning?” IEEE transactions      Resnet-50 training on imagenet in 74.7 seconds,”
+     on medical imaging, vol. 35, no. 5, pp. 1299–1312,         arXiv preprint arXiv:1903.12650, 2019.
+     2016.
+                                                           [53] B. Wu, S. Zhao, G. Sun, X. Zhang, Z. Su, C. Zeng,
+[43] M. McCloskey and N. J. Cohen, “Catastrophic inter-         and Z. Liu, “P3sgd: Patient Privacy Preserving
+     ference in connectionist networks: The sequential          SGD for Regularizing Deep CNNs in Pathological
+     learning problem,” in Psychology of learning and           Image Classification,” arXiv:1905.12883 [cs], May
+     motivation. Elsevier, 1989, vol. 24, pp. 109–165.          2019, arXiv: 1905.12883. [Online]. Available:
+                                                                http://arxiv.org/abs/1905.12883
+[44] I. J. Goodfellow, M. Mirza, D. Xiao, A. Courville,
+     and Y. Bengio, “An empirical investigation of [54] L. Zhu, Z. Liu, and S. Han, “Deep leakage from gra-
+     catastrophic forgetting in gradient-based neural net-      dients,” in Advances in Neural Information Process-
+     works,” arXiv preprint arXiv:1312.6211, 2013.              ing Systems, 2019, pp. 14 747–14 756.
+[45] Z. Li and D. Hoiem, “Learning without forgetting,”          [55] Z. Wang, M. Song, Z. Zhang, Y. Song, Q. Wang,
+     IEEE transactions on pattern analysis and machine                and H. Qi, “Beyond inferring class representatives:
+     intelligence, vol. 40, no. 12, pp. 2935–2947, 2017.              User-level privacy leakage from federated learn-
+                                                                      ing,” in IEEE INFOCOM 2019-IEEE Conference
+[46] N. Shoham, T. Avidor, A. Keren, N. Israel, D. Ben-
+                                                                      on Computer Communications. IEEE, 2019, pp.
+     ditkis, L. Mor-Yosef, and I. Zeitak, “Overcoming
+                                                                      2512–2520.
+     forgetting in federated learning on non-iid data,”
+     arXiv preprint arXiv:1910.07796, 2019.              [56] B. Hitaj, G. Ateniese, and F. Perez-Cruz, “Deep
+                                                              models under the gan: Information leakage from
+[47] G. Song and W. Chai, “Collaborative learning for
+                                                              collaborative deep learning,” in Proceedings of
+     deep neural networks,” in Advances in Neural Infor-
+                                                              the 2017 ACM SIGSAC Conference on Computer
+     mation Processing Systems, 2018, pp. 1832–1841.
+                                                              and Communications Security, ser. CCS ’17.
+[48] S. Ruder, “An overview of multi-task learn-              New York, NY, USA: Association for Computing
+     ing in deep neural networks,” arXiv preprint             Machinery, 2017, p. 603–618. [Online]. Available:
+     arXiv:1706.05098, 2017.                                  https://doi.org/10.1145/3133956.3134012
+
+[49] P. H. Jin, Q. Yuan, F. Iandola, and K. Keutzer, “How[57] X. Li, Y. Gu, N. Dvornek, L. Staib, P. Ventola,
+     to scale distributed deep learning?” arXiv preprint      and J. S. Duncan, “Multi-site fmri analysis us-
+     arXiv:1611.04581, 2016.                                  ing privacy-preserving federated learning and do-
+                                                              main adaptation: Abide results,” arXiv preprint
+[50] P. Goyal, P. Dollár, R. Girshick, P. Noordhuis,         arXiv:2001.05647, 2020.
+     L. Wesolowski, A. Kyrola, A. Tulloch, Y. Jia, and
+     K. He, “Accurate, large minibatch sgd: Training im- [58] T. Li, A. K. Sahu, M. Zaheer, M. Sanjabi, A. Tal-
+     agenet in 1 hour,” arXiv preprint arXiv:1706.02677,      walkar, and V. Smith, “Federated optimization in
+     2017.                                                    heterogeneous networks,” 2018.
+
+[51] T. Ben-Nun and T. Hoefler, “Demystifying parallel [59] H. B. McMahan, E. Moore, D. Ramage, S. Hampson
+     and distributed deep learning: An in-depth concur-     et al., “Communication-efficient learning of deep
+     rency analysis,” ACM Computing Surveys (CSUR),         networks from decentralized data,” arXiv preprint
+     vol. 52, no. 4, pp. 1–43, 2019.                        arXiv:1602.05629, 2016.
+
+
+                                                            14
+[60] Y. Zhao, M. Li, L. Lai, N. Suda, D. Civin, and
+     V. Chandra, “Federated learning with non-iid data,”
+     ArXiv, vol. abs/1806.00582, 2018.
+[61] A. Ghorbani and J. Zou, “Data shapley: Equi-
+     table valuation of data for machine learning,” arXiv
+     preprint arXiv:1904.02868, 2019.
+
+
+
+
+                                                            15
